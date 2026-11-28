@@ -80,6 +80,10 @@ private:
 	std::vector<std::unique_ptr<Text>> m_tabLabels;
 	PanelList m_accents, m_highlights, m_patterns, m_wallpapers, m_sounds, m_themes, m_soundThemes;
 	PanelButton m_previewTheme, m_saveTheme, m_addSound, m_newTheme, m_editTheme;
+	/* ZacOS 9 JA: Fonts > Add Installed Fonts…, for fonts installed with apt. */
+	PanelButton m_addFonts;
+	void checkInstalledFonts();
+	void addInstalledFonts();
 	PanelEdit m_themeName;
 	PanelSlider m_interfaceVolume;
 	PanelHost m_host{ this };

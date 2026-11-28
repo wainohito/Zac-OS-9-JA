@@ -14,6 +14,11 @@ zacos9 (1.18.35+ja5) trixie; urgency=medium
     なくても毎フレーム描いてコミットしており、実機では常に 60 回／秒、
     仮想マシン（virtio-gpu）では 1,000 回／秒以上になって、何もしなくても
     CPU を 10〜15% 使っていた（修正後は約 1%）。
+  * アピアランス ▸ フォント：「インストール済みのフォントを追加…」。apt で
+    自分で入れたパッケージ（apt-mark showmanual）と /usr/local/share/fonts の
+    フォントのうち、プログラムから見えないものを一覧にし、選んだものを
+    ~/.config/zacos9/fonts-installed.conf で使えるようにする
+    （zacos9-fonts.conf がこれを読み込む）。
   * Terminal：使えない ⌘ キー（取り消し、カットなど）はシェルに渡さず
     ビープにする。コピーは選択がないときビープ。
 

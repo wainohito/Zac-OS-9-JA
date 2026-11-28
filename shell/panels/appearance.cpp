@@ -1,4 +1,10 @@
 #include "appearance.h"
+#include "installedfonts.h"
+#include <QVBoxLayout>
+#include <QListWidget>
+#include <QLabel>
+#include <QDialogButtonBox>
+#include <QDialog>
 #include "tr.h"
 #include "process.h"
 
@@ -231,6 +237,10 @@ AppearancePanel::AppearancePanel() {
 		QPoint(BOX_L + ITEM_INSET, m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1 + 12));
 	m_smoothFonts.on = setting("font-smoothing") != "false";
 	m_smoothFonts.hint = "Softens the edges of all text, ZacOS's own and programs'. Off: crisp, jagged text like the 1990s'.";
+	m_addFonts = PanelButton("Add Installed Fonts…", QRect(BOX_R - ITEM_INSET - 250,
+		m_smoothFonts.pos.y() - 4, 250, 22));
+	m_addFonts.hint = "Lets programs and the system font use fonts installed with apt (sudo apt install fonts-…).";
+	m_addFonts.clicked = [this] { addInstalledFonts(); };
 	m_smoothFonts.toggled = [this](bool on) {
 		pl_setting_set("font-smoothing", on ? nullptr : "false");
 		applyProgramFonts();
@@ -703,6 +713,7 @@ void AppearancePanel::showTab(int tab) {
 		: std::vector<PanelCheckbox *>{};
 	m_host.buttons = m_tab == 0 ? std::vector<PanelButton *>{ &m_newTheme, &m_editTheme, &m_saveTheme }
 		: m_tab == 4 ? std::vector<PanelButton *>{ &m_previewTheme, &m_addSound }
+		: m_tab == 2 ? std::vector<PanelButton *>{ &m_addFonts }
 		: std::vector<PanelButton *>{};
 	m_host.edits = {};
 	/* Hint Bubbles for this tab's lists, slider and pop-up. */
@@ -754,6 +765,7 @@ void AppearancePanel::showTab(int tab) {
 		loadFontFamilies();
 		loadTerminalFamilies();
 		loadSystemFamilies();
+		checkInstalledFonts();
 	}
 	const auto lists = visibleLists();
 	m_focus = lists.empty() ? nullptr : lists.front();
@@ -1634,4 +1646,69 @@ QString AppearancePanel::recordAlertSound() {
 	const QString named = dir.filePath(name + ".wav");
 	QFile::remove(named);
 	return QFile::rename(raw, named) ? named : QString();
+}
+
+/* ZacOS 9 JA: the button is on while there are fonts to add. */
+void AppearancePanel::checkInstalledFonts() {
+	m_addFonts.enabled = !unregisteredInstalledFonts().isEmpty();
+}
+
+void AppearancePanel::addInstalledFonts() {
+	const QList<InstalledFont> fonts = unregisteredInstalledFonts();
+	if (fonts.isEmpty()) {
+		QMessageBox::information(this, tr9("Add Installed Fonts"),
+			tr9("All the fonts installed with apt can already be used."));
+		checkInstalledFonts();
+		update();
+		return;
+	}
+	/* Each font with a checkbox, all on: some (Chinese and Korean faces
+	 * that came with a Japanese package, say) may not be wanted. */
+	QDialog ask(this);
+	ask.setWindowTitle(tr9("Add Installed Fonts"));
+	auto *layout = new QVBoxLayout(&ask);
+	auto *text = new QLabel(tr9("Let programs and the system font use these fonts installed with apt?"), &ask);
+	text->setWordWrap(true);
+	layout->addWidget(text);
+	auto *list = new QListWidget(&ask);
+	for (const InstalledFont &f : fonts) {
+		auto *item = new QListWidgetItem(f.package.isEmpty() ? f.family
+			: QString("%1 (%2)").arg(f.family, f.package), list);
+		item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+		item->setCheckState(Qt::Checked);
+	}
+	list->setMinimumSize(400, std::min(320, 8 + 24 * static_cast<int>(fonts.size())));
+	layout->addWidget(list);
+	auto *buttons = new QDialogButtonBox(&ask);
+	QPushButton *add = buttons->addButton(tr9("Add"), QDialogButtonBox::AcceptRole);
+	buttons->addButton(tr9("Cancel"), QDialogButtonBox::RejectRole);
+	add->setDefault(true);
+	QObject::connect(buttons, &QDialogButtonBox::accepted, &ask, &QDialog::accept);
+	QObject::connect(buttons, &QDialogButtonBox::rejected, &ask, &QDialog::reject);
+	layout->addWidget(buttons);
+	if (ask.exec() != QDialog::Accepted) {
+		return;
+	}
+	QList<InstalledFont> chosen;
+	for (int i = 0; i < list->count(); i++) {
+		if (list->item(i)->checkState() == Qt::Checked) {
+			chosen << fonts[i];
+		}
+	}
+	if (chosen.isEmpty()) {
+		return;
+	}
+	QString error;
+	if (!registerInstalledFonts(chosen, &error)) {
+		QMessageBox::warning(this, tr9("Add Installed Fonts"),
+			tr9("The fonts couldn’t be added: %1").arg(error));
+		return;
+	}
+	loadFontFamilies();
+	loadTerminalFamilies();
+	loadSystemFamilies();
+	checkInstalledFonts();
+	update();
+	QMessageBox::information(this, tr9("Add Installed Fonts"),
+		tr9("The fonts were added. They are in the font menus here now, and programs opened from now on can use them."));
 }
