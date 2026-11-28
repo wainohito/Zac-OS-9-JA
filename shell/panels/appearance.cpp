@@ -9,6 +9,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QFileDialog>
+#include <fontconfig/fontconfig.h>
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QProcess>
@@ -165,6 +166,36 @@ AppearancePanel::AppearancePanel() {
 	m_smoothFonts.toggled = [this](bool on) {
 		pl_setting_set("font-smoothing", on ? nullptr : "false");
 		applyProgramFonts();
+		update();
+	};
+	/* The Terminal (foot): a group of its own under Fonts. */
+	m_termGroupTop = m_smoothFonts.hitRect().bottom() + PL_GROUP_MARGIN + 1 + 20;
+	m_termFamily.rect = QRect(BOX_L + ITEM_INSET + 170, m_termGroupTop + (ITEM_TOP - BOX_TOP) + 8, 200,
+		PL_POPUP_H);
+	m_termSize.rect = QRect(BOX_L + ITEM_INSET + 170, m_termFamily.rect.top() + 30, 200, PL_POPUP_H);
+	loadTerminalFamilies();
+	m_termFamily.hint = "Sets the Terminal's typeface. Terminal windows already open change when opened again.";
+	m_termFamily.chosen = [this](int row) {
+		m_termFamily.selected = row;
+		pl_setting_set("terminal-font-family",
+			row == 0 ? nullptr : m_termFamilyIds[row].toUtf8().constData());
+		applyTerminalFont();
+		update();
+	};
+	static const int termSizes[] = { 9, 10, 11, 12, 13, 14, 16, 18, 20 };
+	const int termSize = setting("terminal-font-size").toInt();
+	m_termSize.selected = 2; /* 11 pt */
+	for (int i = 0; i < static_cast<int>(std::size(termSizes)); i++) {
+		m_termSize.items.push_back(PopupItem(QString("%1 pt").arg(termSizes[i])));
+		if (termSizes[i] == termSize) {
+			m_termSize.selected = i;
+		}
+	}
+	m_termSize.hint = "Sets how big text is in the Terminal. Terminal windows already open change when opened again.";
+	m_termSize.chosen = [this](int row) {
+		m_termSize.selected = row;
+		pl_setting_set("terminal-font-size", QByteArray::number(termSizes[row]).constData());
+		applyTerminalFont();
 		update();
 	};
 
@@ -403,6 +434,93 @@ void AppearancePanel::loadFontFamilies() {
 	m_fontFamily.selected = std::max<int>(0, m_fontFamilyIds.indexOf(setting("font-family")));
 }
 
+/* Monospaced families only, as Fontconfig (which foot uses) names them:
+ * a Terminal's columns need every letter the same width. Dual-width faces
+ * count too, Japanese ones (Noto Sans Mono CJK JP) being all of that kind;
+ * Qt calls them proportional, and lists families with their foundry. */
+static QStringList monospacedFamilies() {
+	QStringList families;
+	for (const int spacing : { FC_MONO, FC_DUAL }) {
+		FcPattern *pat = FcPatternCreate();
+		FcPatternAddInteger(pat, FC_SPACING, spacing);
+		FcObjectSet *os = FcObjectSetBuild(FC_FAMILY, nullptr);
+		FcFontSet *set = FcFontList(nullptr, pat, os);
+		for (int i = 0; set && i < set->nfont; i++) {
+			FcChar8 *family = nullptr;
+			if (FcPatternGetString(set->fonts[i], FC_FAMILY, 0, &family) == FcResultMatch && family) {
+				const QString name = QString::fromUtf8(reinterpret_cast<const char *>(family));
+				if (!name.startsWith("ZacOS 9") && !families.contains(name)) {
+					families << name;
+				}
+			}
+		}
+		if (set) {
+			FcFontSetDestroy(set);
+		}
+		FcObjectSetDestroy(os);
+		FcPatternDestroy(pat);
+	}
+	families.sort(Qt::CaseInsensitive);
+	return families;
+}
+
+void AppearancePanel::loadTerminalFamilies() {
+	m_termFamilyIds = { QString() };
+	QStringList names = { "Default (monospace)" };
+	for (const QString &family : monospacedFamilies()) {
+		m_termFamilyIds << family;
+		names << family;
+	}
+	m_termFamily.items.clear();
+	for (const QString &name : names) {
+		m_termFamily.items.push_back(PopupItem(name));
+	}
+	m_termFamily.selected = std::max<int>(0, m_termFamilyIds.indexOf(setting("terminal-font-family")));
+}
+
+/* foot reads ~/.config/foot/foot.ini, which is the person's own; ours is a
+ * file of its own that foot.ini includes first, so a font set there by
+ * hand still wins. foot reads its configuration when a window opens. */
+void AppearancePanel::applyTerminalFont() {
+	const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + "/foot";
+	QDir().mkpath(dir);
+	const QString family = m_termFamilyIds.value(std::clamp(m_termFamily.selected, 0,
+		std::max(0, (int)m_termFamilyIds.size() - 1)));
+	const QString size = m_termSize.items.empty() ? QString("11")
+		: m_termSize.items[std::clamp(m_termSize.selected, 0, (int)m_termSize.items.size() - 1)]
+			.text.section(' ', 0, 0);
+	QSaveFile ours(dir + "/zacos9-font.ini");
+	if (ours.open(QIODevice::WriteOnly)) {
+		ours.write("# Written by the Appearance control panel (Fonts > Terminal).\n[main]\n");
+		ours.write(QString("font=%1:size=%2\n").arg(family.isEmpty() ? QString("monospace") : family, size)
+			.toUtf8());
+		ours.commit();
+	}
+	const QString main = dir + "/foot.ini";
+	QFile f(main);
+	QString text;
+	if (f.open(QIODevice::ReadOnly)) {
+		text = QString::fromUtf8(f.readAll());
+		f.close();
+	}
+	if (text.contains("zacos9-font.ini")) {
+		return;
+	}
+	const QString include = "include=" + dir + "/zacos9-font.ini\n";
+	const int at = text.indexOf(QRegularExpression("^\\[main\\][^\n]*\n", QRegularExpression::MultilineOption));
+	if (at >= 0) {
+		const int after = text.indexOf('\n', at) + 1;
+		text.insert(after, include);
+	} else {
+		text.prepend("[main]\n" + include);
+	}
+	QSaveFile out(main);
+	if (out.open(QIODevice::WriteOnly)) {
+		out.write(text.toUtf8());
+		out.commit();
+	}
+}
+
 void AppearancePanel::loadAlertSounds() {
 	m_soundIds = alertSoundIds();
 	QStringList names;
@@ -496,6 +614,8 @@ void AppearancePanel::showTab(int tab) {
 	case 2:
 		m_host.hintAreas.push_back({ &m_fontFamily.rect, "Sets the typeface programs use. Programs already open change when opened again." });
 		m_host.hintAreas.push_back({ &m_fontSize.rect, "Sets how big text is in programs. Programs already open change when opened again." });
+		m_host.hintAreas.push_back({ &m_termFamily.rect, "Sets the Terminal's typeface. Terminal windows already open change when opened again." });
+		m_host.hintAreas.push_back({ &m_termSize.rect, "Sets how big text is in the Terminal. Terminal windows already open change when opened again." });
 		break;
 	case 3:
 		m_host.hintAreas.push_back({ &m_patterns.frame, "Chooses the pattern that covers the desktop." });
@@ -524,6 +644,7 @@ void AppearancePanel::showTab(int tab) {
 	}
 	if (m_tab == 2) {
 		loadFontFamilies();
+		loadTerminalFamilies();
 	}
 	const auto lists = visibleLists();
 	m_focus = lists.empty() ? nullptr : lists.front();
@@ -583,6 +704,13 @@ void AppearancePanel::paintFontsTab(pl_canvas *c) {
 	m_fontFamily.paint(c);
 	panelText(c, "Size of text in programs:", BOX_L + ITEM_INSET, m_fontSize.rect.top() + 15);
 	m_fontSize.paint(c);
+	Text termTitle("Terminal", 300, PL_FONT_SYSTEM);
+	pl_group_box_paint(c, BOX_L, m_termGroupTop, BOX_R,
+		m_termSize.rect.bottom() + PL_GROUP_MARGIN + 1, termTitle.t, PANE);
+	panelText(c, "Terminal font:", BOX_L + ITEM_INSET, m_termFamily.rect.top() + 15);
+	m_termFamily.paint(c);
+	panelText(c, "Terminal text size:", BOX_L + ITEM_INSET, m_termSize.rect.top() + 15);
+	m_termSize.paint(c);
 	m_host.paintControls(c, PANE);
 }
 
@@ -1222,7 +1350,8 @@ void AppearancePanel::mousePressEvent(QMouseEvent *e) {
 		}
 		return;
 	}
-	if (m_tab == 2 && (m_fontFamily.press(this, pos) || m_fontSize.press(this, pos))) {
+	if (m_tab == 2 && (m_fontFamily.press(this, pos) || m_fontSize.press(this, pos) ||
+			m_termFamily.press(this, pos) || m_termSize.press(this, pos))) {
 		update();
 		return;
 	}

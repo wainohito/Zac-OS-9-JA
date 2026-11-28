@@ -63,6 +63,13 @@ private:
 	QStringList m_fontFamilyIds;
 	PanelCheckbox m_smoothFonts;
 	void loadFontFamilies();
+	/* Fonts: the Terminal's (foot's) monospaced typeface and size, written
+	 * to ~/.config/foot/zacos9-font.ini, which foot.ini includes. */
+	int m_termGroupTop = 0;
+	PanelPopup m_termFamily, m_termSize;
+	QStringList m_termFamilyIds;
+	void loadTerminalFamilies();
+	void applyTerminalFont();
 
 	int m_tab = 0;
 	std::vector<std::unique_ptr<Text>> m_tabLabels;
