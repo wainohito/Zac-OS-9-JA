@@ -203,8 +203,12 @@ ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動き
 [Releases の最新版](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)から
 `zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
 公式インストーラ（netinst）に ZacOS 9 JA を載せたもので、Debian 本体は
-インストール中にインターネットから取得します。**有線 LAN などでインターネットに
-つながった状態**でインストールしてください。
+インストール中にインターネットから取得します。
+
+> **ご注意：** netinst 方式のため、インストール中に Debian と ZacOS 9 JA の
+> パッケージ（1,000 個以上、合計 1 GB 程度）をダウンロードします。
+> **高速なインターネット回線のある場所で、有線 LAN などで安定してつながった状態**で
+> インストールしてください。回線が遅いと、インストールに長い時間がかかります。
 
 1. ISO を USB メモリに書き込むか（[balenaEtcher](https://etcher.balena.io/)、
    Linux なら `dd`）、仮想マシン（UTM、VirtualBox など）の起動ディスクに指定して

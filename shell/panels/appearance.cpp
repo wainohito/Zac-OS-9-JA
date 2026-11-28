@@ -1,5 +1,9 @@
 #include "appearance.h"
 #include "installedfonts.h"
+#include <cmath>
+#include <QFontDatabase>
+#include <QFontMetricsF>
+#include <QFontInfo>
 #include <QVBoxLayout>
 #include <QListWidget>
 #include <QLabel>
@@ -563,10 +567,51 @@ static QStringList monospacedFamilies() {
 	return families;
 }
 
+/* ZacOS 9 JA: fontconfig calls a font monospaced or dual-width only when
+ * every glyph has one width or two; Japanese terminal fonts (VL Gothic, Noto
+ * Sans Mono CJK JP) carry a few glyphs of other widths and get neither, so
+ * none of them was offered. Measured instead, as the Terminal lays text out:
+ * its Latin letters and digits all one width, and its own kana and kanji,
+ * if it has them, exactly two of those. */
+static bool terminalReady(const QString &family) {
+	QFont font(family);
+	font.setPixelSize(24);
+	font.setStyleStrategy(QFont::NoFontMerging); /* this font's glyphs only */
+	const QFontMetricsF m(font);
+	if (QFontInfo(font).family().compare(family, Qt::CaseInsensitive) != 0) {
+		return false;
+	}
+	const qreal cell = m.horizontalAdvance(QLatin1Char('W'));
+	if (cell <= 0) {
+		return false;
+	}
+	for (const QChar ch : QStringLiteral("iMl0@_.mw")) {
+		if (!m.inFont(ch) || std::abs(m.horizontalAdvance(ch) - cell) > 0.5) {
+			return false;
+		}
+	}
+	for (const QChar ch : QStringLiteral("あア漢")) {
+		if (m.inFont(ch) && std::abs(m.horizontalAdvance(ch) - 2 * cell) > 0.75) {
+			return false;
+		}
+	}
+	return true;
+}
+
 void AppearancePanel::loadTerminalFamilies() {
 	m_termFamilyIds = { QString() };
 	QStringList names = { "Default (monospace)" };
-	for (const QString &family : monospacedFamilies()) {
+	QStringList families = monospacedFamilies();
+	for (const QString &family : QFontDatabase::families()) {
+		/* Qt also lists a family once per foundry ("Nimbus Mono PS [urw]"):
+		 * the plain name is enough. */
+		if (!families.contains(family) && !family.startsWith("ZacOS 9") && !family.contains(" [") &&
+				QFontDatabase::isSmoothlyScalable(family) && terminalReady(family)) {
+			families << family;
+		}
+	}
+	families.sort(Qt::CaseInsensitive);
+	for (const QString &family : families) {
 		m_termFamilyIds << family;
 		names << family;
 	}
