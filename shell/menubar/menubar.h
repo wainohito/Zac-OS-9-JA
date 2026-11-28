@@ -115,11 +115,11 @@ struct mb_menu {
 struct mb_bar {
 	struct mb_menu left[MAX_TITLES];   /* logo menu, then app menus */
 	int n_left;
-	/* clock (no menu), Sticky Keys (no menu), keyboard, input method, Application menu */
-	struct mb_menu right[5];
+	/* clock (no menu), Sticky Keys (no menu), keyboard, input method, WhiteGate, Application menu */
+	struct mb_menu right[6];
 	int n_right;
 	bool has_clock;                    /* right[0] is the clock */
-	struct mbar_title left_titles[MAX_TITLES], right_titles[5];
+	struct mbar_title left_titles[MAX_TITLES], right_titles[6];
 };
 
 void menus_rebuild(struct mb_bar *bar, int screen_w);
@@ -298,6 +298,13 @@ const char *imemenu_title(void);
 void imemenu_add(struct mb_menu *menus, int *n);
 /* Clicks Fcitx's item with this label, once the menu has closed. */
 void imemenu_perform(const char *label);
+
+/* ---- WhiteGate's menu (wgmenu.c, ZacOS 9 JA) ------------------------------- */
+
+/* Watches whitegated on the system bus. */
+void wgmenu_init(void);
+/* Adds the shield and its menu while whitegated runs. */
+void wgmenu_add(struct mb_menu *menus, int *n);
 
 /* hints.c: Hint Bubbles over the menu bar's menus. */
 #define HINT_TAIL_W 12 /* the tail's length */

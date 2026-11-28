@@ -8325,3 +8325,27 @@ msgstr "フォントを追加できませんでした：%1"
 
 msgid "The fonts were added. They are in the font menus here now, and programs opened from now on can use them."
 msgstr "フォントを追加しました。このパネルのフォントのメニューに表示され、これから開くプログラムで使えます。"
+
+msgid "WhiteGate: Strict (only allowed connections)"
+msgstr "WhiteGate：厳格モード（許可した通信だけ）"
+
+msgid "WhiteGate: On (asks before new connections)"
+msgstr "WhiteGate：オン（新しい通信は確認します）"
+
+msgid "WhiteGate: Log mode (nothing is blocked yet)"
+msgstr "WhiteGate：記録モード（まだ通信は止めていません）"
+
+msgid "Apps’ Connections…"
+msgstr "アプリの通信…"
+
+msgid "Apps' Connections…"
+msgstr "アプリの通信…"
+
+msgid "System's Connections…"
+msgstr "OS（システム）の通信…"
+
+msgid "Connections Now…"
+msgstr "いまの通信…"
+
+msgid "Open to Others…"
+msgstr "外からの受け付け…"

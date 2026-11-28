@@ -55,6 +55,10 @@ struct mbar_title {
 	int ink_l, ink_r; /* text ink, or the icon cell */
 	int hi_l, hi_r;   /* highlight extent; also the hit-test area */
 	int handle_l;     /* the handle's left edge, if it has one */
+	/* ZacOS 9 JA: a badge or a small icon on the right (the input method,
+	 * WhiteGate): highlighted 1 px past what shows, not MBAR_HILITE_PAD. */
+	bool compact;
+	int icon_off;     /* blank columns at the icon's left, when compact */
 };
 
 /* Lay titles out left to right from the left screen edge (an icon title

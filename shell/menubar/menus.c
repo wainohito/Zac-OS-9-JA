@@ -492,6 +492,7 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 
 	kbmenu_add(bar->right, &bar->n_right);
 	imemenu_add(bar->right, &bar->n_right);
+	wgmenu_add(bar->right, &bar->n_right);
 
 	const bool named = app_name_shown();
 	struct mb_menu *am = new_menu(bar->right, &bar->n_right,

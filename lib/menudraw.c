@@ -104,7 +104,31 @@ static int ink_width(const struct plat_text *t) {
 /* A badge: the text centred in a square at least this wide, padded. */
 #define BADGE_MIN_W 16
 #define BADGE_PAD 3
+/* The columns of an icon that show (alpha), for a compact title. */
+static void icon_columns(const uint32_t *icon, int *first, int *last) {
+	*first = MBAR_ICON_W;
+	*last = -1;
+	for (int x = 0; x < MBAR_ICON_W; x++) {
+		for (int y = 0; y < MBAR_ICON_H; y++) {
+			if (icon[y * MBAR_ICON_W + x] >> 24) {
+				*first = x < *first ? x : *first;
+				*last = x;
+				break;
+			}
+		}
+	}
+	if (*last < 0) {
+		*first = 0;
+		*last = MBAR_ICON_W - 1;
+	}
+}
+
 static int title_width(const struct mbar_title *t) {
+	if (t->icon && t->compact) {
+		int first, last;
+		icon_columns(t->icon, &first, &last);
+		return last - first + 1;
+	}
 	if (t->icon) {
 		return MBAR_ICON_W;
 	}
@@ -119,8 +143,14 @@ static void set_extent(struct mbar_title *t, int ink_l) {
 	int w = title_width(t);
 	t->ink_l = ink_l;
 	t->ink_r = ink_l + (w > 0 ? w : 1) - 1;
-	t->hi_l = t->ink_l - MBAR_HILITE_PAD;
-	t->hi_r = t->ink_r + MBAR_HILITE_PAD;
+	const int pad = t->compact ? 1 : MBAR_HILITE_PAD;
+	t->hi_l = t->ink_l - pad;
+	t->hi_r = t->ink_r + pad;
+	t->icon_off = 0;
+	if (t->icon && t->compact) {
+		int last;
+		icon_columns(t->icon, &t->icon_off, &last);
+	}
 }
 
 void mbar_layout_left(struct mbar_title *titles, int n) {
@@ -141,6 +171,7 @@ void mbar_layout_right(struct mbar_title *titles, int n, int screen_w) {
 	/* Mirror of the left icon slot (estimate; not in the HIG). */
 	int right = screen_w - MBAR_ICON_X - 1;
 	for (int i = n - 1; i >= 0; i--) {
+		titles[i].compact = titles[i].badge || (titles[i].icon && !titles[i].handle);
 		int w = title_width(&titles[i]);
 		set_extent(&titles[i], right - (w > 0 ? w : 1) + 1);
 		right = titles[i].ink_l - 1 - MBAR_TITLE_GAP;
@@ -234,7 +265,7 @@ void mbar_paint_titles_themed(struct pl_canvas *c, const struct mbar_title *titl
 		}
 		if (t->icon) {
 			/* Blended: the logo's edge is soft. */
-			pl_image_blend(c, t->ink_l, MBAR_ICON_Y, t->icon, MBAR_ICON_W, MBAR_ICON_H, false);
+			pl_image_blend(c, t->ink_l - t->icon_off, MBAR_ICON_Y, t->icon, MBAR_ICON_W, MBAR_ICON_H, false);
 		} else if (t->badge) {
 			/* A rounded square (its corner pixels left out), the text white
 			 * and centred in it. */
