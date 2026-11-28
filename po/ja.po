@@ -7857,3 +7857,47 @@ msgstr "ターミナルの書体を設定します。開いているウインド
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "Sets how big text is in the Terminal. Terminal windows already open change when opened again."
 msgstr "ターミナルの文字の大きさを設定します。開いているウインドウは、開き直すと変わります。"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Weight:"
+msgstr "太さ:"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Light (300)"
+msgstr "ライト"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Regular (400)"
+msgstr "レギュラー"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Medium (500)"
+msgstr "ミディアム"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Bold (700)"
+msgstr "ボールド"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Default (Noto Sans CJK JP)"
+msgstr "デフォルト（Noto Sans CJK JP）"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Sets the font of menus, window titles, control panels and icon names. Some change at the next login."
+msgstr "メニュー、ウインドウタイトル、コントロールパネル、アイコン名のフォントを設定します。一部はログインし直すと変わります。"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Sets how heavy the system font is."
+msgstr "システムフォントの太さを設定します。"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Sets how big the system font is."
+msgstr "システムフォントの大きさを設定します。"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Smooth text"
+msgstr "文字を滑らかにする"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Softens the edges of all text, ZacOS's own and programs'. Off: crisp, jagged text like the 1990s'."
+msgstr "ZacOS 自身とプログラムのすべての文字の輪郭を滑らかにします。切にすると 1990 年代のようなくっきりしたギザギザの文字になります。"

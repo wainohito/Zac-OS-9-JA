@@ -69,6 +69,11 @@ private:
 	PanelPopup m_termFamily, m_termSize;
 	QStringList m_termFamilyIds;
 	void loadTerminalFamilies();
+	/* Fonts: the system font (lib/text.c), apart from the program font:
+	 * system-font-family, -weight and -size in desktop.conf. */
+	PanelPopup m_sysFamily, m_sysWeight, m_sysSize;
+	QStringList m_sysFamilyIds;
+	void loadSystemFamilies();
 	void applyTerminalFont();
 
 	int m_tab = 0;

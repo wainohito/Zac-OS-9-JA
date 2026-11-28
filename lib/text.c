@@ -727,6 +727,7 @@ struct text_prefs {
 	bool smooth;
 	bool outline;    /* every letter from the outline face, not only CJK */
 	int bold_weight; /* Fontconfig weight for the (bold) system font */
+	double system_px; /* the system font's size at 1x (12-15) */
 };
 
 /* cjk-bold-weight in desktop.conf: how heavy the system font is. Noto Sans
@@ -772,12 +773,19 @@ int pl_redraw_quarters(int quarters) {
 }
 
 static struct text_prefs text_prefs(void) {
-	struct text_prefs p = { .smooth = true, .bold_weight = FC_WEIGHT_REGULAR };
+	struct text_prefs p = { .smooth = true, .bold_weight = FC_WEIGHT_REGULAR, .system_px = 13 };
 	char v[16];
-	if (pl_setting("cjk-bold-weight", v, sizeof(v))) {
+	/* Appearance ▸ Fonts ▸ System Font: its family, weight and size, apart
+	 * from the program font (cjk-bold-weight is the older name of the
+	 * weight). The views font shares the family. */
+	if (pl_setting("system-font-weight", v, sizeof(v)) ||
+			pl_setting("cjk-bold-weight", v, sizeof(v))) {
 		p.bold_weight = cjk_weight_named(v);
 	}
-	if (!pl_setting("font-family", p.family, sizeof(p.family)) || !p.family[0]) {
+	if (pl_setting("system-font-size", v, sizeof(v)) && atoi(v) >= 12 && atoi(v) <= 15) {
+		p.system_px = atoi(v);
+	}
+	if (!pl_setting("system-font-family", p.family, sizeof(p.family)) || !p.family[0]) {
 		snprintf(p.family, sizeof(p.family), "%s", "Noto Sans CJK JP");
 	}
 	if (pl_setting("font-smoothing", v, sizeof(v)) && strcmp(v, "false") == 0) {
@@ -944,18 +952,18 @@ static cairo_font_face_t *weighted_face(const char *family, int weight, bool ita
  * views font (icon names, lists) 13 px for kana and a pixel less for Latin,
  * so English names still fit an icon's 72 px. Both fit their line boxes
  * (16 and 15 px). */
-static double cjk_px(const struct style *st) {
-	return st->fallback_bold ? st->fallback_px * 13.0 / 12.0 : st->fallback_px * 13.0 / 11.0;
+static double cjk_px(const struct style *st, const struct text_prefs *prefs) {
+	return st->fallback_bold ? st->fallback_px * prefs->system_px / 12.0 : st->fallback_px * 13.0 / 11.0;
 }
 
-static double glyph_px(const struct style *st, uint32_t cp, bool big) {
+static double glyph_px(const struct style *st, uint32_t cp, bool big, const struct text_prefs *prefs) {
 	if (!big) {
 		return st->fallback_px;
 	}
 	if (cjk_cp(cp)) {
-		return cjk_px(st);
+		return cjk_px(st, prefs);
 	}
-	return st->fallback_bold ? st->fallback_px * 13.0 / 12.0 : st->fallback_px * 12.0 / 11.0;
+	return st->fallback_bold ? st->fallback_px * prefs->system_px / 12.0 : st->fallback_px * 12.0 / 11.0;
 }
 
 /* big: an outline letter at cjk_px, in the chosen weight and slant; else a
@@ -1009,7 +1017,7 @@ static struct fallback draw_glyph(uint32_t cp, const struct style *st,
 		utf8[3] = (char)(0x80 | (cp & 0x3F));
 	}
 	const int h = st->font->height;
-	const double px = glyph_px(st, cp, big);
+	const double px = glyph_px(st, cp, big, prefs);
 	cairo_surface_t *scratch = cairo_image_surface_create(CAIRO_FORMAT_A8, 1, 1);
 	cairo_t *cr = cairo_create(scratch);
 	fallback_font(cr, st, face, smooth, big, prefs, px);
@@ -1031,7 +1039,7 @@ static struct fallback draw_glyph(uint32_t cp, const struct style *st,
 	if (big) {
 		/* One drop for the whole line, kana's, so Latin letters beside
 		 * them share their baseline. */
-		const double line_px = cjk_px(st);
+		const double line_px = cjk_px(st, prefs);
 		const int over = (int)(line_px * 0.88 + 0.999) - st->font->baseline;
 		const int room = h - st->font->baseline - (int)(line_px * 0.12 + 0.999);
 		drop = over < 0 ? 0 : over < room ? over : room;
@@ -1062,7 +1070,7 @@ static const struct fallback *render_fallback(uint32_t cp, const struct style *s
 		const struct fallback_face *face, const struct text_prefs *prefs, bool smooth, bool big,
 		double frac) {
 	const int frac4 = smooth ? (int)(frac * 4 + 0.5) % 4 : 0;
-	const int px64 = (int)(glyph_px(st, cp, big) * 64 + 0.5);
+	const int px64 = (int)(glyph_px(st, cp, big, prefs) * 64 + 0.5);
 	const int flags = (smooth ? 1 : 0) | (big ? 2 : 0) | (st->fallback_bold ? 4 : 0) |
 		(st->italic ? 8 : 0) | (prefs->outline ? 16 : 0);
 	const int weight = prefs->bold_weight;

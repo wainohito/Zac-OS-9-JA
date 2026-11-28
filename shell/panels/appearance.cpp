@@ -137,9 +137,63 @@ AppearancePanel::AppearancePanel() {
 	 * through gsettings, Qt through the Platinum style when it starts.
 	 * Mac OS 9's Fonts tab: the typeface, its size and smoothing. */
 	m_fontGroupTop = BOX_TOP;
+	/* Two columns: the system font on the left, programs' on the right,
+	 * then the Terminal across the pane. */
+	const int sysPopX = BOX_L + ITEM_INSET + 70, sysPopW = MID - 6 - ITEM_INSET - sysPopX;
+	const int progPopX = MID + 6 + ITEM_INSET + 80, progPopW = BOX_R - ITEM_INSET - progPopX;
+	m_sysFamily.rect = QRect(sysPopX, ITEM_TOP + 8, sysPopW, PL_POPUP_H);
+	m_sysWeight.rect = QRect(sysPopX, ITEM_TOP + 38, sysPopW, PL_POPUP_H);
+	m_sysSize.rect = QRect(sysPopX, ITEM_TOP + 68, sysPopW, PL_POPUP_H);
+	loadSystemFamilies();
+	m_sysFamily.hint = "Sets the font of menus, window titles, control panels and icon names. Some change at the next login.";
+	m_sysFamily.chosen = [this](int row) {
+		m_sysFamily.selected = row;
+		pl_setting_set("system-font-family",
+			row == 0 ? nullptr : m_sysFamilyIds[row].toUtf8().constData());
+		update();
+	};
+	static const char *const weightIds[] = { "light", "regular", "medium", "bold" };
+	/* With their weights: "Medium" alone is already the Mouse panel's word. */
+	m_sysWeight.items = { PopupItem("Light (300)"), PopupItem("Regular (400)"), PopupItem("Medium (500)"),
+		PopupItem("Bold (700)") };
+	{
+		QString weight = setting("system-font-weight");
+		if (weight.isEmpty()) {
+			weight = setting("cjk-bold-weight");
+		}
+		m_sysWeight.selected = 1;
+		for (int i = 0; i < 4; i++) {
+			if (weight == weightIds[i]) {
+				m_sysWeight.selected = i;
+			}
+		}
+	}
+	m_sysWeight.hint = "Sets how heavy the system font is.";
+	m_sysWeight.chosen = [this](int row) {
+		m_sysWeight.selected = row;
+		pl_setting_set("system-font-weight", row == 1 ? nullptr : weightIds[row]);
+		update();
+	};
+	static const int sysSizes[] = { 12, 13, 14, 15 };
+	{
+		const int sysSize = setting("system-font-size").toInt();
+		m_sysSize.selected = 1; /* 13 */
+		for (int i = 0; i < static_cast<int>(std::size(sysSizes)); i++) {
+			m_sysSize.items.push_back(PopupItem(QString("%1 pt").arg(sysSizes[i])));
+			if (sysSizes[i] == sysSize) {
+				m_sysSize.selected = i;
+			}
+		}
+	}
+	m_sysSize.hint = "Sets how big the system font is.";
+	m_sysSize.chosen = [this](int row) {
+		m_sysSize.selected = row;
+		pl_setting_set("system-font-size", row == 1 ? nullptr : QByteArray::number(sysSizes[row]).constData());
+		update();
+	};
 	static const int sizes[4] = { 9, 10, 12, 14 };
-	m_fontFamily.rect = QRect(BOX_L + ITEM_INSET + 170, ITEM_TOP + 8, 200, PL_POPUP_H);
-	m_fontSize.rect = QRect(BOX_L + ITEM_INSET + 170, ITEM_TOP + 38, 200, PL_POPUP_H);
+	m_fontFamily.rect = QRect(progPopX, ITEM_TOP + 8, progPopW, PL_POPUP_H);
+	m_fontSize.rect = QRect(progPopX, ITEM_TOP + 38, progPopW, PL_POPUP_H);
 	loadFontFamilies();
 	m_fontFamily.hint = "Sets the typeface programs use. Programs already open change when opened again.";
 	m_fontFamily.chosen = [this](int row) {
@@ -159,20 +213,21 @@ AppearancePanel::AppearancePanel() {
 		applyProgramFonts();
 		update();
 	};
-	m_smoothFonts = PanelCheckbox("Smooth text in programs",
-		QPoint(BOX_L + ITEM_INSET, m_fontSize.rect.bottom() + 10));
+	/* The Terminal (foot): a group of its own under Fonts. */
+	m_termGroupTop = std::max(m_fontSize.rect.bottom(), m_sysSize.rect.bottom()) +
+		PL_GROUP_MARGIN + 1 + 20;
+	m_termFamily.rect = QRect(sysPopX, m_termGroupTop + (ITEM_TOP - BOX_TOP) + 8, sysPopW, PL_POPUP_H);
+	m_termSize.rect = QRect(progPopX, m_termFamily.rect.top(), std::min(progPopW, 120), PL_POPUP_H);
+	/* Smoothing is for all text, ZacOS's own and programs': under the groups. */
+	m_smoothFonts = PanelCheckbox("Smooth text",
+		QPoint(BOX_L + ITEM_INSET, m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1 + 12));
 	m_smoothFonts.on = setting("font-smoothing") != "false";
-	m_smoothFonts.hint = "Softens the edges of text in programs. Off: crisp, jagged text like the 1990s'.";
+	m_smoothFonts.hint = "Softens the edges of all text, ZacOS's own and programs'. Off: crisp, jagged text like the 1990s'.";
 	m_smoothFonts.toggled = [this](bool on) {
 		pl_setting_set("font-smoothing", on ? nullptr : "false");
 		applyProgramFonts();
 		update();
 	};
-	/* The Terminal (foot): a group of its own under Fonts. */
-	m_termGroupTop = m_smoothFonts.hitRect().bottom() + PL_GROUP_MARGIN + 1 + 20;
-	m_termFamily.rect = QRect(BOX_L + ITEM_INSET + 170, m_termGroupTop + (ITEM_TOP - BOX_TOP) + 8, 200,
-		PL_POPUP_H);
-	m_termSize.rect = QRect(BOX_L + ITEM_INSET + 170, m_termFamily.rect.top() + 30, 200, PL_POPUP_H);
 	loadTerminalFamilies();
 	m_termFamily.hint = "Sets the Terminal's typeface. Terminal windows already open change when opened again.";
 	m_termFamily.chosen = [this](int row) {
@@ -434,6 +489,23 @@ void AppearancePanel::loadFontFamilies() {
 	m_fontFamily.selected = std::max<int>(0, m_fontFamilyIds.indexOf(setting("font-family")));
 }
 
+/* Any family for the system font; Default is Noto Sans CJK JP. */
+void AppearancePanel::loadSystemFamilies() {
+	m_sysFamilyIds = { QString() };
+	QStringList names = { "Default (Noto Sans CJK JP)" };
+	for (const QString &family : programFontFamilies()) {
+		if (!m_sysFamilyIds.contains(family) && !family.startsWith("ZacOS 9")) {
+			m_sysFamilyIds << family;
+			names << family;
+		}
+	}
+	m_sysFamily.items.clear();
+	for (const QString &name : names) {
+		m_sysFamily.items.push_back(PopupItem(name));
+	}
+	m_sysFamily.selected = std::max<int>(0, m_sysFamilyIds.indexOf(setting("system-font-family")));
+}
+
 /* Monospaced families only, as Fontconfig (which foot uses) names them:
  * a Terminal's columns need every letter the same width. Dual-width faces
  * count too, Japanese ones (Noto Sans Mono CJK JP) being all of that kind;
@@ -614,6 +686,9 @@ void AppearancePanel::showTab(int tab) {
 	case 2:
 		m_host.hintAreas.push_back({ &m_fontFamily.rect, "Sets the typeface programs use. Programs already open change when opened again." });
 		m_host.hintAreas.push_back({ &m_fontSize.rect, "Sets how big text is in programs. Programs already open change when opened again." });
+		m_host.hintAreas.push_back({ &m_sysFamily.rect, "Sets the font of menus, window titles, control panels and icon names. Some change at the next login." });
+		m_host.hintAreas.push_back({ &m_sysWeight.rect, "Sets how heavy the system font is." });
+		m_host.hintAreas.push_back({ &m_sysSize.rect, "Sets how big the system font is." });
 		m_host.hintAreas.push_back({ &m_termFamily.rect, "Sets the Terminal's typeface. Terminal windows already open change when opened again." });
 		m_host.hintAreas.push_back({ &m_termSize.rect, "Sets how big text is in the Terminal. Terminal windows already open change when opened again." });
 		break;
@@ -645,6 +720,7 @@ void AppearancePanel::showTab(int tab) {
 	if (m_tab == 2) {
 		loadFontFamilies();
 		loadTerminalFamilies();
+		loadSystemFamilies();
 	}
 	const auto lists = visibleLists();
 	m_focus = lists.empty() ? nullptr : lists.front();
@@ -697,19 +773,28 @@ void AppearancePanel::paintAppearanceTab(pl_canvas *c) {
 }
 
 void AppearancePanel::paintFontsTab(pl_canvas *c) {
-	Text title("Fonts", 300, PL_FONT_SYSTEM);
-	pl_group_box_paint(c, BOX_L, BOX_TOP, BOX_R,
-		m_smoothFonts.hitRect().bottom() + PL_GROUP_MARGIN + 1, title.t, PANE);
-	panelText(c, "Program font:", BOX_L + ITEM_INSET, m_fontFamily.rect.top() + 15);
+	const int bottom = std::max(m_fontSize.rect.bottom(), m_sysSize.rect.bottom()) +
+		PL_GROUP_MARGIN + 1;
+	Text sysTitle("System Font", 300, PL_FONT_SYSTEM);
+	pl_group_box_paint(c, BOX_L, BOX_TOP, MID - 6, bottom, sysTitle.t, PANE);
+	panelText(c, "Font:", BOX_L + ITEM_INSET, m_sysFamily.rect.top() + 15);
+	m_sysFamily.paint(c);
+	panelText(c, "Weight:", BOX_L + ITEM_INSET, m_sysWeight.rect.top() + 15);
+	m_sysWeight.paint(c);
+	panelText(c, "Size:", BOX_L + ITEM_INSET, m_sysSize.rect.top() + 15);
+	m_sysSize.paint(c);
+	Text progTitle("Programs", 300, PL_FONT_SYSTEM);
+	pl_group_box_paint(c, MID + 6, BOX_TOP, BOX_R, bottom, progTitle.t, PANE);
+	panelText(c, "Font:", MID + 6 + ITEM_INSET, m_fontFamily.rect.top() + 15);
 	m_fontFamily.paint(c);
-	panelText(c, "Size of text in programs:", BOX_L + ITEM_INSET, m_fontSize.rect.top() + 15);
+	panelText(c, "Size:", MID + 6 + ITEM_INSET, m_fontSize.rect.top() + 15);
 	m_fontSize.paint(c);
 	Text termTitle("Terminal", 300, PL_FONT_SYSTEM);
 	pl_group_box_paint(c, BOX_L, m_termGroupTop, BOX_R,
-		m_termSize.rect.bottom() + PL_GROUP_MARGIN + 1, termTitle.t, PANE);
-	panelText(c, "Terminal font:", BOX_L + ITEM_INSET, m_termFamily.rect.top() + 15);
+		m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1, termTitle.t, PANE);
+	panelText(c, "Font:", BOX_L + ITEM_INSET, m_termFamily.rect.top() + 15);
 	m_termFamily.paint(c);
-	panelText(c, "Terminal text size:", BOX_L + ITEM_INSET, m_termSize.rect.top() + 15);
+	panelText(c, "Size:", MID + 6 + ITEM_INSET, m_termSize.rect.top() + 15);
 	m_termSize.paint(c);
 	m_host.paintControls(c, PANE);
 }
@@ -1351,7 +1436,8 @@ void AppearancePanel::mousePressEvent(QMouseEvent *e) {
 		return;
 	}
 	if (m_tab == 2 && (m_fontFamily.press(this, pos) || m_fontSize.press(this, pos) ||
-			m_termFamily.press(this, pos) || m_termSize.press(this, pos))) {
+			m_termFamily.press(this, pos) || m_termSize.press(this, pos) ||
+			m_sysFamily.press(this, pos) || m_sysWeight.press(this, pos) || m_sysSize.press(this, pos))) {
 		update();
 		return;
 	}
