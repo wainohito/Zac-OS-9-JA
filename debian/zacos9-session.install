@@ -53,6 +53,7 @@ usr/bin/zacos9-screenshare-host
 usr/bin/zacos9-screenshare-viewer
 usr/bin/zacos9-screensharing
 usr/bin/zacos9-scribble
+usr/bin/zacos9-terminal
 usr/bin/zacos9-session
 usr/bin/zacos9-shutdown-items
 usr/bin/zacos9-snapshot
@@ -216,3 +217,4 @@ usr/share/zacos9/xdg/autostart/print-applet.desktop
 usr/share/zacos9/xdg/foot/foot.ini
 usr/share/zacos9/xdg/xdg-desktop-portal/zacos9-portals.conf
 usr/share/zacos9/xdg/zacos9-mimeapps.list
+usr/share/applications/zacos9-terminal.desktop

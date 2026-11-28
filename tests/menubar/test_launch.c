@@ -62,7 +62,7 @@ int main(int argc, char **argv) {
 	/* The desk accessories' desktop files, as a package installs them:
 	 * Calculator and Plotter only. */
 	char data[640], apps[700], calc_desktop[800], plot_desktop[800], theme_desktop[800];
-	char blood_desktop[800];
+	char blood_desktop[800], foot_desktop[800], term_desktop[800];
 	snprintf(data, sizeof(data), "%s/data", config);
 	snprintf(apps, sizeof(apps), "%s/applications", data);
 	assert(g_mkdir_with_parents(apps, 0700) == 0);
@@ -74,6 +74,10 @@ int main(int argc, char **argv) {
 	assert(g_file_set_contents(plot_desktop, "[Desktop Entry]\nName=Plotter\nExec=zacos9-plotter\n", -1, NULL));
 	assert(g_file_set_contents(theme_desktop, "[Desktop Entry]\nName=Theme Installer\nExec=zacos9-themeinstaller\nNoDisplay=true\n", -1, NULL));
 	assert(g_file_set_contents(blood_desktop, "[Desktop Entry]\nName=Bloodhound (Search)\nExec=zacos9-bloodhound\n", -1, NULL));
+	snprintf(foot_desktop, sizeof(foot_desktop), "%s/foot.desktop", apps);
+	snprintf(term_desktop, sizeof(term_desktop), "%s/zacos9-terminal.desktop", apps);
+	assert(g_file_set_contents(foot_desktop, "[Desktop Entry]\nName=Foot\nExec=foot\n", -1, NULL));
+	assert(g_file_set_contents(term_desktop, "[Desktop Entry]\nName=Terminal\nExec=zacos9-terminal\n", -1, NULL));
 	assert(setenv("XDG_DATA_DIRS", data, 1) == 0);
 	assert(setenv("XDG_DATA_HOME", data, 1) == 0);
 	/* Plotter was put in the Disabled folder: it isn't offered again. */
@@ -201,9 +205,26 @@ int main(int argc, char **argv) {
 	g_free(new_link);
 	assert(contains_item(&migrated, "Bloodhound (Search)"));
 	assert(g_file_get_contents(marker, &marker_text, NULL, NULL));
-	assert(strcmp(marker_text, "6\n") == 0);
+	assert(strcmp(marker_text, "7\n") == 0);
 	g_free(marker_text);
 	puts("ok: the old Theme Installer and Bloodhound aliases are removed once");
+
+	/* ZacOS 9 JA: a Terminal alias still pointing at foot (as seeded before
+	 * 7, or named ターミナル by an earlier Japanese catalog) opens
+	 * zacos9-terminal after the update, once. */
+	char term_alias[700], kana_alias[700];
+	snprintf(term_alias, sizeof(term_alias), "%s/Terminal", items);
+	snprintf(kana_alias, sizeof(kana_alias), "%s/ターミナル", items);
+	unlink(term_alias);
+	assert(symlink(foot_desktop, kana_alias) == 0);
+	assert(g_file_set_contents(marker, "6\n", -1, NULL));
+	struct mb_menu term_menu = { 0 };
+	launch_fill_logo_menu(&term_menu, NULL, 0);
+	assert(access(kana_alias, F_OK) != 0);
+	char *term_link = g_file_read_link(term_alias, NULL);
+	assert(term_link && strcmp(term_link, term_desktop) == 0);
+	g_free(term_link);
+	puts("ok: the Zac menu's Terminal moves from foot to zacos9-terminal");
 	assert(contains_item(&menu, "At limit app"));
 	assert(!contains_item(&menu, "Too deep app"));
 	char parent[512];

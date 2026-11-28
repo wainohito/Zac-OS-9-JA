@@ -655,7 +655,8 @@ static void strip_mnemonic(const char *in, char *out, size_t size) {
 	}
 }
 
-/* Control+letter (⌘ here) is the only shortcut the menu bar can show. */
+/* Control+letter (⌘ here) is the only shortcut the menu bar can show;
+ * Super+letter too, from programs that zacos9-wm leaves ⌘ to (Terminal). */
 static char shortcut_key(GVariant *props) {
 	GVariant *sc = g_variant_lookup_value(props, "shortcut", G_VARIANT_TYPE("aas"));
 	char key = 0;
@@ -663,7 +664,8 @@ static char shortcut_key(GVariant *props) {
 		GVariant *keys = g_variant_get_child_value(sc, 0);
 		gsize n = 0;
 		const char **parts = g_variant_get_strv(keys, &n);
-		if (n == 2 && strcmp(parts[0], "Control") == 0 && strlen(parts[1]) == 1 &&
+		if (n == 2 && (strcmp(parts[0], "Control") == 0 || strcmp(parts[0], "Super") == 0) &&
+				strlen(parts[1]) == 1 &&
 				isalnum((unsigned char)parts[1][0])) {
 			key = (char)toupper((unsigned char)parts[1][0]);
 		}

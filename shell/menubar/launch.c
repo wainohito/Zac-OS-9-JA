@@ -513,7 +513,35 @@ static void rename_old_bloodhound_alias(const char *items_dir) {
 	free(target);
 }
 
-#define SEEDED 6
+#define SEEDED 7
+
+/* ZacOS 9 JA: the Zac menu's Terminal was foot's, which has no scroll bar;
+ * an alias still pointing there now opens zacos9-terminal. */
+static void terminal_alias_to_zacos9(const char *items_dir) {
+	char *found = find_desktop_file("zacos9-terminal.desktop");
+	char *target = found ? realpath(found, NULL) : NULL;
+	g_free(found);
+	if (!target) {
+		return;
+	}
+	/* Earlier Japanese catalogs named the item ターミナル; it is Terminal. */
+	static const char *const names[] = { "Terminal", "ターミナル" };
+	char *want = g_build_filename(items_dir, _("Terminal"), NULL);
+	for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+		char *alias = g_build_filename(items_dir, names[i], NULL);
+		char *old = g_file_read_link(alias, NULL);
+		if (old && (strstr(old, "/foot.desktop") || strstr(old, "dnkl.foot.desktop"))) {
+			if (unlink(alias) == 0 && symlink(target, want) != 0) {
+				fprintf(stderr, "Could not point the Zac menu's Terminal at %s\n", target);
+			}
+		}
+		g_free(old);
+		g_free(alias);
+	}
+	g_free(want);
+	free(target);
+}
+
 static void seed_menu_items(const char *items_dir) {
 	static const struct {
 		const char *name;
@@ -531,7 +559,7 @@ static void seed_menu_items(const char *items_dir) {
 		{ "Photo Booth", { "zacos9-photobooth.desktop" }, 2 },
 		{ "Plotter", { "zacos9-plotter.desktop" }, 1 },
 		{ "Stash", { "zacos9-stash.desktop" }, 1 },
-		{ "Terminal", { "foot.desktop", "org.codeberg.dnkl.foot.desktop" }, 1 },
+		{ "Terminal", { "zacos9-terminal.desktop", "foot.desktop" }, 1 },
 		{ "XTerm", { "debian-xterm.desktop", "xterm.desktop" }, 1 },
 	};
 	char *marker = g_build_filename(items_dir, ".zacos9-defaults", NULL);
@@ -543,6 +571,9 @@ static void seed_menu_items(const char *items_dir) {
 	}
 	if (seeded < 6) {
 		rename_old_bloodhound_alias(items_dir);
+	}
+	if (seeded < 7) {
+		terminal_alias_to_zacos9(items_dir);
 	}
 	if (seeded >= SEEDED || g_mkdir_with_parents(items_dir, 0700) != 0) {
 		g_free(marker);

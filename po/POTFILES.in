@@ -91,3 +91,5 @@ shell/update/main.cpp
 shell/update/update.cpp
 shell/wininstall/main.cpp
 shell/wininstall/wininstall.cpp
+shell/terminal/main.cpp
+shell/terminal/terminalwindow.cpp

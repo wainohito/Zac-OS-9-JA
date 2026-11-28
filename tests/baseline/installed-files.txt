@@ -309,6 +309,7 @@
 {prefix}/share/zacos9/whatsnew/1.18.35+ja2.txt
 {prefix}/share/zacos9/whatsnew/1.18.35+ja3.txt
 {prefix}/share/zacos9/whatsnew/1.18.35+ja4.txt
+{prefix}/share/zacos9/whatsnew/1.18.35+ja5.txt
 {prefix}/share/zacos9/whatsnew/1.18.35.txt
 {prefix}/share/zacos9/whatsnew/1.18.4.txt
 {prefix}/share/zacos9/whatsnew/1.18.5.txt
@@ -335,3 +336,5 @@
 {sysconfdir}/pam.d/zacos9-screenshare
 {sysconfdir}/xdg/autostart/zacos9-whatsnew.desktop
 {prefix}/lib/systemd/journald.conf.d/zacos9.conf
+{prefix}/bin/zacos9-terminal
+{prefix}/share/applications/zacos9-terminal.desktop

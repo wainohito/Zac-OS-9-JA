@@ -3,6 +3,8 @@ Section: x11
 Priority: optional
 Maintainer: adamjlawson-ctrl <adamjlawson@gmail.com>
 Build-Depends: debhelper-compat (= 13),
+               libqtermwidget-dev,
+               libpixman-1-dev,
                apt-utils <!nocheck>,
                gnu-efi [amd64],
                gnupg <!nocheck>,

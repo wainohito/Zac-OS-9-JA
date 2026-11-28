@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Comment=Use the command line
+Comment[ja]=コマンドラインを使います
+Exec=zacos9-terminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=shell;prompt;command;commandline;
+OnlyShowIn=ZacOS9;

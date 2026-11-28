@@ -39,14 +39,16 @@
 /* ---- keyboard ---------------------------------------------------------- */
 
 /* Clients that take ⌘ (Super) shortcuts themselves: in a terminal Ctrl+C
- * interrupts, so ⌘C must stay ⌘ to copy (foot.ini binds it). */
+ * interrupts, so ⌘C must stay ⌘ to copy (foot.ini binds it; ZacOS 9 JA's
+ * Terminal, zacos9-terminal, has ⌘ shortcuts in its menus). */
 static bool keeps_command_key(struct plat_server *server, struct wlr_surface *surface) {
 	struct plat_view *view = server->focused_view;
 	if (!surface || server->focused_layer || !view || !view->app_id ||
 			view->impl->get_surface(view) != surface) {
 		return false;
 	}
-	return strcmp(view->app_id, "foot") == 0 || strcmp(view->app_id, "footclient") == 0;
+	return strcmp(view->app_id, "foot") == 0 || strcmp(view->app_id, "footclient") == 0 ||
+		strcmp(view->app_id, "zacos9-terminal") == 0;
 }
 
 /* The Windows/Super key is the Mac's ⌘ key. Linux apps expect Ctrl for

@@ -82,6 +82,7 @@ install_data(
   'whatsnew/1.18.35+ja2.txt',
   'whatsnew/1.18.35+ja3.txt',
   'whatsnew/1.18.35+ja4.txt',
+  'whatsnew/1.18.35+ja5.txt',
   install_dir: get_option('datadir') / 'zacos9' / 'whatsnew')
 
 executable('zacos9-update',

@@ -3500,7 +3500,7 @@ msgstr "Stash を開きます。ピクチャやテキストを保管して再利
 
 #: shell/menubar/hints.c:108
 msgid "Terminal"
-msgstr "ターミナル"
+msgstr "Terminal"
 
 #: shell/menubar/hints.c:108 shell/menubar/hints.c:110
 msgid "Opens a terminal window, for typing commands."
@@ -8244,3 +8244,57 @@ msgstr[0] "ZacOS Extras のアップデート %1 件：%2%3。"
 msgid "%1 Debian update: %2%3. "
 msgid_plural "%1 Debian updates: %2%3. "
 msgstr[0] "Debian のアップデート %1 件：%2%3。"
+
+msgid "New Window"
+msgstr "新規ウインドウ"
+
+msgid "Clear Scrollback"
+msgstr "表示内容を消去"
+
+msgid "Color Scheme"
+msgstr "配色"
+
+msgid "Text Color…"
+msgstr "文字の色…"
+
+msgid "Background Color…"
+msgstr "背景の色…"
+
+msgid "Text Color"
+msgstr "文字の色"
+
+msgid "Background Color"
+msgstr "背景の色"
+
+msgid "Bigger"
+msgstr "拡大"
+
+msgid "Smaller"
+msgstr "縮小"
+
+msgid "Black on White"
+msgstr "白地に黒"
+
+msgid "White on Black"
+msgstr "黒地に白"
+
+msgid "Black on Light Yellow"
+msgstr "薄い黄色地に黒"
+
+msgid "Black on a Random Light Color"
+msgstr "淡い色（ランダム）地に黒"
+
+msgid "Green on Black"
+msgstr "黒地に緑"
+
+msgid "Dark Pastels"
+msgstr "ダークパステル"
+
+msgid "Solarized Dark"
+msgstr "Solarized ダーク"
+
+msgid "Solarized Light"
+msgstr "Solarized ライト"
+
+msgid "Linux Console"
+msgstr "Linux コンソール"

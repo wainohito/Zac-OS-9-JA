@@ -195,29 +195,43 @@ ZacOS 9 はあなたを追跡しません。テレメトリ、アクセス解析
 
 ## 入手方法
 
-ZacOS 9 JA は、Debian 13（trixie）の上にインストールする 3 つの `.deb` パッケージで
-配布しています（独自の ISO はありません）。必要なのは 64 ビット PC（x86-64）か、
-その仮想マシンです。
+ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動きます。入れ方は
+2 つあります。
 
-### 1. Debian 13 を用意する
-
-[Debian 13 の netinst イメージ](https://www.debian.org/distrib/netinst)でインストールします。
-
-- 言語は「日本語」、地域は「日本」を選ぶと、ロケールが `ja_JP.UTF-8` になり、
-  ZacOS 9 JA が最初から日本語で起動します。
-- 「ソフトウェアの選択」では**デスクトップ環境のチェックを外し**、「標準システム
-  ユーティリティ」だけ（必要なら「SSH サーバ」も）を選びます。ZacOS 9 JA が
-  デスクトップとログイン画面を用意します。
-- キーボードは実物に合わせてください（MacBook などの US 配列なら「英語 (US)」）。
-
-すでに上流の ZacOS 9（ISO 版を含む）が入っている場合は、この手順は不要です。
-そのまま 2. に進むと ZacOS 9 JA に置き換わります。
-
-### 2. パッケージをダウンロードしてインストールする
+### A. インストール用 ISO から入れる（おすすめ）
 
 [Releases の最新版](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)から
-`zacos9_…_amd64.deb`、`zacos9-session_…_amd64.deb`、`zacos9-greeter_…_amd64.deb` の
-3 つをダウンロードし、インストールします。コマンドなら次のとおりです：
+`zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
+公式インストーラ（netinst）に ZacOS 9 JA を載せたもので、Debian 本体は
+インストール中にインターネットから取得します。**有線 LAN などでインターネットに
+つながった状態**でインストールしてください。
+
+1. ISO を USB メモリに書き込むか（[balenaEtcher](https://etcher.balena.io/)、
+   Linux なら `dd`）、仮想マシン（UTM、VirtualBox など）の起動ディスクに指定して
+   起動します。
+2. 起動メニューで **Install ZacOS 9 JA** を選びます（既定の項目です）。
+3. 日本語・日本・Asia/Tokyo・日本のミラー（ftp.jp.debian.org）はあらかじめ
+   選ばれています。キーボード、ネットワーク、コンピュータ名、ユーザとパスワード、
+   ディスクの分け方は、通常の Debian と同じように聞かれます（確認なしにディスクを
+   消すことはありません）。
+4. 「ソフトウェアの選択とインストール」で ZacOS 9 JA が入ります。依存する
+   パッケージを含めて 1,000 以上のパッケージをダウンロードするので、回線によっては
+   しばらくかかります（進み具合は画面に表示されます）。
+5. 再起動すると ZacOS のログイン画面が表示されます。
+
+MacBook など Intel プロセッサの Mac で、`wl` ドライバが必要な Broadcom の Wi-Fi を
+積んでいるものには、`broadcom-sta-dkms` も自動で入ります。インストール中はまだ
+Wi-Fi が使えないので、有線 LAN か USB テザリングでつないでください。
+
+ISO の作り方は `scripts/build-netinst-ja.sh` と `iso-netinst/` にあります。
+
+### B. Debian 13 にパッケージを入れる
+
+[Debian 13 の netinst イメージ](https://www.debian.org/distrib/netinst)で、
+「ソフトウェアの選択」の**デスクトップ環境のチェックを外して**インストールした
+あと、[Releases の最新版](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)
+から `zacos9_…_amd64.deb`、`zacos9-session_…_amd64.deb`、
+`zacos9-greeter_…_amd64.deb` の 3 つを入れます。
 
 ```sh
 sudo apt install curl
@@ -228,17 +242,14 @@ sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb ./zacos9-gree
 sudo reboot
 ```
 
-依存するパッケージ（Wayland、Qt 6、greetd、Noto Sans CJK、Fcitx 5 と Mozc など）は
-apt が Debian から一緒に入れます。再起動すると ZacOS のログイン画面が表示されます。
-
 `zacos9-greeter` は、greetd が Debian の初期設定（テキストのログイン）のままなら、
 ZacOS のログイン画面を tty1 で起動するように設定します（元のファイルは
-`/etc/greetd/config.toml.zacos9-orig` に残します）。自分で設定した greetd には手を
-触れません。
+`/etc/greetd/config.toml.zacos9-orig` に残します）。すでに上流の ZacOS 9 が
+入っている場合も、この手順で ZacOS 9 JA に置き換わります。
 
-### 3. インストールのあとで
+### インストールのあとで
 
-- **日本語にする**：Debian を英語で入れた場合は、`sudo dpkg-reconfigure locales` で
+- **日本語にする**（B で英語のまま入れた場合）：`sudo dpkg-reconfigure locales` で
   `ja_JP.UTF-8` を作って既定にし、ログインし直します。
 - **キーボード配列**：ZacOS の中ではコントロールパネル ▸ キーボードで選びます。
   ログイン画面とテキストコンソールの配列は `/etc/default/keyboard` の `XKBLAYOUT`
@@ -246,6 +257,8 @@ ZacOS のログイン画面を tty1 で起動するように設定します（�
 - **クラシック Mac の実行（Old Dog）**：エミュレータは ZacOS 9 JA では配布していません。
   必要なら上流の[最新リリース](https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest)
   の `zacos9-emulators` を入れてください。
+- **Windows のプログラム（Windows インストーラ）**：Wine は入っていないので、使うときは
+  `sudo apt install wine` で入れてください。
 - 詳しい使い方は、システムの中のヘルプメニュー ▸ ZacOS ヘルプ（日本語）の
   「日本語の入力と表示」にあります。
 
@@ -253,7 +266,6 @@ ZacOS のログイン画面を tty1 で起動するように設定します（�
 
 Zac メニュー ▸ アップデートを取得は、このリポジトリ（wainohito/Zac-OS-9-JA）の
 リリースを確認します。上流の公式版で日本語化が上書きされることはありません。
-手動で更新するときは、2. と同じ手順で新しい `.deb` を入れてください。
 
 ### ソースからビルドして入れる
 
@@ -264,6 +276,7 @@ sudo apt build-dep ./            # debian/control が挙げるビルドとテス
 scripts/build-debs.sh            # build/packages/zacos9*.deb ができます
 sudo apt install ./build/packages/zacos9_*_amd64.deb \
     ./build/packages/zacos9-session_*_amd64.deb ./build/packages/zacos9-greeter_*_amd64.deb
+scripts/build-netinst-ja.sh      # インストール用 ISO（build/iso/）
 ```
 
 ## もっと知る
