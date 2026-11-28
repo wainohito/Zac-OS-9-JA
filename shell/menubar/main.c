@@ -339,7 +339,9 @@ static void draw_bar(void) {
 }
 
 /* The Zac menu's icons: in a menu with any, every name moves over for one. */
-#define MENU_ICON_INDENT (MENU_ICON + 4)
+/* 6 px between the icon and the text: most icons fill their 16 px, and at
+ * 4 px their text seemed to touch some and not others. */
+#define MENU_ICON_INDENT (MENU_ICON + 6)
 
 static bool menu_has_icons(const struct mb_menu *m) {
 	for (int i = 0; i < m->n; i++) {

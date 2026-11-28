@@ -245,7 +245,8 @@ test('collar-panel',
     dependencies: [shell_common_dep, platinum_dep, qt6, wayland_client],
     build_by_default: false,
   ),
-  env: ['QT_QPA_PLATFORM=offscreen'], timeout: 30,
+  # Its group titles are measured in the bitmap letters (ui-text=bitmap).
+  env: ['QT_QPA_PLATFORM=offscreen', 'ZACOS9_UI_TEXT=bitmap'], timeout: 30,
 )
 
 test('keyboard-layout-list',

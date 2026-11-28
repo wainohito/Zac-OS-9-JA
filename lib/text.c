@@ -1060,7 +1060,12 @@ static struct fallback draw_glyph(uint32_t cp, const struct style *st,
 		const double line_px = cjk_px(st, prefs);
 		const int over = (int)(line_px * 0.88 + 0.999) - st->font->baseline;
 		const int room = h - st->font->baseline - (int)(line_px * 0.12 + 0.999);
-		drop = over < 0 ? 0 : over < room ? over : room;
+		/* And a pixel lower (scaled): on the bitmap letters' baseline the
+		 * outline letters' middle sat above the line's, and above the
+		 * icons beside them. */
+		const int nudge = prefs->outline ? (int)(st->fallback_px / 12.0 + 0.5) : 0;
+		drop = (over < 0 ? 0 : over) + nudge;
+		drop = drop < room ? drop : room;
 	}
 	cairo_surface_t *surf = cairo_image_surface_create(CAIRO_FORMAT_A8, fb.width, h);
 	cr = cairo_create(surf);
@@ -1166,6 +1171,7 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 	text->utf8 = strdup(utf8);
 
 	pen_f = 1;
+	int first_pen = -1; /* where the first letter (not a space) is set */
 	for (const char *s = utf8; *s;) {
 		uint32_t cp = next_cp(&s);
 		const struct pl_glyph *g = prefs.outline ? NULL : find_glyph(f, cp);
@@ -1175,6 +1181,9 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 			pen_f = pen_ceil(pen_f);
 		}
 		const int pen = (int)pen_floor(pen_f);
+		if (first_pen < 0 && cp != ' ') {
+			first_pen = pen;
+		}
 		if (g) {
 			for (int r = 0; r < g->rows; r++) {
 				const int y = g->top + r;
@@ -1204,17 +1213,35 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 		pen_f += smooth ? fb->advance_f : fb->advance;
 	}
 
-	text->ink_l = text->ink_r = -1;
-	for (int x = 0; x < text->width; x++) {
-		for (int y = 0; y < text->height; y++) {
-			if (text->mask[y * text->stride + x]) {
-				if (text->ink_l < 0) {
-					text->ink_l = x;
+	/* Where the ink is, for aligning and centring. Smoothed letters have
+	 * faint edge pixels a round letter's shows a column early, so left-
+	 * aligned lines (a menu's items) wandered by a pixel or two: only
+	 * pixels at least 40% covered count, unless a text has none. */
+	const uint8_t at_least = prefs.outline && prefs.smooth ? 100 : 1;
+	for (int pass = 0; pass < 2; pass++) {
+		const uint8_t threshold = pass ? 1 : at_least;
+		text->ink_l = text->ink_r = -1;
+		for (int x = 0; x < text->width; x++) {
+			for (int y = 0; y < text->height; y++) {
+				if (text->mask[y * text->stride + x] >= threshold) {
+					if (text->ink_l < 0) {
+						text->ink_l = x;
+					}
+					text->ink_r = x;
+					break;
 				}
-				text->ink_r = x;
-				break;
 			}
 		}
+		if (text->ink_l >= 0 || threshold == 1) {
+			break;
+		}
+	}
+	/* Outline text lines up on where its first letter is set, not on that
+	 * letter's ink: a kanji or kana sits in its square with some room on
+	 * the left (キ, 一, 数 more than ア), so lines aligned on ink looked a
+	 * pixel apart. Japanese is set on the squares, as Mac OS did. */
+	if (prefs.outline && first_pen >= 0 && text->ink_l > first_pen) {
+		text->ink_l = first_pen;
 	}
 	return text;
 }
