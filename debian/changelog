@@ -1,3 +1,10 @@
+zacos9 (1.18.35+ja3) trixie; urgency=medium
+
+  * ソフトウェア・アップデート：メッセージ、ボタン、進み具合、エラーを
+    すべて翻訳できるようにし、日本語訳を追加。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Sat, 28 Nov 2026 23:50:00 +0900
+
 zacos9 (1.18.35+ja2) trixie; urgency=medium
 
   * ヘルプ：ZacOS ヘルプとチュートリアルを日本語に翻訳。日本語版特有の

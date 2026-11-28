@@ -8077,3 +8077,170 @@ msgstr "拡大"
 #. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
 msgid "Zoom Out"
 msgstr "縮小"
+
+msgid "What changed in this version. Arrow keys scroll."
+msgstr "このバージョンで変わったこと。矢印キーでスクロールします。"
+
+msgid "Closes this window."
+msgstr "このウインドウを閉じます。"
+
+msgid "Open Theme Files"
+msgstr "テーマファイルを開く"
+
+msgid "Opens Appearance's Theme Files folder in the Sniffer."
+msgstr "アピアランスのテーマファイルフォルダを Sniffer で開きます。"
+
+msgid "Appearance…"
+msgstr "アピアランス…"
+
+msgid "Opens the Appearance control panel on its Themes tab."
+msgstr "アピアランスコントロールパネルを「テーマ」タブで開きます。"
+
+msgid "What's New in ZacOS 9 %1"
+msgstr "ZacOS 9 %1 の新機能"
+
+msgid "Check daily"
+msgstr "毎日確認する"
+
+msgid "Looks for updates every day, and shows this window only if there are some."
+msgstr "毎日アップデートを確認し、あるときだけこのウインドウを表示します。"
+
+msgid "Looking for a new version of ZacOS 9 and for updates to the Debian software it runs on."
+msgstr "ZacOS 9 の新しいバージョンと、その土台の Debian のソフトウェアのアップデートを探しています。"
+
+msgid " It also looks for new versions of your ZacOS Extras."
+msgstr "ZacOS Extras の新しいバージョンも探します。"
+
+msgid "Checking for updates…"
+msgstr "アップデートを確認しています…"
+
+msgid "ZacOS 9 %1 is available (this computer has %2). "
+msgstr "ZacOS 9 %1 があります（このコンピュータは %2）。"
+
+msgid "an unknown version"
+msgstr "不明なバージョン"
+
+
+
+
+msgid "Couldn’t look for a new ZacOS 9: %1. "
+msgstr "ZacOS 9 の新しいバージョンを確認できませんでした：%1。"
+
+msgid "Couldn’t look for ZacOS Extras updates: %1. "
+msgstr "ZacOS Extras のアップデートを確認できませんでした：%1。"
+
+msgid "Updates are available for this computer."
+msgstr "このコンピュータのアップデートがあります。"
+
+msgid "What's New…"
+msgstr "新機能…"
+
+msgid "Shows what changed in ZacOS 9 %1."
+msgstr "ZacOS 9 %1 で変わったことを表示します。"
+
+msgid "ZacOS 9 %1 is the newest version, and Debian has no updates for it."
+msgstr "ZacOS 9 %1 は最新のバージョンで、Debian のアップデートもありません。"
+
+msgid " Your ZacOS Extras are up to date."
+msgstr "ZacOS Extras も最新です。"
+
+msgid "Your software is up to date."
+msgstr "ソフトウェアは最新です。"
+
+msgid "No updates were found."
+msgstr "アップデートは見つかりませんでした。"
+
+msgid "Installing updates…"
+msgstr "アップデートをインストールしています…"
+
+msgid "Downloading ZacOS 9 %1 (%2 of %3)"
+msgstr "ZacOS 9 %1 をダウンロード中（%3 個中 %2 個目）"
+
+msgid "ZacOS 9 %1 couldn’t be downloaded: %2."
+msgstr "ZacOS 9 %1 をダウンロードできませんでした：%2。"
+
+msgid "The downloaded ZacOS 9 package is damaged (its checksum doesn’t match). Nothing was installed."
+msgstr "ダウンロードした ZacOS 9 のパッケージが壊れています（チェックサムが一致しません）。何もインストールされていません。"
+
+msgid "The downloaded package couldn’t be saved in %1."
+msgstr "ダウンロードしたパッケージを %1 に保存できませんでした。"
+
+msgid "The ZacOS 9 packages couldn’t be downloaded. Nothing was installed."
+msgstr "ZacOS 9 のパッケージをダウンロードできませんでした。何もインストールされていません。"
+
+msgid "The downloaded file isn’t ZacOS 9 %1. Nothing was installed."
+msgstr "ダウンロードしたファイルは ZacOS 9 %1 ではありません。何もインストールされていません。"
+
+msgid "Installing ZacOS 9 %1"
+msgstr "ZacOS 9 %1 をインストール中"
+
+msgid "ZacOS 9 %1 couldn’t be installed"
+msgstr "ZacOS 9 %1 をインストールできませんでした"
+
+msgid "Downloading %1 %2"
+msgstr "%1 %2 をダウンロード中"
+
+msgid "“%1” %2 couldn’t be downloaded: %3."
+msgstr "「%1」%2 をダウンロードできませんでした：%3。"
+
+msgid "The download of “%1” is damaged (its checksum doesn’t match). Nothing was installed."
+msgstr "ダウンロードした「%1」が壊れています（チェックサムが一致しません）。何もインストールされていません。"
+
+msgid "The download of “%1” couldn’t be saved in %2."
+msgstr "ダウンロードした「%1」を %2 に保存できませんでした。"
+
+msgid "The downloaded file isn’t “%1” %2. Nothing was installed."
+msgstr "ダウンロードしたファイルは「%1」%2 ではありません。何もインストールされていません。"
+
+msgid "Installing %1 %2"
+msgstr "%1 %2 をインストール中"
+
+msgid "“%1” %2 couldn’t be installed"
+msgstr "「%1」%2 をインストールできませんでした"
+
+msgid "Installing Debian updates"
+msgstr "Debian のアップデートをインストール中"
+
+msgid "ZacOS 9 was updated, but the Debian updates couldn’t be installed"
+msgstr "ZacOS 9 はアップデートしましたが、Debian のアップデートをインストールできませんでした"
+
+msgid "The Debian updates couldn’t be installed"
+msgstr "Debian のアップデートをインストールできませんでした"
+
+msgid "ZacOS 9 %1 is installed."
+msgstr "ZacOS 9 %1 をインストールしました。"
+
+msgid "Restart the computer to start using it. Programs that are open keep running the old version until then."
+msgstr "使い始めるには、コンピュータを再起動してください。それまで、開いているプログラムは古いバージョンのまま動きます。"
+
+msgid "Some programs may need to be quit and opened again before they use the new versions."
+msgstr "新しいバージョンを使うには、プログラムを終了して開き直す必要がある場合があります。"
+
+msgid "Your ZacOS Extras were restarted so they use their new versions. "
+msgstr "ZacOS Extras は新しいバージョンを使うように再起動しました。"
+
+msgid "The updates are installed."
+msgstr "アップデートをインストールしました。"
+
+msgid "The update didn’t finish."
+msgstr "アップデートを完了できませんでした。"
+
+msgid "Couldn’t look for Debian updates: %1."
+msgstr "Debian のアップデートを確認できませんでした：%1。"
+
+msgid "apt didn’t finish"
+msgstr "apt が完了しませんでした"
+
+msgid "Debian’s list of updates couldn’t be fetched, so this is as of the last time it was."
+msgstr "Debian のアップデートの一覧を取得できなかったため、前回取得した時点の内容です。"
+
+msgid "Later"
+msgstr "あとで"
+
+msgid "%1 ZacOS Extra update: %2%3. "
+msgid_plural "%1 ZacOS Extra updates: %2%3. "
+msgstr[0] "ZacOS Extras のアップデート %1 件：%2%3。"
+
+msgid "%1 Debian update: %2%3. "
+msgid_plural "%1 Debian updates: %2%3. "
+msgstr[0] "Debian のアップデート %1 件：%2%3。"
