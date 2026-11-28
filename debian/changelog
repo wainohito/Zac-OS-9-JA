@@ -1,3 +1,19 @@
+zacos9 (1.18.35+ja1) trixie; urgency=medium
+
+  * 日本語化：メッセージカタログ全体を Mac OS 9 日本語版の用語で翻訳。
+    コントロールパネル内のラベル（未マークの文字列）は描画時にカタログから
+    引くようにした。すべてのアプリケーションに Name[ja] を追加。
+  * 文字描画：すべての文字を輪郭フォント（既定は Noto Sans CJK JP）で
+    なめらかに描き、2 倍・3 倍を含むすべての倍率で画面の実解像度に描き直す。
+    ui-text=bitmap で元のビットマップ文字に戻せる。
+  * メニューバー：Fcitx 5／Mozc の入力モードメニュー。モードを Mozc の
+    アイコンと同じオレンジの四角で表示。
+  * アピアランス：ターミナルのフォントとサイズを設定可能に。ターミナルの
+    「ファイル」メニューから開ける。
+  * スピーチと Zac メニューオプション：説明文がコントロールに重ならないように。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Sat, 28 Nov 2026 12:27:01 +0900
+
 zacos9 (1.18.35) trixie; urgency=medium
 
   * Software's Extras now offers Netzac Navigator, a Navigator 4.0-style

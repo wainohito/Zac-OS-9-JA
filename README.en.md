@@ -1,0 +1,257 @@
+<p align="center">
+  <img src="assets/boot/zacos-logo.png" alt="ZacOS 9 logo: a dog in a rainbow circle" width="160">
+</p>
+
+<h1 align="center">ZacOS 9</h1>
+
+<p align="center">
+  <b>The classic Platinum desktop, reborn for modern PCs.</b><br>
+  A complete desktop for Debian Linux in the style of Mac OS 8 and 9,<br>
+  written from scratch, with your classic Mac software one click away.
+</p>
+
+<p align="center">
+  <a href="https://sourceforge.net/projects/zac-os-9/files/latest/download"><img alt="Download the ISO" src="https://img.shields.io/badge/download-ISO-4a6fd8?style=for-the-badge"></a>
+  <a href="https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/chromasystemprofessional/Zac-OS-9?style=for-the-badge&label=version&color=6a6ac8"></a>
+  <a href="#get-zacos-9"><img alt="Debian 13" src="https://img.shields.io/badge/Debian-13-a80030?style=for-the-badge"></a>
+  <a href="#license"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-555?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="The ZacOS 9 desktop: the Zacintosh HD window, a Read Me document in Scribble, the Calculator and the Appearance control panel over a blue desktop pattern">
+</p>
+
+## Why ZacOS 9?
+
+Remember when a computer felt calm? One menu bar, windows that stayed where you
+put them, a desktop you could make your own. ZacOS 9 brings that back, on a
+system that runs today's web browsers, office suites and games.
+
+It isn't a skin over another desktop. The window manager, the Sniffer (the
+file browser), the menu bar and every control panel were written for ZacOS 9,
+so everything looks and behaves the same way, down to the scroll arrows.
+
+> **Thank you.** Felix Ding posted ZacOS 9 to Hacker News, Liam Proven wrote
+> about it in The Register, and Irontooth1 and many others filed the reports
+> that shaped it. [The full list is in THANKS.md.](THANKS.md)
+
+## Mac OS 9 themes
+
+Drop an original Mac OS 9 appearance theme or Kaleidoscope scheme onto the
+System Folder. ZacOS files it into **System Folder ▸ Appearance ▸ Theme
+Files**, reads the theme's own resource fork, and rebuilds the desktop from
+it: window chrome and accent, icons and cursors, desktop patterns and
+pictures, and alert sounds. No installer menu — just a drop.
+
+Theme files come as `.sit`, `.hqx` or `.ksc`, or with no extension; all
+import. The theme is built on your computer from your own Mac OS 9 System
+Folder, or from the one on Old Dog's startup disk; ZacOS ships no Apple
+artwork. See [Themes and sound sets](docs/themes.md) for what it reads.
+
+## New in 1.18
+
+- **Front Desk**, the shared-computer shell: real Unix accounts, a panel of
+  chosen programs, per-account menus and Finder access, a Front Desk welcome
+  at login, and The Collar. Each screen can have its own panel and front
+  program. Install it from Software ▸ Extras.
+- **Bloodhound 1.4** brings Sherlock 2's channel bar, with People and ZacOS
+  Help channels. **Classic** can open supported Mac OS 9 applications from
+  the Sniffer and show their windows as ordinary ZacOS windows.
+- **Silver Coat Dark** is a true dark mode for the window chrome, menu bar,
+  panels, lists, text fields, controls and desktop; Qt programs started while
+  it is active follow it.
+- **Netzac**, a Navigator 4.0-style web browser, is offered in Software's
+  Extras and adds a **Browse the Web** alias to the Desktop.
+- **The desktop is now packaged for other distributions.** `zacos9-session`
+  installs the desktop alone, `zacos9-greeter` the greetd login window, and
+  `zacos9` the full system integration. Software Update installs the whole
+  set together, and transition releases keep older updaters working. The
+  signed APT repository publishes the tested packages.
+
+[Release notes](https://github.com/chromasystemprofessional/Zac-OS-9/releases)
+list every change.
+
+## What you get
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/zac-menu.png" alt="The Zac menu open, listing control panels, recent items and desk accessories"></td>
+    <td width="50%"><img src="docs/screenshots/control-panels.png" alt="The System Folder and the Control Panels folder, with its 30 control panels: Appearance, Bluetooth, Date &amp; Time, Monitors, Mouse, Sound, Users and the rest"></td>
+  </tr>
+  <tr>
+    <td><b>The Zac menu</b>: desk accessories (Calculator, Notepad, Stash, Dog Ears,
+      Key Tags, Bark Recorder), recent programs and documents, and Force Quit.</td>
+    <td><b>Real control panels</b>: Appearance, Sound, Monitors, Mouse, Date &amp; Time,
+      Energy Saver, Users, File Sharing, Startup Disk and more, each in its own window.</td>
+  </tr>
+</table>
+
+- **The Sniffer**: spatial windows that remember their size and place, a
+  Zacintosh HD with a System Folder and Applications, labels, Get Info, Find,
+  spring-loaded folders, and `.zip`, `.7z` and StuffIt `.sit` archives opened
+  with a double-click.
+- **Classic Mac software**: **Old Dog** starts classic Mac OS in the
+  SheepShaver emulator. Bring your own ROM and Mac OS install disk; the
+  emulators come on the ISO and in the `zacos9-emulators` release package.
+  On a Debian install, install it from the ZacOS repository or build it from
+  the source tree ([emulation/README.md](emulation/README.md)).
+- **Games**: console cartridges and discs wear their own icons, and the Game
+  Player extra runs NES, Super NES, Sega, Game Boy, Game Boy Advance,
+  PlayStation and Nintendo 64 games in a Platinum-framed window.
+- **Talks to old Macs**: browse and mount AppleShare (AFP) and Windows (SMB)
+  servers in Neighbourhood, even AppleTalk-only Macs, and share your own folders
+  back to them with File Sharing. A network disk can be saved to mount at
+  startup and appears in System Folder ▸ Startup Items with its network-disk
+  icon. Mac HFS and HFS+ disks and disk images open read-only.
+- **Windows programs** install through Wine with the Windows Installer.
+- **Printing** through CUPS: a Printer Picker and Print Queue in the Platinum
+  look, USB and network printers, honest reasons when a job fails, and your
+  programs' own Print dialogs — including programs in a Flatpak sandbox.
+- **The Collar**: Mac OS 9's control strip, with modules for volume,
+  resolution, power, media, brightness, Bluetooth, printers, the keychain and
+  your phone.
+- **Make it yours**: accent colours, desktop patterns (including classic Mac
+  `ppat` resources), wallpaper, your own Mac OS 9 themes and sound sets.
+- **For the whole family**: separate accounts, Limited accounts and a Guest
+  account, Puppy Mode for a simpler Sniffer, a keychain, a screen saver, a
+  password-protected screen lock and screen sharing between ZacOS 9 computers.
+
+## Languages
+
+ZacOS 9 speaks English, Italian, Russian, Spanish, Brazilian Portuguese,
+French (Canada and France) and Arabic, with translated help books. Canadian
+English and UK English are available as English locales. More languages need
+translators and reviewers: see [`docs/i18n.md`](docs/i18n.md), and report a
+wrong or missing translation with the **Language or translation problem**
+issue template.
+
+<table>
+  <tr>
+    <td width="55%"><img src="docs/screenshots/software.png" alt="The Software window: a search field, Include Flathub, categories from Featured to Extras, and Firefox, GIMP, LibreOffice and VLC"></td>
+    <td width="45%"><img src="docs/screenshots/about.png" alt="About This Computer: the ZacOS 9 version, processor, graphics and memory"></td>
+  </tr>
+  <tr>
+    <td><b>Thousands of programs</b>, from Debian's archive and Flathub, plus the
+      ZacOS Extras: Steam, Game Player, Hue Lights, Turntable, Phone and
+      Netzac. They wear the Platinum look too.</td>
+    <td><b>About This Computer</b> says which version you run, and Software
+      Update (Zac menu ▸ Fetch Updates) installs new ZacOS releases, Debian's
+      security fixes and the extras together.</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/boot/happy-zac.png" alt="Happy Zac: a smiling dog on a beige computer's screen" width="140"><br>
+  <i>And it starts up like a Mac should: Happy Zac, then the extensions marching along the bottom.</i>
+</p>
+
+## Privacy
+
+ZacOS 9 does not track you. There is no telemetry, no analytics, no online
+account and no first-party server; the project cannot count installations,
+and doesn't try. The few connections ZacOS makes — Software Update, Software,
+Web search, and the local network — are listed with exactly what they send in
+[PRIVACY.md](PRIVACY.md).
+
+## Get ZacOS 9
+
+### Try it, then install it (recommended)
+
+1. **Download the ISO** from
+   [SourceForge](https://sourceforge.net/projects/zac-os-9/files/latest/download)
+   (about 3 GB). A `.sha256` file beside it lets you check the download.
+2. **Write it to a USB stick** of 4 GB or more with
+   [balenaEtcher](https://etcher.balena.io/) (or `dd` on Linux). This erases the stick.
+3. **Start your computer from the stick.** ZacOS 9 opens straight to its desktop,
+   so you can try everything without changing your computer.
+4. **Install** with the Installer that opens on the desktop: onto a whole disk,
+   or onto one partition alongside Windows or another Linux, leaving the
+   others alone. On first start, the Setup Assistant asks for your name,
+   password and time zone.
+
+You need a 64-bit PC (x86-64) that can start from USB, with BIOS or UEFI
+firmware. Back up anything you care about before installing.
+
+The same ISO can also update an older ZacOS 9 on a computer without a network
+connection.
+
+### Already running ZacOS 9?
+
+Open **Zac menu ▸ Fetch Updates**. It brings the newest ZacOS 9 release, the
+ZacOS Extras and Debian's security fixes; no new ISO is needed.
+
+### Already running Debian 13?
+
+Download the latest `zacos9_*_amd64.deb`, `zacos9-session_*_amd64.deb`,
+`zacos9-greeter_*_amd64.deb` and `zacos9-emulators_*_amd64.deb` from the
+[latest release](https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest),
+then install the files you downloaded:
+
+```sh
+sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb \
+    ./zacos9-greeter_*_amd64.deb ./zacos9-emulators_*_amd64.deb
+```
+
+Log out and choose **ZacOS 9** at the login screen. Classic Mac emulation is
+in `zacos9-emulators`; without it everything else works, and Old Dog says the
+emulator isn't installed ([emulation/README.md](emulation/README.md)).
+
+## Learn more
+
+- [Project website](https://chromasystemprofessional.com/zacos9/): screenshots, the theme demo and downloads
+- [User guide](docs/user-guide.md): sound, fullscreen programs, the Sniffer, disks, desktop patterns and wallpaper
+- [Removable media](docs/removable-media.md): CD/DVD, audio CDs, floppy/Zip disks, disk images and AutoPlay
+- [Themes and sound sets](docs/themes.md): what the Theme Installer reads from your Mac OS 9 System Folder
+- [Software and updates](docs/appstore.md) and [Software Update](docs/updates.md)
+- [Networking with Macs and Windows](docs/network.md) and [Mac disks](docs/mac-disks.md)
+- [Hardware notes](docs/hardware.md) for Macs and other PCs
+- [Security policy](SECURITY.md): supported versions and private reporting
+- [Privacy](PRIVACY.md): what ZacOS never sends, and every network connection it makes
+- [Project status](PROJECT_STATUS.md): what works now and what's next
+- ZacOS Help, in the Help menu, from inside the system
+
+## Why ZacOS exists
+
+I built ZacOS for myself. I loved how Mac OS 9 felt to use, and I wanted that
+calm, simple desktop on a modern Linux system I use every day.
+
+Once it worked well enough to live in, I decided not to keep it to myself. If it
+makes someone else's computer a little more pleasant, that's the whole point.
+It's free, the source is all here, and it contains no Apple code, fonts, icons or
+sounds.
+
+I'm not selling anything and there's no catch. Bug reports, ideas and
+contributions are welcome, and if you'd rather build something different from
+it, the GPL lets you.
+
+## Thanks
+
+ZacOS 9 is a one-person project with a lot of help from other people. Felix
+Ding's Hacker News post brought it a wider audience; Liam Proven wrote about
+it in The Register; Irontooth1, shiroankuroan, nanocodium, uityyy, Sad-Anon,
+Sobserius, jploudre and Felix filed the issue reports that shaped many of the
+fixes above. Thank you, too, to everyone who forked, downloaded and tested
+it.
+
+[The full list, with issue numbers, is in THANKS.md.](THANKS.md) If your name
+is there and you would rather it were not, open an issue and I will remove it.
+
+## Building from source
+
+ZacOS 9 is written in C and C++ (wlroots, Qt 6) and built with Meson on
+Debian 13. [Contributing](CONTRIBUTING.md) takes you from a fresh clone to a
+running desktop and a passing test; [How ZacOS 9 fits together](ARCHITECTURE.md)
+is the map of the code.
+
+Bug reports and ideas are welcome in
+[Issues](https://github.com/chromasystemprofessional/Zac-OS-9/issues).
+
+## License
+
+GPL-3.0-or-later.
+
+ZacOS 9 is an independent project, not affiliated with, endorsed by or
+sponsored by Apple Inc. Apple, Mac, Mac OS and Macintosh are trademarks of
+Apple Inc. No Apple code, ROMs, fonts, icons or sounds are included: every
+asset is original or freely licensed. To run classic Mac software, you supply
+your own ROM and system software.

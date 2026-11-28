@@ -1,257 +1,292 @@
 <p align="center">
-  <img src="assets/boot/zacos-logo.png" alt="ZacOS 9 logo: a dog in a rainbow circle" width="160">
+  <img src="assets/boot/zacos-logo.png" alt="ZacOS 9 のロゴ：虹色の円の中の犬" width="160">
 </p>
 
-<h1 align="center">ZacOS 9</h1>
+<h1 align="center">ZacOS 9 JA</h1>
 
 <p align="center">
-  <b>The classic Platinum desktop, reborn for modern PCs.</b><br>
-  A complete desktop for Debian Linux in the style of Mac OS 8 and 9,<br>
-  written from scratch, with your classic Mac software one click away.
-</p>
-
-<p align="center">
-  <a href="https://sourceforge.net/projects/zac-os-9/files/latest/download"><img alt="Download the ISO" src="https://img.shields.io/badge/download-ISO-4a6fd8?style=for-the-badge"></a>
-  <a href="https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/chromasystemprofessional/Zac-OS-9?style=for-the-badge&label=version&color=6a6ac8"></a>
-  <a href="#get-zacos-9"><img alt="Debian 13" src="https://img.shields.io/badge/Debian-13-a80030?style=for-the-badge"></a>
-  <a href="#license"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-555?style=for-the-badge"></a>
+  <b>クラシックな Platinum デスクトップを、いまの PC で。日本語で。</b><br>
+  Mac OS 8・9 風の Debian Linux 用デスクトップ「ZacOS 9」を、<br>
+  日本語で快適に使えるようにした独立フォーク「ZacOS 9 JA」です。
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" alt="The ZacOS 9 desktop: the Zacintosh HD window, a Read Me document in Scribble, the Calculator and the Appearance control panel over a blue desktop pattern">
+  <a href="#ライセンス"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-555?style=for-the-badge"></a>
+  <a href="#入手方法"><img alt="Debian 13" src="https://img.shields.io/badge/Debian-13-a80030?style=for-the-badge"></a>
 </p>
 
-## Why ZacOS 9?
+<p align="center">
+  <img src="docs/screenshots/desktop.png" alt="ZacOS 9 のデスクトップ：Zacintosh HD のウインドウ、Scribble の書類、計算機、アピアランス・コントロールパネル">
+</p>
 
-Remember when a computer felt calm? One menu bar, windows that stayed where you
-put them, a desktop you could make your own. ZacOS 9 brings that back, on a
-system that runs today's web browsers, office suites and games.
+English: [README.en.md](README.en.md)（原文）
 
-It isn't a skin over another desktop. The window manager, the Sniffer (the
-file browser), the menu bar and every control panel were written for ZacOS 9,
-so everything looks and behaves the same way, down to the scroll arrows.
+## ZacOS 9 JA について
 
-> **Thank you.** Felix Ding posted ZacOS 9 to Hacker News, Liam Proven wrote
-> about it in The Register, and Irontooth1 and many others filed the reports
-> that shaped it. [The full list is in THANKS.md.](THANKS.md)
+**ZacOS 9 JA** は、[ZacOS 9](https://github.com/chromasystemprofessional/Zac-OS-9)
+のリリース 1.18.35（2026 年 11 月）をもとに、日本語で使う人向けに改変した
+**独立したフォーク**です。ZacOS 9 プロジェクトとは関係がなく、公式版ではありません。
+ここでの変更に関する問題は、上流ではなくこのリポジトリに報告してください。
 
-## Mac OS 9 themes
+### 独立フォークにした理由
 
-Drop an original Mac OS 9 appearance theme or Kaleidoscope scheme onto the
-System Folder. ZacOS files it into **System Folder ▸ Appearance ▸ Theme
-Files**, reads the theme's own resource fork, and rebuilds the desktop from
-it: window chrome and accent, icons and cursors, desktop patterns and
-pictures, and alert sounds. No installer menu — just a drop.
+ZacOS 9 JA は**日本語での表示を最優先**にしています。そのために、Mac OS 9 の
+ビットマップ文字の再現という上流の大切な設計を変え、すべての文字を輪郭フォントで
+描くようにしました。これは上流の目指すものとは異なる選択なので、変更を上流に
+提案することはせず、独立したフォークとして公開しています。上流の改善は、
+日本語化とぶつからない範囲でできるだけ取り込んでいきます。
 
-Theme files come as `.sit`, `.hqx` or `.ksc`, or with no extension; all
-import. The theme is built on your computer from your own Mac OS 9 System
-Folder, or from the one on Old Dog's startup disk; ZacOS ships no Apple
-artwork. See [Themes and sound sets](docs/themes.md) for what it reads.
+名前は、上流と区別できるよう末尾に「JA」を付けて **ZacOS 9 JA** としています。
 
-## New in 1.18
+主な変更点：
 
-- **Front Desk**, the shared-computer shell: real Unix accounts, a panel of
-  chosen programs, per-account menus and Finder access, a Front Desk welcome
-  at login, and The Collar. Each screen can have its own panel and front
-  program. Install it from Software ▸ Extras.
-- **Bloodhound 1.4** brings Sherlock 2's channel bar, with People and ZacOS
-  Help channels. **Classic** can open supported Mac OS 9 applications from
-  the Sniffer and show their windows as ordinary ZacOS windows.
-- **Silver Coat Dark** is a true dark mode for the window chrome, menu bar,
-  panels, lists, text fields, controls and desktop; Qt programs started while
-  it is active follow it.
-- **Netzac**, a Navigator 4.0-style web browser, is offered in Software's
-  Extras and adds a **Browse the Web** alias to the Desktop.
-- **The desktop is now packaged for other distributions.** `zacos9-session`
-  installs the desktop alone, `zacos9-greeter` the greetd login window, and
-  `zacos9` the full system integration. Software Update installs the whole
-  set together, and transition releases keep older updaters working. The
-  signed APT repository publishes the tested packages.
+- **全面的な日本語化**：メッセージカタログ全体、コントロールパネル内のラベル、
+  すべてのアプリケーション名を、Mac OS 9 日本語版の用語（ファイル／編集／表示／特別、
+  ゴミ箱、情報を見る、エイリアスなど）で翻訳しました。
+- **今風の文字描画（HiDPI 対応）**：1990 年代風のビットマップ文字をやめ、すべての
+  文字を輪郭フォント（既定は Noto Sans CJK JP）でなめらかに描きます。1.25〜1.75 倍に
+  加えて 2 倍・3 倍の表示でも、文字は画面の実解像度で描き直されます。
+  `~/.config/zacos9/desktop.conf` に `ui-text=bitmap` と書くと元のビットマップ文字に
+  戻せます。
+- **メニューバーの入力モード表示**：Mac OS 9 日本語版のキーボードメニューのように、
+  Mozc の入力モード（あ・ア・Ａ・ｱ・A）を Mozc のアイコンと同じオレンジの四角で表示し、
+  モード・入力メソッドの切り替えや Mozc のツールをメニューから選べます。
+- **ターミナルのフォント設定**：アピアランス ▸ フォントでターミナル（foot）の書体と
+  サイズを選べます。ターミナルの「ファイル」メニューの「フォント設定…」からも開けます。
 
-[Release notes](https://github.com/chromasystemprofessional/Zac-OS-9/releases)
-list every change.
+変更の内容はこのリポジトリの履歴と `debian/changelog`（バージョン `+ja`）にあります。
 
-## What you get
+### 作者さんへの感謝
+
+ZacOS 9 を作り、自由なソフトウェアとして公開してくださった作者
+（[chromasystemprofessional](https://github.com/chromasystemprofessional)）に、
+心から感謝します。ウインドウマネージャからメニューバー、Sniffer、30 を超える
+コントロールパネルまで、Mac OS 9 の落ち着いた使い心地を細部まで丁寧に、しかも
+一から作り上げた、本当に素晴らしいプロダクトです。翻訳の仕組みやテストまで
+きちんと整えられていたおかげで、このフォークの日本語化も安心して進められました。
+ZacOS 9 JA は、その仕事への敬意を込めて、日本語で使う人にも届けるためのものです。
+
+## なぜ ZacOS 9？
+
+コンピュータが落ち着いた道具だった頃を覚えていますか？ メニューバーはひとつ、
+ウインドウは置いた場所にとどまり、デスクトップは自分好みに整えられました。
+ZacOS 9 はその感覚を、いまの Web ブラウザやオフィスソフト、ゲームが動くシステムの上に
+取り戻します。
+
+ほかのデスクトップに皮をかぶせたものではありません。ウインドウマネージャ、
+Sniffer（ファイルブラウザ）、メニューバー、すべてのコントロールパネルが ZacOS 9 の
+ために書かれているので、スクロール矢印に至るまで、見た目も動きもそろっています。
+
+## Mac OS 9 のテーマ
+
+Mac OS 9 のアピアランス・テーマや Kaleidoscope のスキームを、システムフォルダに
+ドロップしてください。ZacOS が **システムフォルダ ▸ アピアランス ▸ Theme Files** に
+しまい、テーマ自身のリソースフォークを読んで、ウインドウの部品やアクセントカラー、
+アイコンとカーソル、デスクトップのパターンとピクチャ、警告音までデスクトップを
+組み立て直します。インストーラのメニューはなく、ドロップするだけです。
+
+テーマファイルは `.sit`、`.hqx`、`.ksc`、または拡張子なしのどれでも読み込めます。
+テーマは、あなた自身の Mac OS 9 のシステムフォルダ（または Old Dog の起動ディスクに
+あるもの）から、あなたのコンピュータの上で作られます。ZacOS は Apple の素材を一切
+含みません。何を読み込むかは [Themes and sound sets](docs/themes.md) を参照してください。
+
+## 1.18 の新機能（上流）
+
+- **Front Desk**：共用コンピュータ向けのシェル。本物の Unix アカウント、選んだ
+  プログラムだけのパネル、アカウントごとのメニューと Finder の制限、ログイン時の
+  Front Desk の歓迎画面、The Collar。画面ごとにパネルと前面のプログラムを持てます。
+  ソフトウェア ▸ Extras からインストールします。
+- **Bloodhound 1.4**：Sherlock 2 のチャンネルバーを、人物と ZacOS ヘルプの
+  チャンネル付きで。**Classic** は対応する Mac OS 9 アプリケーションを Sniffer から
+  開き、そのウインドウを通常の ZacOS のウインドウとして表示できます。
+- **Silver Coat Dark**：ウインドウ、メニューバー、パネル、リスト、テキスト欄、
+  コントロール、デスクトップまでの本格的なダークモード。有効なときに起動した Qt の
+  プログラムも従います。
+- **Netzac**：Navigator 4.0 風の Web ブラウザ。ソフトウェアの Extras から入手でき、
+  デスクトップに **Browse the Web** のエイリアスを追加します。
+- **デスクトップを他のディストリビューション向けにパッケージ化**：`zacos9-session`
+  はデスクトップだけ、`zacos9-greeter` は greetd のログインウインドウ、`zacos9` は
+  システム全体の統合です。
+
+すべての変更は上流の[リリースノート](https://github.com/chromasystemprofessional/Zac-OS-9/releases)
+にあります。
+
+## できること
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/zac-menu.png" alt="The Zac menu open, listing control panels, recent items and desk accessories"></td>
-    <td width="50%"><img src="docs/screenshots/control-panels.png" alt="The System Folder and the Control Panels folder, with its 30 control panels: Appearance, Bluetooth, Date &amp; Time, Monitors, Mouse, Sound, Users and the rest"></td>
+    <td width="50%"><img src="docs/screenshots/zac-menu.png" alt="Zac メニューを開いたところ：コントロールパネル、最近使った項目、デスクアクセサリ"></td>
+    <td width="50%"><img src="docs/screenshots/control-panels.png" alt="システムフォルダとコントロールパネル・フォルダ：アピアランス、Bluetooth、日付と時刻、モニタ、マウス、サウンド、ユーザなど 30 のコントロールパネル"></td>
   </tr>
   <tr>
-    <td><b>The Zac menu</b>: desk accessories (Calculator, Notepad, Stash, Dog Ears,
-      Key Tags, Bark Recorder), recent programs and documents, and Force Quit.</td>
-    <td><b>Real control panels</b>: Appearance, Sound, Monitors, Mouse, Date &amp; Time,
-      Energy Saver, Users, File Sharing, Startup Disk and more, each in its own window.</td>
+    <td><b>Zac メニュー</b>：デスクアクセサリ（計算機、メモ帳、Stash、Dog Ears、
+      キータグ、サウンドレコーダ）、最近使ったプログラムと書類、強制終了。</td>
+    <td><b>本物のコントロールパネル</b>：アピアランス、サウンド、モニタ、マウス、日付と時刻、
+      省エネルギー、ユーザ、ファイル共有、起動ディスクなど、それぞれ専用のウインドウで。</td>
   </tr>
 </table>
 
-- **The Sniffer**: spatial windows that remember their size and place, a
-  Zacintosh HD with a System Folder and Applications, labels, Get Info, Find,
-  spring-loaded folders, and `.zip`, `.7z` and StuffIt `.sit` archives opened
-  with a double-click.
-- **Classic Mac software**: **Old Dog** starts classic Mac OS in the
-  SheepShaver emulator. Bring your own ROM and Mac OS install disk; the
-  emulators come on the ISO and in the `zacos9-emulators` release package.
-  On a Debian install, install it from the ZacOS repository or build it from
-  the source tree ([emulation/README.md](emulation/README.md)).
-- **Games**: console cartridges and discs wear their own icons, and the Game
-  Player extra runs NES, Super NES, Sega, Game Boy, Game Boy Advance,
-  PlayStation and Nintendo 64 games in a Platinum-framed window.
-- **Talks to old Macs**: browse and mount AppleShare (AFP) and Windows (SMB)
-  servers in Neighbourhood, even AppleTalk-only Macs, and share your own folders
-  back to them with File Sharing. A network disk can be saved to mount at
-  startup and appears in System Folder ▸ Startup Items with its network-disk
-  icon. Mac HFS and HFS+ disks and disk images open read-only.
-- **Windows programs** install through Wine with the Windows Installer.
-- **Printing** through CUPS: a Printer Picker and Print Queue in the Platinum
-  look, USB and network printers, honest reasons when a job fails, and your
-  programs' own Print dialogs — including programs in a Flatpak sandbox.
-- **The Collar**: Mac OS 9's control strip, with modules for volume,
-  resolution, power, media, brightness, Bluetooth, printers, the keychain and
-  your phone.
-- **Make it yours**: accent colours, desktop patterns (including classic Mac
-  `ppat` resources), wallpaper, your own Mac OS 9 themes and sound sets.
-- **For the whole family**: separate accounts, Limited accounts and a Guest
-  account, Puppy Mode for a simpler Sniffer, a keychain, a screen saver, a
-  password-protected screen lock and screen sharing between ZacOS 9 computers.
+- **Sniffer**：大きさと位置を覚えている空間的なウインドウ、システムフォルダと
+  アプリケーションのある Zacintosh HD、ラベル、情報を見る、検索、スプリングフォルダ。
+  `.zip`、`.7z`、StuffIt の `.sit` はダブルクリックで開けます。
+- **クラシック Mac のソフトウェア**：**Old Dog** が SheepShaver エミュレータで
+  クラシック Mac OS を起動します。ROM と Mac OS のインストールディスクはご自身で
+  用意してください。エミュレータは上流の ISO と `zacos9-emulators` パッケージに
+  入っています。Debian にインストールした場合は ZacOS のリポジトリから入れるか、
+  ソースからビルドします（[emulation/README.md](emulation/README.md)）。
+- **ゲーム**：ゲーム機のカートリッジやディスクは専用のアイコンで表示され、Extras の
+  Game Player が NES、スーパーファミコン、セガ、ゲームボーイ、ゲームボーイアドバンス、
+  PlayStation、NINTENDO64 のゲームを Platinum の枠のウインドウで動かします。
+- **古い Mac とつながる**：AppleShare（AFP）と Windows（SMB）のサーバを
+  ネットワークブラウザで探してマウントできます（AppleTalk しか話さない Mac も）。
+  自分のフォルダをファイル共有で公開することもできます。ネットワークディスクは
+  起動時にマウントするよう保存でき、システムフォルダ ▸ 起動項目に表示されます。
+  Mac の HFS／HFS+ のディスクやディスクイメージは読み出し専用で開けます。
+- **Windows のプログラム**は Windows インストーラから Wine でインストールできます。
+- **プリント**は CUPS 経由で：Platinum 風のプリンタ選択とプリントキュー、USB や
+  ネットワークのプリンタ、失敗したときの正直な理由表示、そして各プログラム自身の
+  プリントダイアログ（Flatpak のサンドボックス内のプログラムも含む）。
+- **The Collar**：Mac OS 9 のコントロールバー。音量、解像度、電源、メディア、明るさ、
+  Bluetooth、プリンタ、キーチェーン、スマートフォンのモジュールがあります。
+- **自分好みに**：アクセントカラー、デスクトップのパターン（クラシック Mac の `ppat`
+  リソースを含む）、壁紙、自分の Mac OS 9 テーマとサウンドセット。
+- **家族みんなで**：個別のアカウント、制限付きアカウントとゲストアカウント、
+  Sniffer を簡単にするパピーモード、キーチェーン、スクリーンセーバ、パスワード付きの
+  画面ロック、ZacOS 9 同士の画面共有。
 
-## Languages
+## 言語
 
-ZacOS 9 speaks English, Italian, Russian, Spanish, Brazilian Portuguese,
-French (Canada and France) and Arabic, with translated help books. Canadian
-English and UK English are available as English locales. More languages need
-translators and reviewers: see [`docs/i18n.md`](docs/i18n.md), and report a
-wrong or missing translation with the **Language or translation problem**
-issue template.
+上流の ZacOS 9 は英語、イタリア語、ロシア語、スペイン語、ブラジル・ポルトガル語、
+フランス語（カナダ・フランス）、アラビア語に対応し、ヘルプも翻訳されています。
+ZacOS 9 JA では日本語の翻訳を完成させています（ヘルプの本文はまだ英語です）。
+翻訳の仕組みは [`docs/i18n.md`](docs/i18n.md) にあります。
+
+日本語の入力は Fcitx 5 と Mozc で行います。メニューバーに入力モードが表示されます。
 
 <table>
   <tr>
-    <td width="55%"><img src="docs/screenshots/software.png" alt="The Software window: a search field, Include Flathub, categories from Featured to Extras, and Firefox, GIMP, LibreOffice and VLC"></td>
-    <td width="45%"><img src="docs/screenshots/about.png" alt="About This Computer: the ZacOS 9 version, processor, graphics and memory"></td>
+    <td width="55%"><img src="docs/screenshots/software.png" alt="ソフトウェアのウインドウ：検索欄、Flathub を含める、おすすめから Extras までのカテゴリ、Firefox、GIMP、LibreOffice、VLC"></td>
+    <td width="45%"><img src="docs/screenshots/about.png" alt="このコンピュータについて：ZacOS 9 のバージョン、プロセッサ、グラフィックス、メモリ"></td>
   </tr>
   <tr>
-    <td><b>Thousands of programs</b>, from Debian's archive and Flathub, plus the
-      ZacOS Extras: Steam, Game Player, Hue Lights, Turntable, Phone and
-      Netzac. They wear the Platinum look too.</td>
-    <td><b>About This Computer</b> says which version you run, and Software
-      Update (Zac menu ▸ Fetch Updates) installs new ZacOS releases, Debian's
-      security fixes and the extras together.</td>
+    <td><b>数千のプログラム</b>を Debian のアーカイブと Flathub から。ZacOS Extras
+      （Steam、Game Player、Hue Lights、Turntable、Phone、Netzac）もあり、どれも
+      Platinum の見た目になります。</td>
+    <td><b>このコンピュータについて</b>で動いているバージョンが分かります。
+      ソフトウェア・アップデート（Zac メニュー ▸ アップデートを取得）は ZacOS の新しい
+      リリース、Debian のセキュリティ修正、Extras をまとめてインストールします。</td>
   </tr>
 </table>
 
 <p align="center">
-  <img src="assets/boot/happy-zac.png" alt="Happy Zac: a smiling dog on a beige computer's screen" width="140"><br>
-  <i>And it starts up like a Mac should: Happy Zac, then the extensions marching along the bottom.</i>
+  <img src="assets/boot/happy-zac.png" alt="Happy Zac：ベージュのコンピュータの画面でほほえむ犬" width="140"><br>
+  <i>起動は Mac らしく：Happy Zac、そして画面の下に機能拡張が並んでいきます。</i>
 </p>
 
-## Privacy
+## プライバシー
 
-ZacOS 9 does not track you. There is no telemetry, no analytics, no online
-account and no first-party server; the project cannot count installations,
-and doesn't try. The few connections ZacOS makes — Software Update, Software,
-Web search, and the local network — are listed with exactly what they send in
-[PRIVACY.md](PRIVACY.md).
+ZacOS 9 はあなたを追跡しません。テレメトリ、アクセス解析、オンラインアカウント、
+プロジェクト独自のサーバはどれもありません。プロジェクトはインストール数を数えることも
+できず、数えようともしていません。ZacOS が行う数少ない通信（ソフトウェア・アップデート、
+ソフトウェア、Web 検索、ローカルネットワーク）と、それぞれが何を送るかは
+[PRIVACY.md](PRIVACY.md) にすべて書かれています。
 
-## Get ZacOS 9
+## 入手方法
 
-### Try it, then install it (recommended)
-
-1. **Download the ISO** from
-   [SourceForge](https://sourceforge.net/projects/zac-os-9/files/latest/download)
-   (about 3 GB). A `.sha256` file beside it lets you check the download.
-2. **Write it to a USB stick** of 4 GB or more with
-   [balenaEtcher](https://etcher.balena.io/) (or `dd` on Linux). This erases the stick.
-3. **Start your computer from the stick.** ZacOS 9 opens straight to its desktop,
-   so you can try everything without changing your computer.
-4. **Install** with the Installer that opens on the desktop: onto a whole disk,
-   or onto one partition alongside Windows or another Linux, leaving the
-   others alone. On first start, the Setup Assistant asks for your name,
-   password and time zone.
-
-You need a 64-bit PC (x86-64) that can start from USB, with BIOS or UEFI
-firmware. Back up anything you care about before installing.
-
-The same ISO can also update an older ZacOS 9 on a computer without a network
-connection.
-
-### Already running ZacOS 9?
-
-Open **Zac menu ▸ Fetch Updates**. It brings the newest ZacOS 9 release, the
-ZacOS Extras and Debian's security fixes; no new ISO is needed.
-
-### Already running Debian 13?
-
-Download the latest `zacos9_*_amd64.deb`, `zacos9-session_*_amd64.deb`,
-`zacos9-greeter_*_amd64.deb` and `zacos9-emulators_*_amd64.deb` from the
-[latest release](https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest),
-then install the files you downloaded:
+ZacOS 9 JA にはまだ独自の ISO や配布パッケージはありません。ここでの変更を使うには、
+ZacOS 9 が動いている Debian 13 の上で、このリポジトリからパッケージをビルドして
+インストールします。
 
 ```sh
-sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb \
-    ./zacos9-greeter_*_amd64.deb ./zacos9-emulators_*_amd64.deb
+git clone https://github.com/wainohito/Zac-OS-9-JA.git
+cd Zac-OS-9-JA
+sudo apt build-dep ./            # debian/control が挙げるビルドとテストの依存
+scripts/build-debs.sh            # build/packages/zacos9*.deb ができます
+sudo apt install ./build/packages/zacos9_*_amd64.deb \
+    ./build/packages/zacos9-session_*_amd64.deb ./build/packages/zacos9-greeter_*_amd64.deb
 ```
 
-Log out and choose **ZacOS 9** at the login screen. Classic Mac emulation is
-in `zacos9-emulators`; without it everything else works, and Old Dog says the
-emulator isn't installed ([emulation/README.md](emulation/README.md)).
+インストール後はログアウトして、もう一度ログインしてください。
 
-## Learn more
+**注意**：ソフトウェア・アップデートは上流の公式リリースを取得するため、
+アップデートすると ZacOS 9 JA の変更は公式版で上書きされます。取得先は
+`docs/updates.md` の設定で変えられます。
 
-- [Project website](https://chromasystemprofessional.com/zacos9/): screenshots, the theme demo and downloads
-- [User guide](docs/user-guide.md): sound, fullscreen programs, the Sniffer, disks, desktop patterns and wallpaper
-- [Removable media](docs/removable-media.md): CD/DVD, audio CDs, floppy/Zip disks, disk images and AutoPlay
-- [Themes and sound sets](docs/themes.md): what the Theme Installer reads from your Mac OS 9 System Folder
-- [Software and updates](docs/appstore.md) and [Software Update](docs/updates.md)
-- [Networking with Macs and Windows](docs/network.md) and [Mac disks](docs/mac-disks.md)
-- [Hardware notes](docs/hardware.md) for Macs and other PCs
-- [Security policy](SECURITY.md): supported versions and private reporting
-- [Privacy](PRIVACY.md): what ZacOS never sends, and every network connection it makes
-- [Project status](PROJECT_STATUS.md): what works now and what's next
-- ZacOS Help, in the Help menu, from inside the system
+ZacOS 9 そのものを新しく入れる場合は、上流の手順に従ってください：
 
-## Why ZacOS exists
+- **ISO から**：[SourceForge](https://sourceforge.net/projects/zac-os-9/files/latest/download)
+  から ISO（約 3 GB）をダウンロードし、4 GB 以上の USB メモリに
+  [balenaEtcher](https://etcher.balena.io/)（Linux なら `dd`）で書き込んで起動します。
+  デスクトップのインストーラで、ディスク全体または Windows などと並べて
+  インストールできます。必要なのは USB から起動できる 64 ビット PC（x86-64、BIOS または
+  UEFI）です。インストール前に大切なデータはバックアップしてください。
+- **Debian 13 に**：上流の[最新リリース](https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest)
+  から `zacos9`、`zacos9-session`、`zacos9-greeter`、`zacos9-emulators` の `.deb` を
+  ダウンロードして `sudo apt install ./…deb` でインストールします。Debian を CLI だけで
+  入れた場合は、greetd のログイン画面を ZacOS のものに切り替える設定が別途必要です
+  （`/etc/greetd/config.toml` の `default_session` を `/usr/libexec/zacos9/zacos9-greeter`
+  にし、`vt = 1` にします）。
 
-I built ZacOS for myself. I loved how Mac OS 9 felt to use, and I wanted that
-calm, simple desktop on a modern Linux system I use every day.
+## もっと知る
 
-Once it worked well enough to live in, I decided not to keep it to myself. If it
-makes someone else's computer a little more pleasant, that's the whole point.
-It's free, the source is all here, and it contains no Apple code, fonts, icons or
-sounds.
+- [プロジェクトのサイト](https://chromasystemprofessional.com/zacos9/)（上流・英語）：スクリーンショット、テーマのデモ、ダウンロード
+- [User guide](docs/user-guide.md)：サウンド、フルスクリーンのプログラム、Sniffer、ディスク、デスクトップのパターンと壁紙
+- [Removable media](docs/removable-media.md)：CD／DVD、オーディオ CD、フロッピー／Zip、ディスクイメージ、自動再生
+- [Themes and sound sets](docs/themes.md)：テーマインストーラが Mac OS 9 のシステムフォルダから読むもの
+- [Software and updates](docs/appstore.md) と [Software Update](docs/updates.md)
+- [Networking with Macs and Windows](docs/network.md) と [Mac disks](docs/mac-disks.md)
+- [Hardware notes](docs/hardware.md)：Mac とその他の PC について
+- [Security policy](SECURITY.md)：サポートするバージョンと非公開での報告
+- [Privacy](PRIVACY.md)：ZacOS が決して送らないものと、行うすべての通信
+- [Project status](PROJECT_STATUS.md)：いま動くものと次の予定
+- システムの中では、ヘルプメニューの ZacOS ヘルプ
 
-I'm not selling anything and there's no catch. Bug reports, ideas and
-contributions are welcome, and if you'd rather build something different from
-it, the GPL lets you.
+（`docs/` 以下の開発者向け文書は英語のままです。）
 
-## Thanks
+## ZacOS が生まれた理由（原作者より）
 
-ZacOS 9 is a one-person project with a lot of help from other people. Felix
-Ding's Hacker News post brought it a wider audience; Liam Proven wrote about
-it in The Register; Irontooth1, shiroankuroan, nanocodium, uityyy, Sad-Anon,
-Sobserius, jploudre and Felix filed the issue reports that shaped many of the
-fixes above. Thank you, too, to everyone who forked, downloaded and tested
-it.
+ZacOS は自分のために作りました。Mac OS 9 の使い心地が大好きで、あの落ち着いた
+シンプルなデスクトップを、毎日使ういまの Linux で使いたかったのです。
 
-[The full list, with issue numbers, is in THANKS.md.](THANKS.md) If your name
-is there and you would rather it were not, open an issue and I will remove it.
+暮らせるくらいに動くようになったとき、自分だけのものにしないことにしました。誰かの
+コンピュータが少しでも心地よくなるなら、それがすべてです。無料で、ソースはすべてここに
+あり、Apple のコード、フォント、アイコン、サウンドは含まれていません。
 
-## Building from source
+何かを売っているわけではなく、裏もありません。バグ報告、アイデア、貢献を歓迎します。
+これをもとに違うものを作りたければ、GPL がそれを認めています。
 
-ZacOS 9 is written in C and C++ (wlroots, Qt 6) and built with Meson on
-Debian 13. [Contributing](CONTRIBUTING.md) takes you from a fresh clone to a
-running desktop and a passing test; [How ZacOS 9 fits together](ARCHITECTURE.md)
-is the map of the code.
+## 謝辞
 
-Bug reports and ideas are welcome in
-[Issues](https://github.com/chromasystemprofessional/Zac-OS-9/issues).
+ZacOS 9 は一人のプロジェクトで、多くの人に助けられています。Felix Ding さんの
+Hacker News への投稿でより多くの人に知られ、Liam Proven さんが The Register で
+記事にしてくれました。Irontooth1、shiroankuroan、nanocodium、uityyy、Sad-Anon、
+Sobserius、jploudre、Felix の各氏の報告が多くの修正につながりました。フォークし、
+ダウンロードし、試してくれたすべての人に感謝します。（原作者より）
 
-## License
+番号付きの完全な一覧は [THANKS.md](THANKS.md) にあります。
 
-GPL-3.0-or-later.
+そして ZacOS 9 JA から、ZacOS 9 の作者に改めてお礼を申し上げます。素晴らしい
+デスクトップをありがとうございます。
 
-ZacOS 9 is an independent project, not affiliated with, endorsed by or
-sponsored by Apple Inc. Apple, Mac, Mac OS and Macintosh are trademarks of
-Apple Inc. No Apple code, ROMs, fonts, icons or sounds are included: every
-asset is original or freely licensed. To run classic Mac software, you supply
-your own ROM and system software.
+## ソースからのビルド
+
+ZacOS 9 は C と C++（wlroots、Qt 6）で書かれ、Debian 13 上で Meson でビルドします。
+[Contributing](CONTRIBUTING.md) にクローンからデスクトップの起動とテストの実行までの
+手順が、[How ZacOS 9 fits together](ARCHITECTURE.md) にコードの全体像があります（英語）。
+
+ZacOS 9 JA での変更に関する報告は、このリポジトリの
+[Issues](https://github.com/wainohito/Zac-OS-9-JA/issues) へどうぞ。
+ZacOS 9 そのものの問題は上流の
+[Issues](https://github.com/chromasystemprofessional/Zac-OS-9/issues) へ。
+
+## ライセンス
+
+GPL-3.0-or-later（上流と同じ）。
+
+ZacOS 9 は独立したプロジェクトで、Apple Inc. とは提携しておらず、承認や支援も
+受けていません。Apple、Mac、Mac OS、Macintosh は Apple Inc. の商標です。Apple の
+コード、ROM、フォント、アイコン、サウンドは含まれていません。すべての素材は独自の
+ものか、自由なライセンスのものです。クラシック Mac のソフトウェアを動かすには、
+ROM とシステムソフトウェアをご自身で用意してください。
+
+ZacOS 9 JA は ZacOS 9 プロジェクトとも提携していません。
