@@ -71,8 +71,8 @@ private:
 	void loadTerminalFamilies();
 	/* Fonts: the system font (lib/text.c), apart from the program font:
 	 * system-font-family, -weight and -size in desktop.conf. */
-	PanelPopup m_sysFamily, m_sysWeight, m_sysSize;
-	QStringList m_sysFamilyIds;
+	PanelPopup m_sysFamily, m_sysLatin, m_sysWeight, m_sysSize;
+	QStringList m_sysFamilyIds, m_sysLatinIds;
 	void loadSystemFamilies();
 	void applyTerminalFont();
 

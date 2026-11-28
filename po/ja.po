@@ -7901,3 +7901,19 @@ msgstr "文字を滑らかにする"
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "Softens the edges of all text, ZacOS's own and programs'. Off: crisp, jagged text like the 1990s'."
 msgstr "ZacOS 自身とプログラムのすべての文字の輪郭を滑らかにします。切にすると 1990 年代のようなくっきりしたギザギザの文字になります。"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Japanese font:"
+msgstr "和文フォント:"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Latin font:"
+msgstr "欧文フォント:"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Same as the Japanese font"
+msgstr "和文フォントと同じ"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Sets a font of its own for Latin letters and digits in the system font. Same as the Japanese font: its own."
+msgstr "システムフォントの英数字に使う欧文フォントを設定します。「和文フォントと同じ」は和文フォントの英数字を使います。"

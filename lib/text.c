@@ -723,7 +723,8 @@ static const struct fallback_face *find_face(uint32_t cp, bool bold) {
  * brings the bitmap letters back, kana and kanji still from the outline
  * face. */
 struct text_prefs {
-	char family[128];
+	char family[128];       /* kana, kanji and the rest (the Japanese font) */
+	char latin_family[128]; /* every other letter, when chosen apart; else "" */
 	bool smooth;
 	bool outline;    /* every letter from the outline face, not only CJK */
 	int bold_weight; /* Fontconfig weight for the (bold) system font */
@@ -788,6 +789,11 @@ static struct text_prefs text_prefs(void) {
 	if (!pl_setting("system-font-family", p.family, sizeof(p.family)) || !p.family[0]) {
 		snprintf(p.family, sizeof(p.family), "%s", "Noto Sans CJK JP");
 	}
+	/* The Latin font: Japanese typesetting often sets Latin letters in a
+	 * face of their own. Empty: the Japanese font's own Latin letters. */
+	if (!pl_setting("system-latin-family", p.latin_family, sizeof(p.latin_family))) {
+		p.latin_family[0] = '\0';
+	}
 	if (pl_setting("font-smoothing", v, sizeof(v)) && strcmp(v, "false") == 0) {
 		p.smooth = false;
 	}
@@ -821,27 +827,31 @@ static void glyph_cache_flush(void) {
 	}
 }
 
-/* The chosen family's regular and bold faces, looked up again when the
- * choice changes. */
-static struct fallback_face chosen_faces[2];
-static char chosen_family[128];
+/* A chosen family's regular and bold faces, looked up again when the
+ * choice changes: the Japanese font's, and the Latin font's. */
+struct chosen {
+	struct fallback_face faces[2];
+	char family[128];
+};
+static struct chosen chosen_japanese, chosen_latin;
 
-static const struct fallback_face *chosen_face_for(uint32_t cp, bool bold, const char *family) {
+static const struct fallback_face *chosen_face_for(struct chosen *chosen, uint32_t cp, bool bold,
+		const char *family) {
 	if (!family[0]) {
 		return NULL;
 	}
-	if (strcmp(family, chosen_family) != 0) {
+	if (strcmp(family, chosen->family) != 0) {
 		for (int i = 0; i < 2; i++) {
-			free(chosen_faces[i].family);
-			if (chosen_faces[i].charset) {
-				FcCharSetDestroy(chosen_faces[i].charset);
+			free(chosen->faces[i].family);
+			if (chosen->faces[i].charset) {
+				FcCharSetDestroy(chosen->faces[i].charset);
 			}
-			chosen_faces[i] = (struct fallback_face){ 0 };
+			chosen->faces[i] = (struct fallback_face){ 0 };
 		}
-		snprintf(chosen_family, sizeof(chosen_family), "%s", family);
+		snprintf(chosen->family, sizeof(chosen->family), "%s", family);
 		glyph_cache_flush(); /* cached glyphs are keyed by these faces */
 	}
-	struct fallback_face *face = &chosen_faces[bold ? 1 : 0];
+	struct fallback_face *face = &chosen->faces[bold ? 1 : 0];
 	if (!face->family) {
 		FcPattern *pat = FcPatternCreate();
 		FcPatternAddString(pat, FC_FAMILY, (const FcChar8 *)family);
@@ -874,8 +884,16 @@ static const struct fallback_face *chosen_face_for(uint32_t cp, bool bold, const
 
 static const struct fallback_face *fallback_face_for(uint32_t cp, bool bold,
 		const struct text_prefs *prefs) {
+	/* A Latin letter in the Latin font when one is chosen and has it; else
+	 * (and kana and kanji always) the Japanese font. */
+	if (prefs->outline && !cjk_cp(cp) && prefs->latin_family[0]) {
+		const struct fallback_face *latin = chosen_face_for(&chosen_latin, cp, bold, prefs->latin_family);
+		if (latin) {
+			return latin;
+		}
+	}
 	if (prefs->outline || cjk_cp(cp)) {
-		const struct fallback_face *chosen = chosen_face_for(cp, bold, prefs->family);
+		const struct fallback_face *chosen = chosen_face_for(&chosen_japanese, cp, bold, prefs->family);
 		if (chosen) {
 			return chosen;
 		}

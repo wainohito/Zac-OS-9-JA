@@ -139,13 +139,21 @@ AppearancePanel::AppearancePanel() {
 	m_fontGroupTop = BOX_TOP;
 	/* Two columns: the system font on the left, programs' on the right,
 	 * then the Terminal across the pane. */
-	const int sysPopX = BOX_L + ITEM_INSET + 70, sysPopW = MID - 6 - ITEM_INSET - sysPopX;
+	const int sysPopX = BOX_L + ITEM_INSET + 92, sysPopW = MID - 6 - ITEM_INSET - sysPopX;
 	const int progPopX = MID + 6 + ITEM_INSET + 80, progPopW = BOX_R - ITEM_INSET - progPopX;
 	m_sysFamily.rect = QRect(sysPopX, ITEM_TOP + 8, sysPopW, PL_POPUP_H);
-	m_sysWeight.rect = QRect(sysPopX, ITEM_TOP + 38, sysPopW, PL_POPUP_H);
-	m_sysSize.rect = QRect(sysPopX, ITEM_TOP + 68, sysPopW, PL_POPUP_H);
+	m_sysLatin.rect = QRect(sysPopX, ITEM_TOP + 38, sysPopW, PL_POPUP_H);
+	m_sysWeight.rect = QRect(sysPopX, ITEM_TOP + 68, sysPopW, PL_POPUP_H);
+	m_sysSize.rect = QRect(sysPopX, ITEM_TOP + 98, sysPopW, PL_POPUP_H);
 	loadSystemFamilies();
 	m_sysFamily.hint = "Sets the font of menus, window titles, control panels and icon names. Some change at the next login.";
+	m_sysLatin.hint = "Sets a font of its own for Latin letters and digits in the system font. Same as the Japanese font: its own.";
+	m_sysLatin.chosen = [this](int row) {
+		m_sysLatin.selected = row;
+		pl_setting_set("system-latin-family",
+			row == 0 ? nullptr : m_sysLatinIds[row].toUtf8().constData());
+		update();
+	};
 	m_sysFamily.chosen = [this](int row) {
 		m_sysFamily.selected = row;
 		pl_setting_set("system-font-family",
@@ -504,6 +512,15 @@ void AppearancePanel::loadSystemFamilies() {
 		m_sysFamily.items.push_back(PopupItem(name));
 	}
 	m_sysFamily.selected = std::max<int>(0, m_sysFamilyIds.indexOf(setting("system-font-family")));
+	/* The Latin font: any family, or the Japanese font's own letters. */
+	m_sysLatinIds = { QString() };
+	m_sysLatin.items.clear();
+	m_sysLatin.items.push_back(PopupItem("Same as the Japanese font"));
+	for (int i = 1; i < m_sysFamilyIds.size(); i++) {
+		m_sysLatinIds << m_sysFamilyIds[i];
+		m_sysLatin.items.push_back(PopupItem(m_sysFamilyIds[i]));
+	}
+	m_sysLatin.selected = std::max<int>(0, m_sysLatinIds.indexOf(setting("system-latin-family")));
 }
 
 /* Monospaced families only, as Fontconfig (which foot uses) names them:
@@ -687,6 +704,7 @@ void AppearancePanel::showTab(int tab) {
 		m_host.hintAreas.push_back({ &m_fontFamily.rect, "Sets the typeface programs use. Programs already open change when opened again." });
 		m_host.hintAreas.push_back({ &m_fontSize.rect, "Sets how big text is in programs. Programs already open change when opened again." });
 		m_host.hintAreas.push_back({ &m_sysFamily.rect, "Sets the font of menus, window titles, control panels and icon names. Some change at the next login." });
+		m_host.hintAreas.push_back({ &m_sysLatin.rect, "Sets a font of its own for Latin letters and digits in the system font. Same as the Japanese font: its own." });
 		m_host.hintAreas.push_back({ &m_sysWeight.rect, "Sets how heavy the system font is." });
 		m_host.hintAreas.push_back({ &m_sysSize.rect, "Sets how big the system font is." });
 		m_host.hintAreas.push_back({ &m_termFamily.rect, "Sets the Terminal's typeface. Terminal windows already open change when opened again." });
@@ -777,8 +795,10 @@ void AppearancePanel::paintFontsTab(pl_canvas *c) {
 		PL_GROUP_MARGIN + 1;
 	Text sysTitle("System Font", 300, PL_FONT_SYSTEM);
 	pl_group_box_paint(c, BOX_L, BOX_TOP, MID - 6, bottom, sysTitle.t, PANE);
-	panelText(c, "Font:", BOX_L + ITEM_INSET, m_sysFamily.rect.top() + 15);
+	panelText(c, "Japanese font:", BOX_L + ITEM_INSET, m_sysFamily.rect.top() + 15);
 	m_sysFamily.paint(c);
+	panelText(c, "Latin font:", BOX_L + ITEM_INSET, m_sysLatin.rect.top() + 15);
+	m_sysLatin.paint(c);
 	panelText(c, "Weight:", BOX_L + ITEM_INSET, m_sysWeight.rect.top() + 15);
 	m_sysWeight.paint(c);
 	panelText(c, "Size:", BOX_L + ITEM_INSET, m_sysSize.rect.top() + 15);
@@ -1437,7 +1457,8 @@ void AppearancePanel::mousePressEvent(QMouseEvent *e) {
 	}
 	if (m_tab == 2 && (m_fontFamily.press(this, pos) || m_fontSize.press(this, pos) ||
 			m_termFamily.press(this, pos) || m_termSize.press(this, pos) ||
-			m_sysFamily.press(this, pos) || m_sysWeight.press(this, pos) || m_sysSize.press(this, pos))) {
+			m_sysFamily.press(this, pos) || m_sysLatin.press(this, pos) || m_sysWeight.press(this, pos) ||
+			m_sysSize.press(this, pos))) {
 		update();
 		return;
 	}
