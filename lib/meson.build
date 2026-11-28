@@ -133,9 +133,10 @@ test('text', executable('test-text', '../tests/lib/test_text.c', dependencies: [
 test('draw', executable('test-draw', '../tests/lib/test_draw.c', dependencies: [platinum_dep],
   build_by_default: false,
 ), env: ['ZACOS9_UI_TEXT=bitmap'])
+# The Welcome box's title is measured in the bitmap letters (ui-text=bitmap).
 test('welcome', executable('test-welcome', '../tests/lib/test_welcome.c', dependencies: [platinum_dep],
   build_by_default: false,
-))
+), env: ['ZACOS9_UI_TEXT=bitmap'])
 test('settings', executable('test-settings', '../tests/lib/test_settings.c', dependencies: [platinum_dep],
   build_by_default: false,
 ))

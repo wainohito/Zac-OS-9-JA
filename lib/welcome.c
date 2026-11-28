@@ -116,7 +116,9 @@ static void text_scaled(struct pl_canvas *c, const struct plat_text *t, int ink_
 	}
 	for (int my = 0; my < t->height; my++) {
 		for (int mx = t->ink_l; mx <= t->ink_r; mx++) {
-			if (t->mask[my * t->stride + mx]) {
+			/* Half-covered or more: an outline title's soft edge would
+			 * otherwise come out as solid squares. */
+			if (t->mask[my * t->stride + mx] >= 128) {
 				const int x = ink_x + (mx - t->ink_l) * scale;
 				const int y = baseline_y + (my - t->baseline) * scale;
 				pl_fill(c, x, y, x + scale - 1, y + scale - 1, color);

@@ -147,6 +147,8 @@ test('decor-chrome',
     dependencies: [decor_dep],
     build_by_default: false,
   ),
+  # Its title is measured in the bitmap letters (ui-text=bitmap).
+  env: ['ZACOS9_UI_TEXT=bitmap'],
 )
 
 test('function-keys',

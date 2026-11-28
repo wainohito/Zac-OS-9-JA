@@ -51,7 +51,8 @@ elif match.group(1) != latest:
 
 major_minor = ".".join(latest.split(".")[:2])
 readme = (root / "README.md").read_text()
-if not re.search(rf"^## New in {re.escape(major_minor)}\b", readme, re.MULTILINE):
+# ZacOS 9 JA: its README is Japanese ("## 1.18 の新機能").
+if not re.search(rf"^## (New in {re.escape(major_minor)}\b|{re.escape(major_minor)} の新機能)", readme, re.MULTILINE):
     fail(f"README.md has no '## New in {major_minor}' section for {latest}")
 
 notes = root / "shell/update/whatsnew"

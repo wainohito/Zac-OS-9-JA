@@ -2547,7 +2547,7 @@ msgstr "ログインできるアカウントがありません。"
 
 #: shell/greeter/main.cpp:212 shell/setup/setup.cpp:429
 msgid "Welcome to ZacOS 9."
-msgstr "ZacOS 9 へようこそ。"
+msgstr "ZacOS 9 JA へようこそ。"
 
 #: shell/greeter/main.cpp:238 shell/network/logindialog.cpp:166
 #: shell/setup/setup.cpp:443
@@ -2656,7 +2656,7 @@ msgstr "%2 上の %1"
 
 #: shell/installer/installer.cpp:76 shell/installer/installer.cpp:722
 msgid "ZacOS 9 Installer"
-msgstr "ZacOS 9 インストーラ"
+msgstr "ZacOS 9 JA インストーラ"
 
 #: shell/installer/installer.cpp:170
 msgid "Choose a language first."
@@ -2678,7 +2678,7 @@ msgstr "既存のシステムと共存"
 msgid ""
 "Erase the whole disk for ZacOS 9 alone, or keep what's on it (Windows, "
 "Haiku...) and give ZacOS 9 room beside it."
-msgstr "ディスク全体を消去して ZacOS 9 だけにするか、ディスク上のもの（Windows、Haiku など）を残して ZacOS 9 の領域をその隣に作ります。"
+msgstr "ディスク全体を消去して ZacOS 9 JA だけにするか、ディスク上のもの（Windows、Haiku など）を残して ZacOS 9 JA の領域をその隣に作ります。"
 
 #: shell/installer/installer.cpp:250 shell/installer/installer.cpp:251
 msgid "Prepare Disk…"
@@ -2714,7 +2714,7 @@ msgstr "ディスクの内容を確認しています…"
 msgid ""
 "ZacOS 9 gets %1 (the new partition). Drag the line above or below it for "
 "more or less room; it needs 16 GB at least."
-msgstr "ZacOS 9 には %1（新しいパーティション）が割り当てられます。上下の線をドラッグして領域を増減できます。16 GB 以上必要です。"
+msgstr "ZacOS 9 JA には %1（新しいパーティション）が割り当てられます。上下の線をドラッグして領域を増減できます。16 GB 以上必要です。"
 
 #: shell/installer/installer.cpp:469
 msgid ""
@@ -2768,7 +2768,7 @@ msgid ""
 "one, keeping its accounts, files and settings. ZacOS 9 can have a whole "
 "disk, or go next to what's already on one (Windows, say). Either way, back "
 "up any files you want to keep first."
-msgstr "ZacOS 9 をハードディスクにインストールするか、ディスク上の ZacOS 9 をアカウント・ファイル・設定を残したままアップデートします。ZacOS 9 はディスク全体を使うことも、既存のもの（Windows など）と共存することもできます。いずれの場合も、残したいファイルは先にバックアップしてください。"
+msgstr "ZacOS 9 JA をハードディスクにインストールするか、ディスク上の ZacOS 9 JA をアカウント・ファイル・設定を残したままアップデートします。ZacOS 9 JA はディスク全体を使うことも、既存のもの（Windows など）と共存することもできます。いずれの場合も、残したいファイルは先にバックアップしてください。"
 
 #: shell/installer/installer.cpp:737
 msgid "Select a Destination"
@@ -2776,7 +2776,7 @@ msgstr "インストール先を選択"
 
 #: shell/installer/installer.cpp:738
 msgid "Select the disk to install ZacOS 9 on."
-msgstr "ZacOS 9 をインストールするディスクを選んでください。"
+msgstr "ZacOS 9 JA をインストールするディスクを選んでください。"
 
 #: shell/installer/installer.cpp:750
 msgid "Disk name:"
@@ -2788,7 +2788,7 @@ msgstr "適切なディスクが見つかりませんでした。"
 
 #: shell/installer/installer.cpp:758
 msgid "This disk has ZacOS 9 %1 (“%2”). "
-msgstr "このディスクには ZacOS 9 %1（“%2”）があります。"
+msgstr "このディスクには ZacOS 9 JA %1（“%2”）があります。"
 
 #: shell/installer/installer.cpp:761
 msgid ""
@@ -2816,11 +2816,11 @@ msgstr "（%1 上のすべてを含む）。"
 
 #: shell/installer/installer.cpp:793
 msgid "Updating ZacOS 9…"
-msgstr "ZacOS 9 をアップデートしています…"
+msgstr "ZacOS 9 JA をアップデートしています…"
 
 #: shell/installer/installer.cpp:793
 msgid "Installing ZacOS 9…"
-msgstr "ZacOS 9 をインストールしています…"
+msgstr "ZacOS 9 JA をインストールしています…"
 
 #: shell/installer/installer.cpp:807
 msgid "Update Complete"
@@ -2834,13 +2834,13 @@ msgstr "インストール完了"
 msgid ""
 "ZacOS 9 has been updated; your accounts, files and settings are as they "
 "were. Remove the installer disk and click Restart."
-msgstr "ZacOS 9 をアップデートしました。アカウント、ファイル、設定は以前のままです。インストールディスクを取り出して「再起動」をクリックしてください。"
+msgstr "ZacOS 9 JA をアップデートしました。アカウント、ファイル、設定は以前のままです。インストールディスクを取り出して「再起動」をクリックしてください。"
 
 #: shell/installer/installer.cpp:814
 msgid ""
 "ZacOS 9 has been installed. Remove the installer disk and click Restart to "
 "start your new system."
-msgstr "ZacOS 9 をインストールしました。インストールディスクを取り出して「再起動」をクリックすると、新しいシステムが起動します。"
+msgstr "ZacOS 9 JA をインストールしました。インストールディスクを取り出して「再起動」をクリックすると、新しいシステムが起動します。"
 
 #: shell/jigsaw/main.cpp:200 shell/jigsaw/main.cpp:226
 #: shell/menubar/hints.c:101
@@ -4010,11 +4010,11 @@ msgstr "実行"
 
 #: shell/setup/setup.cpp:166
 msgid "ZacOS 9"
-msgstr "ZacOS 9"
+msgstr "ZacOS 9 JA"
 
 #: shell/setup/setup.cpp:167
 msgid "%1's ZacOS 9"
-msgstr "%1 の ZacOS 9"
+msgstr "%1 の ZacOS 9 JA"
 
 #: shell/setup/setup.cpp:214
 msgid "The short name must start with a letter, then a-z, 0-9, - or _."
@@ -4087,11 +4087,11 @@ msgstr "確認:"
 
 #: shell/setup/setup.cpp:446
 msgid "ZacOS 9 will start up straight to your desktop."
-msgstr "ZacOS 9 は起動するとそのままデスクトップを表示します。"
+msgstr "ZacOS 9 JA は起動するとそのままデスクトップを表示します。"
 
 #: shell/setup/setup.cpp:447
 msgid "ZacOS 9 will ask for your short name and password when it starts up."
-msgstr "ZacOS 9 は起動時にショートネームとパスワードを尋ねます。"
+msgstr "ZacOS 9 JA は起動時にショートネームとパスワードを尋ねます。"
 
 #: shell/setup/setup.cpp:451
 msgid "What name would you like for this computer?"
@@ -4116,7 +4116,7 @@ msgid ""
 "ZacOS 9 connects to the Internet through the TCP/IP control panel. Open it "
 "to choose a Wi-Fi network, or plug in a network cable. You can also skip "
 "this and connect later."
-msgstr "ZacOS 9 は「TCP/IP」コントロールパネルを通じてインターネットに接続します。開いて Wi-Fi ネットワークを選ぶか、ネットワークケーブルを接続してください。この手順を省略して、あとで接続することもできます。"
+msgstr "ZacOS 9 JA は「TCP/IP」コントロールパネルを通じてインターネットに接続します。開いて Wi-Fi ネットワークを選ぶか、ネットワークケーブルを接続してください。この手順を省略して、あとで接続することもできます。"
 
 #: shell/setup/setup.cpp:463
 msgid ""
@@ -4126,7 +4126,7 @@ msgstr "今後、インターネット接続は TCP/IP で管理します。ア�
 
 #: shell/setup/setup.cpp:468
 msgid "You're ready to set up ZacOS 9:"
-msgstr "ZacOS 9 を設定する準備ができました:"
+msgstr "ZacOS 9 JA を設定する準備ができました:"
 
 #: shell/setup/setup.cpp:471
 msgid "Short name:"
@@ -4168,7 +4168,7 @@ msgstr "コンピュータを設定しています…"
 
 #: shell/setup/setup.cpp:491
 msgid "All set. Starting ZacOS 9 for %1…"
-msgstr "準備ができました。%1 の ZacOS 9 を起動しています…"
+msgstr "準備ができました。%1 の ZacOS 9 JA を起動しています…"
 
 #: shell/setup/setup.cpp:529
 msgid "Step %1 of %2"
@@ -7740,7 +7740,7 @@ msgstr "パスワードのないゲストアカウントを追加します。ゲ
 
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "Shown in the login window instead of \"Welcome to ZacOS 9.\" Leave it empty for the standard one."
-msgstr "ログインウインドウに「ZacOS 9 へようこそ。」の代わりに表示します。標準のものを使うには空のままにしてください。"
+msgstr "ログインウインドウに「ZacOS 9 JA へようこそ。」の代わりに表示します。標準のものを使うには空のままにしてください。"
 
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "No password; nothing is kept between logins."
