@@ -101,8 +101,22 @@ static int ink_width(const struct plat_text *t) {
 
 /* ---- menu bar ---------------------------------------------------------- */
 
+/* A badge: the text centred in a square at least this wide, padded. */
+#define BADGE_MIN_W 16
+#define BADGE_PAD 3
+static int title_width(const struct mbar_title *t) {
+	if (t->icon) {
+		return MBAR_ICON_W;
+	}
+	const int w = ink_width(t->text);
+	if (t->badge) {
+		return w + 2 * BADGE_PAD > BADGE_MIN_W ? w + 2 * BADGE_PAD : BADGE_MIN_W;
+	}
+	return w;
+}
+
 static void set_extent(struct mbar_title *t, int ink_l) {
-	int w = t->icon ? MBAR_ICON_W : ink_width(t->text);
+	int w = title_width(t);
 	t->ink_l = ink_l;
 	t->ink_r = ink_l + (w > 0 ? w : 1) - 1;
 	t->hi_l = t->ink_l - MBAR_HILITE_PAD;
@@ -127,7 +141,7 @@ void mbar_layout_right(struct mbar_title *titles, int n, int screen_w) {
 	/* Mirror of the left icon slot (estimate; not in the HIG). */
 	int right = screen_w - MBAR_ICON_X - 1;
 	for (int i = n - 1; i >= 0; i--) {
-		int w = titles[i].icon ? MBAR_ICON_W : ink_width(titles[i].text);
+		int w = title_width(&titles[i]);
 		set_extent(&titles[i], right - (w > 0 ? w : 1) + 1);
 		right = titles[i].ink_l - 1 - MBAR_TITLE_GAP;
 		if (titles[i].handle) {
@@ -221,6 +235,19 @@ void mbar_paint_titles_themed(struct pl_canvas *c, const struct mbar_title *titl
 		if (t->icon) {
 			/* Blended: the logo's edge is soft. */
 			pl_image_blend(c, t->ink_l, MBAR_ICON_Y, t->icon, MBAR_ICON_W, MBAR_ICON_H, false);
+		} else if (t->badge) {
+			/* A rounded square (its corner pixels left out), the text white
+			 * and centred in it. */
+			const int top = 2, bottom = MBAR_HEIGHT - 4;
+			for (int y = top; y <= bottom; y++) {
+				const int in = y == top || y == bottom ? 1 : 0;
+				for (int x = t->ink_l + in; x <= t->ink_r - in; x++) {
+					pl_put_raw(c, x, y, t->badge);
+				}
+			}
+			const int w = ink_width(t->text);
+			pl_text(c, t->text, t->ink_l + (t->ink_r - t->ink_l + 1 - w) / 2, MBAR_BASELINE,
+				C_WHITE);
 		} else {
 			pl_text(c, t->text, t->ink_l, MBAR_BASELINE,
 				hi ? selected : t->dimmed ? dimmed : text);

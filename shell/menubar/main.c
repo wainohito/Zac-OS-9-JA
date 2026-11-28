@@ -1331,7 +1331,7 @@ static void bar_fractional_scale(void *data, struct wp_fractional_scale_v1 *frac
 		uint32_t scale) {
 	struct bar *b = data;
 	const int quarters = (int)((scale + 15) / 30);
-	const int q = quarters % 4 ? quarters : 0;
+	const int q = pl_redraw_quarters(quarters);
 	if (q == b->quarters) {
 		return;
 	}
@@ -1648,6 +1648,7 @@ int main(void) {
 	toplevels_init(g.toplevel_mgr);
 	if (g.platinum_shell) {
 		appmenu_init();
+		imemenu_init(); /* on appmenu's GLib context */
 	}
 	/* The Pack (the Application palette) comes back if it was left open. */
 	char pack_open[16];

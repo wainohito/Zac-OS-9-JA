@@ -48,6 +48,9 @@ struct mbar_title {
 	const uint32_t *icon;         /* MBAR_ICON_W × MBAR_ICON_H ARGB icon title */
 	bool dimmed;
 	bool handle;                  /* a ribbed handle before it (right side only) */
+	/* A text title in white on a rounded square of this colour (ARGB), as
+	 * Mozc's mode icon (あ on orange); 0 for plain text. */
+	uint32_t badge;
 	/* Filled in by mbar_layout_*: */
 	int ink_l, ink_r; /* text ink, or the icon cell */
 	int hi_l, hi_r;   /* highlight extent; also the hit-test area */
