@@ -178,11 +178,15 @@ int main(int argc, char **argv) {
 	}
 	/* A translated book keeps the same structure: its pages fall back to
 	 * English one at a time, so each tree must stand on its own. */
-	for (const QString &lang : { QStringLiteral("it"), QStringLiteral("ru"), QStringLiteral("es"), QStringLiteral("pt"), QStringLiteral("fr_CA"), QStringLiteral("fr_FR"), QStringLiteral("ar") }) {
+	for (const QString &lang : { QStringLiteral("it"), QStringLiteral("ru"), QStringLiteral("es"), QStringLiteral("pt"), QStringLiteral("fr_CA"), QStringLiteral("fr_FR"), QStringLiteral("ar"), QStringLiteral("ja") }) {
 		for (const QString &book : { QStringLiteral("zacos9"), QStringLiteral("tutorial") }) {
 			checkBook(source + "/" + lang + "/" + book, lang + "/" + book, book == "zacos9" ? 10 : 5);
 		}
 	}
+	/* The English pages, whatever the language of the computer running the
+	 * tests (a ja_JP machine would otherwise search the Japanese ones). */
+	qunsetenv("LANGUAGE");
+	qputenv("LANG", "C.UTF-8");
 	const QList<HelpPage> shipped = helpPages(source);
 	const auto top = [&](const QString &words) {
 		const QList<HelpHit> h = searchHelp(shipped, words);

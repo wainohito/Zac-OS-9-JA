@@ -201,7 +201,10 @@ interest-noawait /usr/libexec/zacos9/SheepShaver
 `zacos9-greeter.postinst`:
 
 - `greeter_seat` (add `_greetd` to `video` and `render`);
-- nothing else.
+- ZacOS 9 JA: `greeter_point_greetd`, which points greetd at
+  `zacos9-greeter` on tty1 (and keeps getty off tty1) only while
+  `/etc/greetd/config.toml` is still Debian's default (`agreety`). A Debian
+  installed without a desktop otherwise started up to a text console.
 
 `zacos9.postinst`:
 

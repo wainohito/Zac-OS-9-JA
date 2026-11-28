@@ -155,6 +155,14 @@ Web search, and the local network — are listed with exactly what they send in
 
 ## Get ZacOS 9
 
+> **ZacOS 9 JA:** install Debian 13 without a desktop, then install
+> `zacos9`, `zacos9-session` and `zacos9-greeter` from this fork's
+> [latest release](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)
+> with `sudo apt install ./…deb` and restart; the greeter package points
+> greetd at the ZacOS login window. Fetch Updates follows this fork. The
+> sections below are upstream's instructions for ZacOS 9 itself; installing
+> the JA packages on top of an upstream install replaces it.
+
 ### Try it, then install it (recommended)
 
 1. **Download the ISO** from

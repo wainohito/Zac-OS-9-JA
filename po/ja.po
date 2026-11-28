@@ -7917,3 +7917,163 @@ msgstr "和文フォントと同じ"
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "Sets a font of its own for Latin letters and digits in the system font. Same as the Japanese font: its own."
 msgstr "システムフォントの英数字に使う欧文フォントを設定します。「和文フォントと同じ」は和文フォントの英数字を使います。"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Actual Size"
+msgstr "実際のサイズ"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Bold"
+msgstr "ボールド"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Close All"
+msgstr "すべてを閉じる"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Close Note"
+msgstr "メモを閉じる"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Color"
+msgstr "カラー"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Export Text..."
+msgstr "テキストを書き出す..."
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Find Again"
+msgstr "次を検索"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Find..."
+msgstr "検索..."
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Fit to Screen"
+msgstr "画面に合わせる"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Font"
+msgstr "フォント"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Import Text..."
+msgstr "テキストを読み込む..."
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Italic"
+msgstr "イタリック"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Large Pieces"
+msgstr "大きいピース"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Layout"
+msgstr "レイアウト"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Medium Pieces"
+msgstr "中くらいのピース"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "New Note"
+msgstr "新規メモ"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "New Puzzle"
+msgstr "新しいパズル"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Next Page"
+msgstr "次のページ"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "No recent items"
+msgstr "最近使った項目はありません"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Open All"
+msgstr "すべてを開く"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Open Picture…"
+msgstr "ピクチャを開く…"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Open..."
+msgstr "開く..."
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Page"
+msgstr "ページ"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Plain Text"
+msgstr "標準テキスト"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Practice"
+msgstr "練習"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Previous Page"
+msgstr "前のページ"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Puppy School"
+msgstr "パピースクール"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Puzzle"
+msgstr "パズル"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Redo"
+msgstr "やり直し"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Refresh"
+msgstr "再読み込み"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Save As..."
+msgstr "別名で保存..."
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Save Report..."
+msgstr "レポートを保存..."
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Small Pieces"
+msgstr "小さいピース"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Speak Selection"
+msgstr "選択部分を読み上げる"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Start Over"
+msgstr "最初からやり直す"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Stop Speaking"
+msgstr "読み上げを停止"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Style"
+msgstr "スタイル"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Underline"
+msgstr "アンダーライン"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Zoom In"
+msgstr "拡大"
+
+#. Menu of ZacOS's own programs: translated by the menu bar (appmenu.c)
+msgid "Zoom Out"
+msgstr "縮小"

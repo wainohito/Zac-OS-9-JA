@@ -11,7 +11,9 @@
 
 #include <cstring>
 
-static const char DEFAULT_REPO[] = "chromasystemprofessional/Zac-OS-9";
+/* ZacOS 9 JA: this fork's releases, so an update never replaces the
+ * Japanese work with an upstream release (ZACOS9_UPDATE_REPO still wins). */
+static const char DEFAULT_REPO[] = "wainohito/Zac-OS-9-JA";
 
 QString updateRepo() {
 	const QString env = qEnvironmentVariable("ZACOS9_UPDATE_REPO");

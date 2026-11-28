@@ -4,8 +4,9 @@
 an installed ZacOS 9 current. It covers three things in one window:
 
 - **New ZacOS 9 releases.** These are GitHub releases of
-  `chromasystemprofessional/Zac-OS-9` with the `zacos9_VERSION_ARCH.deb`
-  attached.
+  `wainohito/Zac-OS-9-JA` (ZacOS 9 JA; upstream uses
+  `chromasystemprofessional/Zac-OS-9`) with the `zacos9_VERSION_ARCH.deb`
+  attached, so an update never replaces the Japanese fork with upstream.
 - **Debian's own updates.** These are security fixes, Firefox and anything
   else apt knows about, including third-party apt sources such as VS Code's.
 - **New versions of ZacOS Extras.** Extras you installed from Software's

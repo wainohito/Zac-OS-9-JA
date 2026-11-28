@@ -15,9 +15,45 @@ greeter_seat() {
 	done
 }
 
+# ZacOS 9 JA: a Debian installed without a desktop, then given these
+# packages, kept greetd's own default (agreety, a text login), so the
+# computer started up to a console. Point greetd at the ZacOS login window
+# on tty1, as the ISO does (iso/config/includes.chroot/etc/greetd), but only
+# while greetd still has Debian's default: a greetd someone set up is left
+# alone. The old file is kept as config.toml.zacos9-orig.
+greeter_point_greetd() {
+	conf=/etc/greetd/config.toml
+	[ -f "$conf" ] || return 0
+	grep -q "agreety" "$conf" || return 0
+	cp -a "$conf" "$conf.zacos9-orig" || true
+	cat >"$conf" <<'EOF2'
+# ZacOS 9 login (greetd), set by the zacos9-greeter package. It runs on
+# tty1 and starts the ZacOS 9 session. Debian's file: config.toml.zacos9-orig.
+[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/libexec/zacos9/zacos9-greeter"
+user = "_greetd"
+EOF2
+	mkdir -p /etc/systemd/system/greetd.service.d
+	cat >/etc/systemd/system/greetd.service.d/zacos9.conf <<'EOF2'
+# The login runs on tty1 in place of a text login there.
+[Unit]
+After=getty@tty1.service
+Conflicts=getty@tty1.service
+EOF2
+	if [ -d /run/systemd/system ]; then
+		systemctl daemon-reload >/dev/null 2>&1 || true
+		systemctl enable greetd.service >/dev/null 2>&1 || true
+	fi
+	echo "zacos9: the login window now starts at boot (greetd); restart to use it." >&2
+}
+
 case "$1" in
 	configure)
 		greeter_seat
+		greeter_point_greetd
 		;;
 esac
 

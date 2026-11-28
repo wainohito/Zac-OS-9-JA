@@ -89,8 +89,11 @@ QString escaped(const QString &s) {
 	return s.toHtmlEscaped();
 }
 
+/* ZacOS 9 JA: no font-family, so the Help Center and search results use the
+ * programs' font from Appearance, as the books' pages do. ("sans-serif"
+ * could pick a Japanese font whose Latin letters are all one width.) */
 const char *const STYLE =
-	"<style>body { font-family: sans-serif; } h1 { font-size: x-large; } "
+	"<style>h1 { font-size: x-large; } "
 	".summary { color: #444444; } .excerpt { color: #444444; }</style>";
 
 } // namespace
@@ -120,7 +123,17 @@ static QString helpLanguage() {
 	if (language.isEmpty()) {
 		language = qEnvironmentVariable("LANG").section('.', 0, 0).section('_', 0, 0);
 	}
-	return language == "en" ? QString() : language;
+	if (language == "en") {
+		return QString();
+	}
+	/* ja_JP (a Japanese session's LANGUAGE) finds help/ja when there is
+	 * no help/ja_JP; fr_CA and fr_FR keep books of their own. */
+	const QString root = helpRoot();
+	if (language.contains('_') && !QFileInfo(root + "/" + language).isDir() &&
+			QFileInfo(root + "/" + language.section('_', 0, 0)).isDir()) {
+		language = language.section('_', 0, 0);
+	}
+	return language;
 }
 
 static QString helpPageUnder(const QString &root, const QString &path) {
