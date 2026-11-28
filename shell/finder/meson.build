@@ -199,7 +199,8 @@ test('finder-view-options',
     dependencies: [shell_files_dep, shell_common_dep, platinum_dep, qt6, layershellqt, wayland_client, gio, gio_unix, finder_fonts_dep, collarmodules_dep],
     build_by_default: false,
   ),
-  env: ['QT_QPA_PLATFORM=offscreen'],
+  # Its date widths and ink counts are the bitmap letters' (ui-text=bitmap).
+  env: ['QT_QPA_PLATFORM=offscreen', 'ZACOS9_UI_TEXT=bitmap'],
   timeout: 60,
 )
 test('finder-thumbnails',

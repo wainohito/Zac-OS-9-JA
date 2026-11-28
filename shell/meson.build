@@ -313,6 +313,8 @@ test('proxy-icon', find_program('python3'),
 # Pop-up windows: tabs at the bottom of the screen (decor.c, view.c, input.c, folderwindow.cpp).
 test('popup-windows', find_program('python3'),
   args: [files('../tests/compositor/test_popup_windows.py'), compositor_exe, menubar_exe, finder_exe, vptr_exe],
+  # The tab's place is measured in the bitmap letters' widths.
+  env: ['ZACOS9_UI_TEXT=bitmap'],
   timeout: 120,
 )
 # Mouse Tracks: a trail behind the moving pointer (compositor/src/tracks.c).

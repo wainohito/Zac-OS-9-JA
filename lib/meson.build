@@ -125,12 +125,14 @@ test('menudraw',
   ),
   args: [figs_dir],
 )
+# These measure the bitmap letters against the HIG's figures and the
+# scaled bitmap fonts, so they draw with them (desktop.conf ui-text=bitmap).
 test('text', executable('test-text', '../tests/lib/test_text.c', dependencies: [platinum_dep],
   build_by_default: false,
-))
+), env: ['ZACOS9_UI_TEXT=bitmap'])
 test('draw', executable('test-draw', '../tests/lib/test_draw.c', dependencies: [platinum_dep],
   build_by_default: false,
-))
+), env: ['ZACOS9_UI_TEXT=bitmap'])
 test('welcome', executable('test-welcome', '../tests/lib/test_welcome.c', dependencies: [platinum_dep],
   build_by_default: false,
 ))
