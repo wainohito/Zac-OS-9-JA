@@ -40,6 +40,15 @@ export QT_STYLE_OVERRIDE=zacos9
 # ZacOS 9's defaults for other programs (share/xdg: Terminal's ⌘C/⌘V),
 # ahead of the system's; a user's own ~/.config files still win.
 export XDG_CONFIG_DIRS="/usr/share/zacos9/xdg:${XDG_CONFIG_DIRS:-/etc/xdg}"
+# ZacOS 9 JA: a foot.ini the Appearance control panel wrote before it
+# included ZacOS's Terminal defaults replaced them (title, scrollback, the
+# ⌘ keys); add the include at the top of its [main] section.
+foot_ini="${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini"
+if [ -f "$foot_ini" ] && grep -q "zacos9-font.ini" "$foot_ini" &&
+	! grep -q "/usr/share/zacos9/xdg/foot/foot.ini" "$foot_ini" &&
+	[ -r /usr/share/zacos9/xdg/foot/foot.ini ]; then
+	sed -i "0,/^\\[main\\]/s||[main]\\ninclude=/usr/share/zacos9/xdg/foot/foot.ini|" "$foot_ini" 2>/dev/null || true
+fi
 # Programs see only Mac OS 9's fonts (the Fonts folder) and the user's own.
 if [ -r /usr/share/zacos9/fontconfig/zacos9-fonts.conf ]; then
 	export FONTCONFIG_FILE=/usr/share/zacos9/fontconfig/zacos9-fonts.conf

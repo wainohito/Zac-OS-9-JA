@@ -8,6 +8,9 @@ install_data('org.zacos9.memory.policy',
   install_dir: get_option('datadir') / 'polkit-1' / 'actions')
 install_data('50-zacos9-memory.rules',
   install_dir: get_option('datadir') / 'polkit-1' / 'rules.d')
+install_data('zacos9-journald.conf',
+  rename: 'zacos9.conf',
+  install_dir: get_option('prefix') / 'lib' / 'systemd' / 'journald.conf.d')
 install_data('zacos9-ramdisk.service',
   install_dir: get_option('prefix') / 'lib' / 'systemd' / 'system')
 

@@ -31,10 +31,26 @@ guest_seat() {
 	done
 }
 
+# ZacOS 9 JA: Debian starts Samba and Netatalk as soon as they are installed,
+# so a system given these packages with apt (not the ISO, whose build hook
+# turns them off) served files and took memory before anyone chose File
+# Sharing, and nmbd held up every start-up by several seconds. Until File
+# Sharing has been set up (/etc/zacos9/sharing.conf, written by its helper),
+# the servers stay off; after that the helper starts and stops them.
+sharing_off_until_chosen() {
+	[ -e /etc/zacos9/sharing.conf ] && return 0
+	[ -d /run/systemd/system ] || return 0
+	for unit in smbd nmbd samba-ad-dc wsdd2 netatalk atalkd; do
+		systemctl list-unit-files "$unit.service" >/dev/null 2>&1 || continue
+		systemctl disable --now --quiet "$unit.service" 2>/dev/null || true
+	done
+}
+
 case "$1" in
 	configure)
 		grant_rawio
 		guest_seat
+		sharing_off_until_chosen
 		;;
 	triggered)
 		grant_rawio

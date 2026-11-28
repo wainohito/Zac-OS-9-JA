@@ -1,0 +1,9 @@
+# ZacOS 9 JA: system-config-printer's print queue applet (a Python program
+# of about 25 MB) is not started in a ZacOS 9 session; the Collar's Printer
+# module and the print queue window show the same. Found before
+# /etc/xdg/autostart through XDG_CONFIG_DIRS, so other desktops still get it.
+[Desktop Entry]
+Type=Application
+Name=Print Queue Applet
+Exec=system-config-printer-applet
+Hidden=true

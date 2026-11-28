@@ -592,10 +592,25 @@ void AppearancePanel::applyTerminalFont() {
 		text = QString::fromUtf8(f.readAll());
 		f.close();
 	}
-	if (text.contains("zacos9-font.ini")) {
+	/* foot reads only the first foot.ini it finds, so the person's replaces
+	 * ZacOS's (title, scrollback, the ⌘ keys): include ZacOS's first. */
+	QString defaults;
+	for (const QString &d : qEnvironmentVariable("XDG_CONFIG_DIRS").split(':', Qt::SkipEmptyParts)) {
+		if (d.contains("zacos9") && QFileInfo::exists(d + "/foot/foot.ini")) {
+			defaults = d + "/foot/foot.ini";
+			break;
+		}
+	}
+	QString include;
+	if (!defaults.isEmpty() && !text.contains(defaults)) {
+		include += "include=" + defaults + "\n";
+	}
+	if (!text.contains("zacos9-font.ini")) {
+		include += "include=" + dir + "/zacos9-font.ini\n";
+	}
+	if (include.isEmpty()) {
 		return;
 	}
-	const QString include = "include=" + dir + "/zacos9-font.ini\n";
 	const int at = text.indexOf(QRegularExpression("^\\[main\\][^\n]*\n", QRegularExpression::MultilineOption));
 	if (at >= 0) {
 		const int after = text.indexOf('\n', at) + 1;

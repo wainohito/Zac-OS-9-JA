@@ -225,6 +225,31 @@ int main(int argc, char *argv[]) {
 				cmd[0] == 'd' ? WL_POINTER_BUTTON_STATE_PRESSED
 				: WL_POINTER_BUTTON_STATE_RELEASED);
 			zwlr_virtual_pointer_v1_frame(ptr);
+		} else if (strcmp(cmd, "swipe") == 0 && i + 1 < argc) {
+			/* swipe PX: a two-finger touchpad scroll of PX pixels in steps
+			 * of 10, negative up: no notches, as a trackpad reports it. */
+			const int px = atoi(argv[++i]);
+			for (int done = 0; done < abs(px); done += 10) {
+				zwlr_virtual_pointer_v1_axis_source(ptr, WL_POINTER_AXIS_SOURCE_FINGER);
+				zwlr_virtual_pointer_v1_axis(ptr, now_ms(), WL_POINTER_AXIS_VERTICAL_SCROLL,
+					wl_fixed_from_int(px < 0 ? -10 : 10));
+				zwlr_virtual_pointer_v1_frame(ptr);
+				wl_display_roundtrip(display);
+			}
+			zwlr_virtual_pointer_v1_axis_source(ptr, WL_POINTER_AXIS_SOURCE_FINGER);
+			zwlr_virtual_pointer_v1_axis_stop(ptr, now_ms(), WL_POINTER_AXIS_VERTICAL_SCROLL);
+			zwlr_virtual_pointer_v1_frame(ptr);
+		} else if (strcmp(cmd, "wheel") == 0 && i + 1 < argc) {
+			/* wheel N: N notches of a mouse wheel, negative up (towards
+			 * the top of a document), as libinput reports them. */
+			const int n = atoi(argv[++i]);
+			for (int k = 0; k < abs(n); k++) {
+				zwlr_virtual_pointer_v1_axis_source(ptr, WL_POINTER_AXIS_SOURCE_WHEEL);
+				zwlr_virtual_pointer_v1_axis_discrete(ptr, now_ms(), WL_POINTER_AXIS_VERTICAL_SCROLL,
+					wl_fixed_from_int(n < 0 ? -15 : 15), n < 0 ? -1 : 1);
+				zwlr_virtual_pointer_v1_frame(ptr);
+				wl_display_roundtrip(display);
+			}
 		} else if (strcmp(cmd, "click") == 0) {
 			zwlr_virtual_pointer_v1_button(ptr, now_ms(), BTN_LEFT,
 				WL_POINTER_BUTTON_STATE_PRESSED);

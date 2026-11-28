@@ -1,3 +1,20 @@
+zacos9 (1.18.35+ja4) trixie; urgency=medium
+
+  * 軽量化：ファイル共有を設定するまで Samba と Netatalk を止めておく
+    （apt で入れた環境では最初から動いていて、nmbd が起動を数秒遅らせて
+    いた）。ZacOS のセッションでは system-config-printer のアプレットを
+    起動しない。journald の上限を設定。
+  * ターミナル（foot）：スクロールバックを 10 万行に。ウインドウ名を
+    Terminal に固定。アピアランスで作る foot.ini が ZacOS の既定（⌘C／⌘V
+    を含む）を打ち消していたのを修正し、既存の設定もログイン時に直す。
+  * インストール用 ISO（netinst）：scripts/build-netinst-ja.sh と
+    iso-netinst/ を追加。Debian 13 の netinst に ZacOS 9 JA を載せ、
+    日本語・日本のミラー・Asia/Tokyo を既定にし、「ソフトウェアの選択と
+    インストール」で ZacOS 9 JA を入れる。対応する Broadcom の Wi-Fi が
+    あれば broadcom-sta-dkms も入れる。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 29 Nov 2026 03:00:00 +0900
+
 zacos9 (1.18.35+ja3) trixie; urgency=medium
 
   * ソフトウェア・アップデート：メッセージ、ボタン、進み具合、エラーを
