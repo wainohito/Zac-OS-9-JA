@@ -28,6 +28,14 @@ static void detach_session(void *data) {
 
 /* Run a shell command fully detached from the menu bar. Electron apps
  * start under X11, where they give us their menus (lib/electron.h). */
+/* ZacOS 9 JA: a program can hand its work to one already open and exit
+ * at once (WhiteGate, many single-window apps): no window of its own ever
+ * comes, and the busy pointer stayed. It ends when the program does. */
+static void launched_exited(GPid pid, gint status, gpointer data) {
+	launch_feedback_cancel(GPOINTER_TO_UINT(data));
+	g_spawn_close_pid(pid);
+}
+
 void launch(const char *command) {
 	char *electron = pl_electron_command(command);
 	if (electron) {
@@ -37,7 +45,7 @@ void launch(const char *command) {
 	char *argv[] = { "/bin/sh", "-c", (char *)command, NULL };
 	GPid pid;
 	GError *error = NULL;
-	if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_DEFAULT, detach_session, NULL, &pid, &error)) {
+	if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_DO_NOT_REAP_CHILD, detach_session, NULL, &pid, &error)) {
 		launch_feedback_cancel(cookie);
 		fprintf(stderr, "Could not launch %s: %s\n", command, error->message);
 		g_error_free(error);
@@ -45,7 +53,7 @@ void launch(const char *command) {
 		return;
 	}
 	launch_feedback_update(cookie, pid);
-	g_spawn_close_pid(pid);
+	g_child_watch_add(pid, launched_exited, GUINT_TO_POINTER(cookie));
 	free(electron);
 }
 

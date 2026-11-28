@@ -17,6 +17,8 @@ extern "C" {
 #define MBAR_BASELINE 13
 #define MBAR_TITLE_GAP 15      /* clear pixels between adjacent titles' ink */
 #define MBAR_HILITE_PAD 10     /* highlight extends this far past the ink */
+#define MBAR_COMPACT_PAD 4     /* ZacOS 9 JA: ...for a badge or small icon on the right */
+#define MBAR_COMPACT_GAP 9     /* ZacOS 9 JA: clear pixels beside one (2 pads + 1) */
 #define MBAR_FIRST_TEXT_X 43   /* ink of the first text title */
 #define MBAR_ICON_X 13         /* left-hand icon title cell (estimate) */
 #define MBAR_ICON_Y 2          /* 1 px clear of the bar's top and bottom shading */
@@ -56,7 +58,7 @@ struct mbar_title {
 	int hi_l, hi_r;   /* highlight extent; also the hit-test area */
 	int handle_l;     /* the handle's left edge, if it has one */
 	/* ZacOS 9 JA: a badge or a small icon on the right (the input method,
-	 * WhiteGate): highlighted 1 px past what shows, not MBAR_HILITE_PAD. */
+	 * WhiteGate): highlighted MBAR_COMPACT_PAD past what shows. */
 	bool compact;
 	int icon_off;     /* blank columns at the icon's left, when compact */
 };

@@ -143,7 +143,7 @@ static void set_extent(struct mbar_title *t, int ink_l) {
 	int w = title_width(t);
 	t->ink_l = ink_l;
 	t->ink_r = ink_l + (w > 0 ? w : 1) - 1;
-	const int pad = t->compact ? 1 : MBAR_HILITE_PAD;
+	const int pad = t->compact ? MBAR_COMPACT_PAD : MBAR_HILITE_PAD;
 	t->hi_l = t->ink_l - pad;
 	t->hi_r = t->ink_r + pad;
 	t->icon_off = 0;
@@ -170,14 +170,19 @@ void mbar_layout_left(struct mbar_title *titles, int n) {
 void mbar_layout_right(struct mbar_title *titles, int n, int screen_w) {
 	/* Mirror of the left icon slot (estimate; not in the HIG). */
 	int right = screen_w - MBAR_ICON_X - 1;
-	for (int i = n - 1; i >= 0; i--) {
+	for (int i = 0; i < n; i++) {
 		titles[i].compact = titles[i].badge || (titles[i].icon && !titles[i].handle);
+	}
+	for (int i = n - 1; i >= 0; i--) {
 		int w = title_width(&titles[i]);
 		set_extent(&titles[i], right - (w > 0 ? w : 1) + 1);
-		right = titles[i].ink_l - 1 - MBAR_TITLE_GAP;
+		/* Beside a badge or a small icon, the titles sit closer: just
+		 * clear of each other's highlight. */
+		const bool tight = titles[i].compact || (i > 0 && titles[i - 1].compact);
+		right = titles[i].ink_l - 1 - (tight ? MBAR_COMPACT_GAP : MBAR_TITLE_GAP);
 		if (titles[i].handle) {
 			titles[i].handle_l = titles[i].hi_l - 1 - MBAR_HANDLE_W;
-			right = titles[i].handle_l - 1 - MBAR_TITLE_GAP;
+			right = titles[i].handle_l - 1 - (i > 0 && titles[i - 1].compact ? MBAR_COMPACT_GAP : MBAR_TITLE_GAP);
 		}
 	}
 }
