@@ -61,6 +61,7 @@
 {prefix}/bin/zacos9-stash
 {prefix}/bin/zacos9-store
 {prefix}/bin/zacos9-tcpip
+{prefix}/bin/zacos9-terminal
 {prefix}/bin/zacos9-themeinstaller
 {prefix}/bin/zacos9-update
 {prefix}/bin/zacos9-walkies
@@ -70,6 +71,7 @@
 {prefix}/bin/zacos9-wm
 {prefix}/lib/modprobe.d/zacos9-hda.conf
 {prefix}/lib/modules-load.d/zacos9-floppy.conf
+{prefix}/lib/systemd/journald.conf.d/zacos9.conf
 {prefix}/lib/systemd/system/macipgw.service.d/zacos9.conf
 {prefix}/lib/systemd/system/plymouth-quit-wait.service.d/zacos9.conf
 {prefix}/lib/systemd/system/plymouth-quit.service.d/zacos9.conf
@@ -158,6 +160,7 @@
 {prefix}/share/applications/zacos9-screensaver.desktop
 {prefix}/share/applications/zacos9-screensharing.desktop
 {prefix}/share/applications/zacos9-scribble.desktop
+{prefix}/share/applications/zacos9-security.desktop
 {prefix}/share/applications/zacos9-setup.desktop
 {prefix}/share/applications/zacos9-sound.desktop
 {prefix}/share/applications/zacos9-soundset-collar.desktop
@@ -167,6 +170,7 @@
 {prefix}/share/applications/zacos9-store.desktop
 {prefix}/share/applications/zacos9-tablet.desktop
 {prefix}/share/applications/zacos9-tcpip.desktop
+{prefix}/share/applications/zacos9-terminal.desktop
 {prefix}/share/applications/zacos9-text.desktop
 {prefix}/share/applications/zacos9-themeinstaller.desktop
 {prefix}/share/applications/zacos9-trackpad.desktop
@@ -224,6 +228,7 @@
 {prefix}/share/polkit-1/rules.d/50-zacos9.modules.rules
 {prefix}/share/themes/ZacOS9
 {prefix}/share/wayland-sessions/zacos9.desktop
+{prefix}/share/whitegate/defaults.d/50-zacos9.json
 {prefix}/share/xdg-desktop-portal/portals/zacos9-inhibit.portal
 {prefix}/share/xdg-desktop-portal/portals/zacos9.portal
 {prefix}/share/zacos9/Internet Search Sites/Amazon.searchsite
@@ -335,6 +340,3 @@
 {sysconfdir}/pam.d/zacos9-lock
 {sysconfdir}/pam.d/zacos9-screenshare
 {sysconfdir}/xdg/autostart/zacos9-whatsnew.desktop
-{prefix}/lib/systemd/journald.conf.d/zacos9.conf
-{prefix}/bin/zacos9-terminal
-{prefix}/share/applications/zacos9-terminal.desktop
