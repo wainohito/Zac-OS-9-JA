@@ -11724,3 +11724,33 @@ msgstr "プロセッサのコアごとの使用状況を、コアごとの縦の
 
 msgid "Shows how much is coming in (↓) and going out (↑) over the network each second, in the menu bar."
 msgstr "ネットワークで 1 秒間に受信（↓）・送信（↑）した量を、メニューバーに表示します。"
+
+msgid "%1 of %2 fonts in use. Programs opened from now on see the change."
+msgstr "%2 個のうち %1 個のフォントを使っています。変更は、これから開くアプリケーションに反映されます。"
+
+msgid "Choose a font to see it here."
+msgstr "フォントを選ぶと、ここに見本を表示します。"
+
+msgid "Needed"
+msgstr "必須"
+
+msgid "Note"
+msgstr "備考"
+
+msgid "Regular Fonts"
+msgstr "通常のフォント"
+
+msgid "Monospaced Fonts"
+msgstr "等幅フォント"
+
+msgid "Only the checked fonts are listed in Appearance and in programs. A font installed later is off until you check it here."
+msgstr "チェックしたフォントだけが、アピアランスとアプリケーションのフォントの一覧に出ます。あとからインストールしたフォントは、ここでチェックするまで使われません。"
+
+msgid "The choice couldn’t be saved: %1"
+msgstr "選択を保存できませんでした：%1"
+
+msgid "The quick brown fox いろはにほへと 漢字 0123"
+msgstr "いろはにほへと 漢字 The quick brown fox 0123"
+
+msgid "Chooses which installed fonts programs and these menus may use, style by style (the Font Settings control panel)."
+msgstr "インストールされているフォントのうち、アプリケーションとこのパネルのメニューで使うものを、太さ・スタイルごとに選びます（コントロールパネル「フォント設定」）。"

@@ -226,3 +226,5 @@ etc/xdg/autostart/zacos9-antivirus-watch.desktop
 usr/share/polkit-1/actions/org.zacos9.antivirus.policy
 usr/share/polkit-1/rules.d/50-zacos9-antivirus.rules
 usr/share/applications/zacos9-antivirus.desktop
+usr/bin/zacos9-fontsettings
+usr/share/applications/zacos9-fontsettings.desktop
