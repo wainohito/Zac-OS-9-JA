@@ -1347,22 +1347,22 @@ std::vector<std::unique_ptr<Item>> vfsList(const QString &path) {
 		if (node->kind == VKind::Font) {
 			item->fontFile = node->backing;
 			item->fontFaceIndex = node->fontFaceIndex;
-			item->kindText = fontCanRemove(node->backing) ? "user font" : "system font (read-only)";
+			item->kindText = fontCanRemove(node->backing) ? tr9("user font") : tr9("system font (read-only)");
 			const QFileInfo source(node->backing);
 			item->size = source.size();
 			item->modified = source.lastModified();
 		} else if (node->kind == VKind::Launcher) {
 			item->kindText = node->actionId.isEmpty()
-				? QStringLiteral("application program")
-				: QStringLiteral("application command");
+				? tr9("application program")
+				: tr9("application command");
 		} else if (node->kind == VKind::Resource && node->resourceProvider == "startup-items") {
 			item->kindText = node->resourceKey.isEmpty() ?
-				QStringLiteral("folder") : QStringLiteral("startup item");
+				tr9("folder") : tr9("startup item");
 		} else if (node->kind == VKind::Resource) {
 			item->kindText = node->resourceDirectory ?
-				QStringLiteral("read-only folder") : QStringLiteral("system information");
+				tr9("read-only folder") : tr9("system information");
 		} else {
-			item->kindText = QStringLiteral("folder");
+			item->kindText = tr9("folder");
 		}
 		if (node->kind == VKind::Launcher && node->actionId.isEmpty() && !node->appId.isEmpty()) {
 			/* The application itself, not one of its Desktop Actions:
@@ -1573,16 +1573,16 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 			}
 		}
 	} else {
-		info.name = node->name;
-		info.kind = node->kind == VKind::Launcher ? "application launcher" :
-			node->kind == VKind::Apps ? "virtual application collection" :
-			node->kind == VKind::Panels ? "virtual control-panel collection" :
-			node->kind == VKind::PanelsDisabled ? "virtual control-panel collection" :
-			node->kind == VKind::Volume ? "startup disk" :
-			node->kind == VKind::ExternalVolume ? "disk" :
-			node->kind == VKind::Backed ? "folder" : "curated folder";
+		info.name = localizedFolder(node->id) ? tr9(node->name.toUtf8().constData()) : node->name;
+		info.kind = node->kind == VKind::Launcher ? tr9("application launcher") :
+			node->kind == VKind::Apps ? tr9("virtual application collection") :
+			node->kind == VKind::Panels ? tr9("virtual control-panel collection") :
+			node->kind == VKind::PanelsDisabled ? tr9("virtual control-panel collection") :
+			node->kind == VKind::Volume ? tr9("startup disk") :
+			node->kind == VKind::ExternalVolume ? tr9("disk") :
+			node->kind == VKind::Backed ? tr9("folder") : tr9("curated folder");
 		if (node->kind == VKind::Volume || node->kind == VKind::ExternalVolume) {
-			info.location = "Desktop";
+			info.location = tr9("Desktop");
 		} else {
 			QStringList parents;
 			QString parentId = node->parentId();
@@ -1592,7 +1592,8 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 						parent->kind == VKind::ExternalVolume) {
 					break;
 				}
-				parents.prepend(parent->name);
+				parents.prepend(localizedFolder(parent->id) ?
+					tr9(parent->name.toUtf8().constData()) : parent->name);
 				parentId = parent->parentId();
 			}
 			const QString volumeName = node->externalVolumeName.isEmpty() ?
@@ -1608,14 +1609,14 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 				info.ownership = app->origin;
 			}
 			info.access = tr9("Application is not modified by Finder Get Info.");
-			info.kind = "application program";
+			info.kind = tr9("application program");
 		} else if (node->kind == VKind::ExternalVolume) {
 			info.version = node->externalVersion;
 			info.ownership = "ZacOS 9";
 			info.sources = node->externalMount;
-			info.description = "A ZacOS 9 disk mounted from outside this computer. Its "
+			info.description = tr9("A ZacOS 9 disk mounted from outside this computer. Its "
 				"Applications, System Folder and Home are shown here; Debian's Unix "
-				"folders stay out of the disk's root.";
+				"folders stay out of the disk's root.");
 			info.access = tr9("Read-only presentation; nothing on the mounted disk is changed.");
 		} else if (node->kind == VKind::Backed) {
 			const QFileInfo backing(node->backing);
@@ -1626,17 +1627,17 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 				tr9("A real folder on a mounted ZacOS 9 disk, shown through the Macintosh view.") :
 				tr9("A real folder shown in the Macintosh view.");
 		} else if (node->id == "system-folder") {
-			info.kind = "system folder";
+			info.kind = tr9("system folder");
 			info.version = installedZacOSVersion();
 			info.ownership = "ZacOS 9";
-			info.description = "The System Folder collects ZacOS 9's extensions, control panels, "
+			info.description = tr9("The System Folder collects ZacOS 9's extensions, control panels, "
 				"fonts and startup items. It is built from several places and has no single "
-				"directory on disk; to keep a file, save it in Home or Documents.";
+				"directory on disk; to keep a file, save it in Home or Documents.");
 			info.access = tr9("Virtual Finder metadata only; this item has no single file source.");
 		} else {
 			info.access = tr9("Virtual Finder metadata only; this item has no single file source.");
-			info.description = "A virtual item with no physical equivalent on disk; Finder "
-				"builds it from several places.";
+			info.description = tr9("A virtual item with no physical equivalent on disk; Finder "
+				"builds it from several places.");
 		}
 	}
 	if (details) {

@@ -1968,7 +1968,7 @@ void Finder::getInfo(bool sharing) {
 			ResourceDetails details;
 			vfsResourceDetails(path, &metadata, &details.kind, &details.location,
 				&details.sources, &details.access);
-			details.name = vfsName(path);
+			details.name = vfsShownName(path);
 			details.metadata = metadata;
 			InfoWindow::openVirtual(path, PL_ICON_FOLDER, details.name, details);
 		} else {
@@ -1992,11 +1992,11 @@ void Finder::getInfo(bool sharing) {
 				ResourceDetails details;
 				vfsResourceDetails(item->path, &metadata, &details.kind, &details.location,
 					&details.sources, &details.access);
-				details.name = item->name;
+				details.name = item->visibleName();
 				details.metadata = metadata;
 				/* An application's icon is its desktop entry's, even
 				 * though the window shows the virtual item's details. */
-				InfoWindow::openVirtual(item->path, item->kind, item->name, details,
+				InfoWindow::openVirtual(item->path, item->kind, item->visibleName(), details,
 					app ? real : QString());
 			}
 			continue;

@@ -203,23 +203,23 @@ Text Item::renderString(const QString &s, int maxWidth) const {
 const QString &Item::kindName() {
 	if (kindText.isEmpty()) {
 		if (kind == PL_ICON_DISK_IMAGE) {
-			kindText = isMacDiskImage(path) ? tr9("Macintosh disk image") : "disk image";
+			kindText = isMacDiskImage(path) ? tr9("Macintosh disk image") : tr9("disk image");
 		} else if (kind == PL_ICON_ROM_PS3) {
 			kindText = tr9("PlayStation 3 game");
 		} else if (isDir) {
-			kindText = "folder";
+			kindText = tr9("folder");
 		} else if (kind == PL_ICON_WINDOWS) {
 			kindText = tr9("Windows application");
 		} else if (kind == PL_ICON_CLASSIC) {
-			kindText = "classic application";
+			kindText = tr9("classic application");
 		} else if (kind == PL_ICON_APPLICATION) {
-			kindText = "application program";
+			kindText = tr9("application program");
 		} else if (kind == PL_ICON_CLIPPING) {
-			kindText = clippingKind(path) == ClippingKind::Picture ? "picture clipping" : "text clipping";
+			kindText = clippingKind(path) == ClippingKind::Picture ? tr9("picture clipping") : tr9("text clipping");
 		} else if (kind == PL_ICON_INTERNET_LOCATION) {
 			kindText = tr9("Internet location");
 		} else if (kind == PL_ICON_PRINTER) {
-			kindText = "desktop printer";
+			kindText = tr9("desktop printer");
 		} else if (kind == PL_ICON_ROM_NES) {
 			kindText = tr9("NES game");
 		} else if (kind == PL_ICON_ROM_SNES) {

@@ -11360,3 +11360,54 @@ msgstr "午後"
 
 msgid "{time} {ampm}"
 msgstr "{ampm} {time}"
+
+msgid "A ZacOS 9 disk mounted from outside this computer. Its Applications, System Folder and Home are shown here; Debian's Unix folders stay out of the disk's root."
+msgstr "このコンピュータの外からマウントした ZacOS 9 のディスクです。アプリケーション・システムフォルダ・ホームをここに表示します。Debian の Unix のフォルダはディスクのいちばん上には出しません。"
+
+msgid "A virtual item with no physical equivalent on disk; Finder builds it from several places."
+msgstr "ディスク上に対応する実体のない仮想的な項目です。Finder がいくつかの場所から組み立てています。"
+
+msgid "The System Folder collects ZacOS 9's extensions, control panels, fonts and startup items. It is built from several places and has no single directory on disk; to keep a file, save it in Home or Documents."
+msgstr "システムフォルダには、ZacOS 9 の機能拡張・コントロールパネル・フォント・ログイン項目がまとまっています。いくつかの場所から組み立てたもので、ディスク上に 1 つのフォルダとしてはありません。ファイルを残すときは、ホームか書類に保存してください。"
+
+msgid "application command"
+msgstr "アプリケーションのコマンド"
+
+msgid "application launcher"
+msgstr "アプリケーションの起動項目"
+
+msgid "classic application"
+msgstr "クラシックアプリケーション"
+
+msgid "curated folder"
+msgstr "まとめフォルダ"
+
+msgid "desktop printer"
+msgstr "デスクトッププリンタ"
+
+msgid "picture clipping"
+msgstr "ピクチャクリップ"
+
+msgid "read-only folder"
+msgstr "読み出し専用フォルダ"
+
+msgid "system folder"
+msgstr "システムフォルダ"
+
+msgid "system font (read-only)"
+msgstr "システムフォント（読み出し専用）"
+
+msgid "system information"
+msgstr "システム情報"
+
+msgid "text clipping"
+msgstr "テキストクリップ"
+
+msgid "user font"
+msgstr "ユーザフォント"
+
+msgid "virtual application collection"
+msgstr "アプリケーションの仮想的な一覧"
+
+msgid "virtual control-panel collection"
+msgstr "コントロールパネルの仮想的な一覧"
