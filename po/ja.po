@@ -8913,3 +8913,453 @@ msgstr "ZacOS のバージョン"
 
 msgid "Machine"
 msgstr "機種"
+
+msgid " (Main)"
+msgstr "（メイン）"
+
+msgid " (charging)"
+msgstr "（充電中）"
+
+msgid "% (muted)"
+msgstr "%（消音）"
+
+msgid "%1 (locked)"
+msgstr "%1（ロック中）"
+
+msgid "%1 (playing)"
+msgstr "%1（再生中）"
+
+msgid "%1 didn't respond."
+msgstr "%1 が応答しませんでした。"
+
+msgid "%1 wants to pair"
+msgstr "%1 がペアリングを求めています"
+
+msgid "%1: battery %2%%3"
+msgstr "%1：バッテリー %2%%3"
+
+msgid "%1: connected"
+msgstr "%1：接続中"
+
+msgid "A device"
+msgstr "デバイス"
+
+msgid "Device"
+msgstr "デバイス"
+
+msgid "AC power (no battery)"
+msgstr "AC 電源（バッテリーなし）"
+
+msgid "Add Commands..."
+msgstr "コマンドを追加..."
+
+msgid "Battery empty"
+msgstr "バッテリー切れ"
+
+msgid "Battery status unknown"
+msgstr "バッテリーの状態は不明"
+
+msgid "Battery: %1%"
+msgstr "バッテリー：%1%"
+
+msgid "Battery: %1%%2"
+msgstr "バッテリー：%1%%2"
+
+msgid "Bluetooth controls are unavailable. "
+msgstr "Bluetooth を操作できません。"
+
+msgid "Bluetooth off"
+msgstr "Bluetooth：切"
+
+msgid "Bluetooth on"
+msgstr "Bluetooth：入"
+
+msgid "Brightness %1%"
+msgstr "明るさ %1%"
+
+msgid "Brightness: %1%"
+msgstr "明るさ：%1%"
+
+msgid "Brightness can't be changed on this display. "
+msgstr "このディスプレイでは明るさを変えられません。"
+
+msgid "Browse Device"
+msgstr "デバイスをブラウズ"
+
+msgid "Built-in Display (%1)"
+msgstr "内蔵ディスプレイ（%1）"
+
+msgid "Charging"
+msgstr "充電中"
+
+msgid "Click to close The Collar; drag to show more or fewer modules. ⌘-drag to move it."
+msgstr "クリックすると Collar を閉じます。ドラッグで表示するモジュールの数を変え、⌘ キーを押しながらドラッグで移動します。"
+
+msgid "Click to open The Collar. ⌘-drag to move it up or down."
+msgstr "クリックすると Collar を開きます。⌘ キーを押しながらドラッグで上下に移動します。"
+
+msgid "Close The Collar"
+msgstr "Collar を閉じる"
+
+msgid "Connecting..."
+msgstr "接続しています..."
+
+msgid "Couldn't bring the player forward."
+msgstr "プレーヤを手前に表示できませんでした。"
+
+msgid "Couldn't find the active login session. "
+msgstr "使用中のログインセッションが見つかりませんでした。"
+
+msgid "Couldn't go to the next track."
+msgstr "次のトラックに進めませんでした。"
+
+msgid "Couldn't go to the previous track."
+msgstr "前のトラックに戻れませんでした。"
+
+msgid "Couldn't lock the keychains."
+msgstr "キーチェーンをロックできませんでした。"
+
+msgid "Couldn't open %1."
+msgstr "%1 を開けませんでした。"
+
+msgid "Couldn't play or pause."
+msgstr "再生・一時停止できませんでした。"
+
+msgid "Couldn't read display backlight %1."
+msgstr "ディスプレイのバックライト %1 を読み取れませんでした。"
+
+msgid "Couldn't set the display's brightness over DDC/CI. "
+msgstr "DDC/CI でディスプレイの明るさを設定できませんでした。"
+
+msgid "Display"
+msgstr "ディスプレイ"
+
+msgid "Display %1: %2%3"
+msgstr "ディスプレイ %1：%2%3"
+
+msgid "Display: %1"
+msgstr "ディスプレイ：%1"
+
+msgid "File Sharing off"
+msgstr "ファイル共有：切"
+
+msgid "File Sharing on (%1)"
+msgstr "ファイル共有：入（%1）"
+
+msgid "File Sharing on, %1 connected"
+msgstr "ファイル共有：入、%1 人が接続中"
+
+msgid "File Sharing on, no one connected"
+msgstr "ファイル共有：入、接続中の人なし"
+
+msgid "File sharing couldn't be turned on."
+msgstr "ファイル共有を入にできませんでした。"
+
+msgid "File sharing couldn't be turned off."
+msgstr "ファイル共有を切にできませんでした。"
+
+msgid "Fully charged"
+msgstr "充電完了"
+
+msgid "KDE Connect Settings..."
+msgstr "KDE Connect の設定..."
+
+msgid "KDE Connect couldn't %1."
+msgstr "KDE Connect で%1ことができませんでした。"
+
+msgid "KDE Connect couldn't %1. %2"
+msgstr "KDE Connect で%1ことができませんでした。%2"
+
+msgid "browse the device"
+msgstr "デバイスをブラウズする"
+
+msgid "send the clipboard"
+msgstr "クリップボードを送る"
+
+msgid "ring the device"
+msgstr "デバイスを鳴らす"
+
+msgid "send a ping"
+msgstr "ping を送る"
+
+msgid "send the files"
+msgstr "ファイルを送る"
+
+msgid "run the command"
+msgstr "コマンドを実行する"
+
+msgid "open the command editor"
+msgstr "コマンドの編集画面を開く"
+
+msgid "pair with the device"
+msgstr "デバイスとペアリングする"
+
+msgid "reject the pairing request"
+msgstr "ペアリングの要求を拒否する"
+
+msgid "KDE Connect: %1 wants to pair"
+msgstr "KDE Connect：%1 がペアリングを求めています"
+
+msgid "KDE Connect: no devices connected"
+msgstr "KDE Connect：接続中のデバイスなし"
+
+msgid "Keychain"
+msgstr "キーチェーン"
+
+msgid "Keychain Access..."
+msgstr "キーチェーンアクセス..."
+
+msgid "Keychain “%1” is %2"
+msgstr "キーチェーン“%1”は%2"
+
+msgid "locked"
+msgstr "ロック中です"
+
+msgid "unlocked"
+msgstr "ロック解除中です"
+
+msgid "Local network connected"
+msgstr "ローカルネットワークに接続中"
+
+msgid "Lock All Keychains"
+msgstr "すべてのキーチェーンをロック"
+
+msgid "Lock “%1”"
+msgstr "“%1”をロック"
+
+msgid "Unlock “%1”..."
+msgstr "“%1”のロックを解除..."
+
+msgid "Looking for DDC/CI brightness control..."
+msgstr "DDC/CI の明るさ調整を探しています..."
+
+msgid "More Resolutions..."
+msgstr "ほかの解像度..."
+
+msgid "More Sound Sets..."
+msgstr "ほかのサウンドセット..."
+
+msgid "Neighbourhood..."
+msgstr "ネットワークブラウザ..."
+
+msgid "Network"
+msgstr "ネットワーク"
+
+msgid "Network connected"
+msgstr "ネットワークに接続中"
+
+msgid "Network connected (local/site only)"
+msgstr "ネットワークに接続中（ローカル／サイト内のみ）"
+
+msgid "Network controls are unavailable. "
+msgstr "ネットワークを操作できません。"
+
+msgid "Network disconnected"
+msgstr "ネットワーク未接続"
+
+msgid "Network status unknown"
+msgstr "ネットワークの状態は不明"
+
+msgid "NetworkManager returned incomplete status."
+msgstr "NetworkManager から返された状態が不完全です。"
+
+msgid "Networking asleep"
+msgstr "ネットワークはスリープ中"
+
+msgid "Networking disabled"
+msgstr "ネットワークは無効"
+
+msgid "Next Track"
+msgstr "次のトラック"
+
+msgid "Previous Track"
+msgstr "前のトラック"
+
+msgid "No Bluetooth adapter is available."
+msgstr "使える Bluetooth アダプタがありません。"
+
+msgid "No default keychain"
+msgstr "デフォルトのキーチェーンなし"
+
+msgid "No devices connected"
+msgstr "接続中のデバイスなし"
+
+msgid "No display information is available."
+msgstr "ディスプレイの情報がありません。"
+
+msgid "No keychains"
+msgstr "キーチェーンなし"
+
+msgid "No one is connected"
+msgstr "接続中の人はいません"
+
+msgid "No printer chosen"
+msgstr "プリンタが選ばれていません"
+
+msgid "No sound output available"
+msgstr "使えるサウンド出力がありません"
+
+msgid "Not responding"
+msgstr "応答なし"
+
+msgid "Nothing playing"
+msgstr "再生中のものはありません"
+
+msgid "On battery"
+msgstr "バッテリーで動作中"
+
+msgid "Open Appearance Control Panel"
+msgstr "アピアランス コントロールパネルを開く"
+
+msgid "Open Bluetooth Control Panel"
+msgstr "Bluetooth コントロールパネルを開く"
+
+msgid "Open File Sharing Control Panel"
+msgstr "ファイル共有 コントロールパネルを開く"
+
+msgid "Open Monitors Control Panel"
+msgstr "モニタ コントロールパネルを開く"
+
+msgid "Open Sound Control Panel"
+msgstr "サウンド コントロールパネルを開く"
+
+msgid "Open TCP/IP Control Panel"
+msgstr "TCP/IP コントロールパネルを開く"
+
+msgid "Open Print Queue"
+msgstr "プリントキューを開く"
+
+msgid "Open Printer Picker"
+msgstr "プリンタ選択を開く"
+
+msgid "Pair with %1"
+msgstr "%1 とペアリング"
+
+msgid "Pause"
+msgstr "一時停止"
+
+msgid "Paused"
+msgstr "一時停止中"
+
+msgid "Playing"
+msgstr "再生中"
+
+msgid "Stopped"
+msgstr "停止中"
+
+msgid "Play on %1"
+msgstr "%1 で再生"
+
+msgid "Printer"
+msgstr "プリンタ"
+
+msgid "Printing on %1"
+msgstr "プリンタ：%1"
+
+msgid "Put this computer to sleep?"
+msgstr "このコンピュータをスリープさせますか？"
+
+msgid "Quick sound, network, Bluetooth, phone, display and power controls."
+msgstr "サウンド、ネットワーク、Bluetooth、スマートフォン、ディスプレイ、電源をすばやく操作します。"
+
+msgid "Record from %1"
+msgstr "%1 から録音"
+
+msgid "Recording from %1"
+msgstr "%1 から録音中"
+
+msgid "Reject %1"
+msgstr "%1 を拒否"
+
+msgid "Ring Device"
+msgstr "デバイスを鳴らす"
+
+msgid "Run Command"
+msgstr "コマンドを実行"
+
+msgid "SMS Messages..."
+msgstr "SMS メッセージ..."
+
+msgid "Send Clipboard"
+msgstr "クリップボードを送る"
+
+msgid "Send Files to %1"
+msgstr "%1 にファイルを送る"
+
+msgid "Send Files..."
+msgstr "ファイルを送る..."
+
+msgid "Send Ping"
+msgstr "ping を送る"
+
+msgid "Show %1"
+msgstr "%1 を表示"
+
+msgid "Signal: %1 of 4 bars%2"
+msgstr "電波：4 本中 %1 本%2"
+
+msgid "Sleep is not available for this session."
+msgstr "このセッションではスリープできません。"
+
+msgid "Sound set: "
+msgstr "サウンドセット："
+
+msgid "Sound set: None"
+msgstr "サウンドセット：なし"
+
+msgid "That display is no longer connected."
+msgstr "そのディスプレイはもう接続されていません。"
+
+msgid "The Collar couldn't save its position and size."
+msgstr "Collar の位置と大きさを保存できませんでした。"
+
+msgid "The Collar is refreshing or applying a setting. Please try again."
+msgstr "Collar が更新中か設定を適用中です。もう一度試してください。"
+
+msgid "The display didn't answer its DDC/CI brightness request in time."
+msgstr "ディスプレイが DDC/CI の明るさの要求に時間内に応答しませんでした。"
+
+msgid "The display is still applying a brightness change. Please try again."
+msgstr "ディスプレイがまだ明るさを変更中です。もう一度試してください。"
+
+msgid "The login service returned invalid sleep capability."
+msgstr "ログインサービスから返されたスリープの可否が正しくありません。"
+
+msgid "This built-in display has no adjustable backlight."
+msgstr "この内蔵ディスプレイにはバックライトの調整がありません。"
+
+msgid "This display has no hardware brightness control."
+msgstr "このディスプレイには明るさを調整する機能がありません。"
+
+msgid "Turn Bluetooth Off"
+msgstr "Bluetooth を切にする"
+
+msgid "Turn Bluetooth On"
+msgstr "Bluetooth を入にする"
+
+msgid "Turn File Sharing Off"
+msgstr "ファイル共有を切にする"
+
+msgid "Turn File Sharing On"
+msgstr "ファイル共有を入にする"
+
+msgid "UPower returned incomplete battery status."
+msgstr "UPower から返されたバッテリーの状態が不完全です。"
+
+msgid "UPower returned invalid battery status."
+msgstr "UPower から返されたバッテリーの状態が正しくありません。"
+
+msgid "Unmute"
+msgstr "消音を解除"
+
+msgid "Volume: %1%2"
+msgstr "音量：%1%2"
+
+msgid "Waiting to charge"
+msgstr "充電待ち"
+
+msgid "Waiting to discharge"
+msgstr "放電待ち"
+
+msgid "“%1” couldn't be made your printer. %2"
+msgstr "“%1”をプリンタにできませんでした。%2"
