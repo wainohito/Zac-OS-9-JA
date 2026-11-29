@@ -8694,3 +8694,222 @@ msgstr "ZacOS のアカウントを、共用のコンピュータ向けのラン
 
 msgid "A web browser in classic Navigator 4.0 style, drawn with ZacOS 9's Platinum look, with tabs, Calm Mode and an adblocker. It installs as an application in your Applications folder, with a “Browse the Web” alias on your Desktop; there is no Collar module and nothing starts in the background."
 msgstr "クラシックな Navigator 4.0 風の Web ブラウザ。ZacOS 9 の Platinum の外観で描かれ、タブ、Calm モード、広告ブロックがあります。アプリケーションフォルダにインストールされ、デスクトップに「Browse the Web」のエイリアスが作られます。Collar モジュールはなく、バックグラウンドで動くものもありません。"
+
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 日"
+
+msgid "%1 hour"
+msgid_plural "%1 hours"
+msgstr[0] "%1 時間"
+
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 分"
+
+msgid ", "
+msgstr "、"
+
+msgid "Devices and Volumes"
+msgstr "デバイスとボリューム"
+
+msgid "Save Report"
+msgstr "レポートを保存"
+
+msgid "System Profile"
+msgstr "システムのプロフィール"
+
+msgid "The report couldn't be saved as “%1”."
+msgstr "レポートを“%1”として保存できませんでした。"
+
+msgid "%1 bytes"
+msgstr "%1 バイト"
+
+msgid "%1 cores, %2 threads"
+msgstr "%1 コア、%2 スレッド"
+
+msgid "%1% of its original capacity"
+msgstr "新品時の容量の %1%"
+
+msgid ", at %1"
+msgstr "、%1 にマウント"
+
+msgid ", removable"
+msgstr "、取り外し可能"
+
+msgid "Available"
+msgstr "空き"
+
+msgid "Battery"
+msgstr "バッテリー"
+
+msgid "Bluetooth adapter"
+msgstr "Bluetooth アダプタ"
+
+msgid "Capacity"
+msgstr "容量"
+
+msgid "Charge"
+msgstr "充電量"
+
+msgid "Charge cycles"
+msgstr "充放電回数"
+
+msgid "Computer name"
+msgstr "コンピュータ名"
+
+msgid "Condition"
+msgstr "状態"
+
+msgid "Connected to"
+msgstr "接続先"
+
+msgid "Disks and volumes"
+msgstr "ディスクとボリューム"
+
+msgid "Displays"
+msgstr "ディスプレイ"
+
+msgid "Distribution"
+msgstr "ディストリビューション"
+
+msgid "Driver"
+msgstr "ドライバ"
+
+msgid "Firmware"
+msgstr "ファームウェア"
+
+msgid "Firmware type"
+msgstr "ファームウェアの種類"
+
+msgid "Format"
+msgstr "フォーマット"
+
+msgid "Hard disk"
+msgstr "ハードディスク"
+
+msgid "Solid-state disk"
+msgstr "SSD"
+
+msgid "CD or DVD drive"
+msgstr "CD／DVD ドライブ"
+
+msgid "Hardware address"
+msgstr "ハードウェアアドレス"
+
+msgid "Hardware overview"
+msgstr "ハードウェアの概要"
+
+msgid "IPv4 address"
+msgstr "IPv4 アドレス"
+
+msgid "IPv6 address"
+msgstr "IPv6 アドレス"
+
+msgid "Installed packages"
+msgstr "パッケージ数"
+
+msgid "Kernel"
+msgstr "カーネル"
+
+msgid "Laptop"
+msgstr "ノートブック"
+
+msgid "Main board"
+msgstr "マザーボード"
+
+msgid "Manufacturer"
+msgstr "製造元"
+
+msgid "Model"
+msgstr "モデル"
+
+msgid "Mounted"
+msgstr "マウント済み"
+
+msgid "Mounted at"
+msgstr "マウント先"
+
+msgid "Network overview"
+msgstr "ネットワークの概要"
+
+msgid "No adapters"
+msgstr "アダプタなし"
+
+msgid "No devices"
+msgstr "デバイスなし"
+
+msgid "No media"
+msgstr "メディアなし"
+
+msgid "No sound cards"
+msgstr "サウンドカードなし"
+
+msgid "None reported"
+msgstr "報告なし"
+
+msgid "Not connected"
+msgstr "未接続"
+
+msgid "Not installed as a package"
+msgstr "パッケージとしてインストールされていません"
+
+msgid "PCI device %1:%2"
+msgstr "PCI デバイス %1:%2"
+
+msgid "USB device %1:%2"
+msgstr "USB デバイス %1:%2"
+
+msgid "Pedigree report"
+msgstr "Pedigree のレポート"
+
+msgid "Power"
+msgstr "電源"
+
+msgid "Processor"
+msgstr "プロセッサ"
+
+msgid "Processors"
+msgstr "プロセッサ数"
+
+msgid "Serial number"
+msgstr "シリアル番号"
+
+msgid "Server"
+msgstr "サーバ"
+
+msgid "Slot"
+msgstr "スロット"
+
+msgid "Speed"
+msgstr "速度"
+
+msgid "Swap space"
+msgstr "スワップ領域"
+
+msgid "System overview"
+msgstr "システムの概要"
+
+msgid "Through"
+msgstr "経由"
+
+msgid "Time since startup"
+msgstr "起動してからの時間"
+
+msgid "User"
+msgstr "ユーザ"
+
+msgid "Vendor and device ID"
+msgstr "ベンダ ID とデバイス ID"
+
+msgid "Vendor and product ID"
+msgstr "ベンダ ID と製品 ID"
+
+msgid "Virtual"
+msgstr "仮想"
+
+msgid "ZacOS version"
+msgstr "ZacOS のバージョン"
+
+msgid "Machine"
+msgstr "機種"
