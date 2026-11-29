@@ -9363,3 +9363,307 @@ msgstr "放電待ち"
 
 msgid "“%1” couldn't be made your printer. %2"
 msgstr "“%1”をプリンタにできませんでした。%2"
+
+msgid "  (in use)"
+msgstr "（使用中）"
+
+msgid "  (new)"
+msgstr "（新規）"
+
+msgid "  — any computer"
+msgstr "  — どのコンピュータでも"
+
+msgid "  — any computer, files under 4 GB"
+msgstr "  — どのコンピュータでも、4 GB 未満のファイル"
+
+msgid "  — for Windows"
+msgstr "  — Windows 用"
+
+msgid "  — for ZacOS"
+msgstr "  — ZacOS 用"
+
+msgid "  in use"
+msgstr "（使用中）"
+
+msgid " Everything on %1 will be erased. This can't be undone."
+msgstr "%1 の内容はすべて消去されます。元に戻すことはできません。"
+
+msgid "%1 and %2"
+msgstr "%1 と %2"
+
+msgid "%1 hours powered on"
+msgstr "通電時間 %1 時間"
+
+msgid "%1 partitions can't be resized here."
+msgstr "%1 のパーティションは、ここではサイズを変更できません。"
+
+msgid "%1 started again."
+msgstr "%1 を再開しました。"
+
+msgid "%1 wouldn't quit, so “%2” stays open."
+msgstr "%1 が終了しなかったため、“%2”は開いたままです。"
+
+msgid "%1: %2."
+msgstr "%1：%2。"
+
+msgid "%1: its health isn't known (no SMART readings yet)."
+msgstr "%1：状態は不明です（SMART の情報がまだありません）。"
+
+msgid ", ZacOS is running from it"
+msgstr "、ZacOS がここから動作中"
+
+msgid ", in use"
+msgstr "、使用中"
+
+msgid "A computer starts up from it. It stays as it is."
+msgstr "コンピュータの起動に使われます。このまま残します。"
+
+msgid "All the changes have been made."
+msgstr "すべての変更を行いました。"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "BIOS boot"
+msgstr "BIOS ブート"
+
+msgid "Changes to make when you click Apply:"
+msgstr "「適用」をクリックすると行う変更："
+
+msgid "Checks the volume and fixes what it can."
+msgstr "ボリュームを検証し、直せるところを修復します。"
+
+msgid "Checks the volume for damage, changing nothing."
+msgstr "ボリュームに損傷がないかを、何も変更せずに検証します。"
+
+msgid "Choose a volume to verify or repair, or a drive to partition."
+msgstr "検証・修復するボリュームか、パーティションを作るドライブを選んでください。"
+
+msgid "Click + to make a partition here."
+msgstr "＋ をクリックすると、ここにパーティションを作ります。"
+
+msgid "Deletes the chosen partition and everything on it."
+msgstr "選んだパーティションを、その内容ごと削除します。"
+
+msgid "Disk Setup needs UDisks, which isn't running: %1"
+msgstr "ディスク設定には UDisks が必要ですが、動いていません：%1"
+
+msgid "Drive"
+msgstr "ドライブ"
+
+msgid "Drive:"
+msgstr "ドライブ"
+
+msgid "Eject it to change it."
+msgstr "変更するには取り出してください。"
+
+msgid "Erase"
+msgstr "消去"
+
+msgid "Erase and Apply"
+msgstr "消去して適用"
+
+msgid "Erases the chosen partition with the name and format above, when you click Apply."
+msgstr "「適用」をクリックすると、選んだパーティションを上の名前とフォーマットで消去します。"
+
+msgid "Erases the whole drive and gives it a new, empty partition table."
+msgstr "ドライブ全体を消去し、新しい空のパーティションテーブルを作ります。"
+
+msgid "FAILING — copy what's on it elsewhere now"
+msgstr "故障の兆候あり — すぐに内容をほかへコピーしてください"
+
+msgid "Finding how small it can be…"
+msgstr "どこまで小さくできるかを調べています…"
+
+msgid "First Aid"
+msgstr "ファーストエイド"
+
+msgid "Forget the changes not yet applied to this drive?"
+msgstr "このドライブにまだ適用していない変更を取り消しますか？"
+
+msgid "Forgets the changes not yet applied."
+msgstr "まだ適用していない変更を取り消します。"
+
+msgid "Format:"
+msgstr "形式："
+
+msgid "Free space"
+msgstr "空き領域"
+
+msgid "Free space, %1"
+msgstr "空き領域、%1"
+
+msgid "GPT  — for computers from the last fifteen years"
+msgstr "GPT  — ここ 15 年ほどのコンピュータ用"
+
+msgid "MBR  — for older computers"
+msgstr "MBR  — 古いコンピュータ用"
+
+msgid "It can be %1 to %2 GB: drag the line under it, or type a size."
+msgstr "%1〜%2 GB にできます。下の線をドラッグするか、サイズを入力してください。"
+
+msgid "It couldn't be measured, so it can only be made bigger."
+msgstr "測定できなかったため、大きくすることしかできません。"
+
+msgid "Its size in GB. Or drag the line under it in the map."
+msgstr "GB 単位のサイズ。マップでパーティションの下の線をドラッグしても変えられます。"
+
+msgid "Make %1 change to %2?"
+msgid_plural "Make %1 changes to %2?"
+msgstr[0] "%2 に %1 件の変更を行いますか？"
+
+msgid "Makes a partition in the chosen free space."
+msgstr "選んだ空き領域にパーティションを作ります。"
+
+msgid "Makes the changes listed. You'll be told what will be erased first."
+msgstr "一覧の変更を行います。消去されるものがあれば、先にお知らせします。"
+
+msgid "Mount automatically"
+msgstr "自動的にマウント"
+
+msgid "New Table…"
+msgstr "新規テーブル…"
+
+msgid "New partition"
+msgstr "新規パーティション"
+
+msgid "No changes waiting."
+msgstr "待機中の変更はありません。"
+
+msgid "No partition table"
+msgstr "パーティションテーブルなし"
+
+msgid "Opens the volume by itself when you log in or connect its drive. Off, it stays closed until you mount it."
+msgstr "ログインしたときやドライブをつないだときに、ボリュームを自動的に開きます。切にすると、マウントするまで閉じたままです。"
+
+msgid "Partition"
+msgstr "パーティション"
+
+msgid "Quit and Repair"
+msgstr "終了して修復"
+
+msgid "Quit and Verify"
+msgstr "終了して検証"
+
+msgid "Quitting %1…"
+msgstr "%1 を終了しています…"
+
+msgid "Repair"
+msgstr "修復"
+
+msgid "Verify"
+msgstr "検証"
+
+msgid "Repairing “%1”…"
+msgstr "“%1”を修復しています…"
+
+msgid "Verifying “%1”…"
+msgstr "“%1”を検証しています…"
+
+msgid "Resize"
+msgstr "サイズ変更"
+
+msgid "Revert"
+msgstr "取り消し"
+
+msgid "That couldn't be done: %1 The changes after it weren't made."
+msgstr "実行できませんでした：%1 これ以降の変更は行われていません。"
+
+msgid "The drive from start (top) to end: click a partition or free space to choose it, or drag the line under a partition to make it bigger or smaller."
+msgstr "ドライブの先頭（上）から末尾まで。パーティションや空き領域をクリックして選ぶか、パーティションの下の線をドラッグして大きさを変えます。"
+
+msgid "The partition's name, as the Finder shows it."
+msgstr "Finder に表示される、パーティションの名前。"
+
+msgid "There isn't room for ZacOS 9 on this drive. Free some space first, or erase the whole disk."
+msgstr "このドライブには ZacOS 9 を入れる空きがありません。先に空きを作るか、ディスク全体を消去してください。"
+
+msgid "There isn't room for ZacOS 9 on this drive: it needs 16 GB. Free some space first, in the other system or in Disk Setup, or erase the whole disk."
+msgstr "このドライブには ZacOS 9 を入れる空きがありません（16 GB 必要です）。先にほかのシステムかディスク設定で空きを作るか、ディスク全体を消去してください。"
+
+msgid "This drive"
+msgstr "このドライブ"
+
+msgid "This drive already has as many partitions as an MBR drive can hold. Delete one first, or erase the whole disk."
+msgstr "このドライブには、MBR のドライブに作れる最大数のパーティションがあります。先に 1 つ削除するか、ディスク全体を消去してください。"
+
+msgid "This drive has no partition table, so ZacOS 9 can only go on it by erasing it."
+msgstr "このドライブにはパーティションテーブルがないため、ZacOS 9 を入れるには消去する必要があります。"
+
+msgid "Untitled"
+msgstr "名称未設定"
+
+msgid "Volumes:"
+msgstr "ボリューム："
+
+msgid "What the partition is formatted as: ZacOS for ZacOS 9, FAT32 or exFAT for any computer, NTFS for Windows."
+msgstr "パーティションのフォーマット。ZacOS 9 用なら ZacOS、どのコンピュータでも使うなら FAT32 か exFAT、Windows 用なら NTFS。"
+
+msgid "ZacOS is running from this drive, so it can't be installed on it."
+msgstr "ZacOS がこのドライブから動作中のため、このドライブにはインストールできません。"
+
+msgid "healthy"
+msgstr "正常"
+
+msgid "process %1"
+msgstr "プロセス %1"
+
+msgid "the partition table of %1"
+msgstr "%1 のパーティションテーブル"
+
+msgid "“%1” appears to be OK."
+msgstr "“%1”に問題は見つかりませんでした。"
+
+msgid "“%1” couldn't be closed to be repaired (a program is using it): %2"
+msgstr "“%1”を修復するために閉じられませんでした（プログラムが使用中）：%2"
+
+msgid "“%1” couldn't be closed to be verified (a program is using it): %2"
+msgstr "“%1”を検証するために閉じられませんでした（プログラムが使用中）：%2"
+
+msgid "“%1” couldn't be fully repaired. Copy what's on it elsewhere."
+msgstr "“%1”を完全には修復できませんでした。内容をほかへコピーしてください。"
+
+msgid "“%1” couldn't be opened again: %2"
+msgstr "“%1”を開き直せませんでした：%2"
+
+msgid "“%1” couldn't be opened: %2"
+msgstr "“%1”を開けませんでした：%2"
+
+msgid "“%1” couldn't be repaired: %2"
+msgstr "“%1”を修復できませんでした：%2"
+
+msgid "“%1” couldn't be verified: %2"
+msgstr "“%1”を検証できませんでした：%2"
+
+msgid "“%1” has been repaired, or needed no repair."
+msgstr "“%1”を修復しました（または修復の必要はありませんでした）。"
+
+msgid "“%1” has problems. Click Repair to fix them."
+msgstr "“%1”に問題があります。「修復」をクリックして直してください。"
+
+msgid "“%1” is in use by %2, so it can't be closed to be repaired. Quit them now? Unsaved changes in them will be lost."
+msgstr "“%1”は %2 が使用中のため、修復するために閉じられません。それらを今すぐ終了しますか？保存していない変更は失われます。"
+
+msgid "“%1” is in use by %2, so it can't be closed to be repaired. Quit it now? Unsaved changes in it will be lost."
+msgstr "“%1”は %2 が使用中のため、修復するために閉じられません。今すぐ終了しますか？保存していない変更は失われます。"
+
+msgid "“%1” is in use by %2, so it can't be closed to be verified. Quit them now? Unsaved changes in them will be lost."
+msgstr "“%1”は %2 が使用中のため、検証するために閉じられません。それらを今すぐ終了しますか？保存していない変更は失われます。"
+
+msgid "“%1” is in use by %2, so it can't be closed to be verified. Quit it now? Unsaved changes in it will be lost."
+msgstr "“%1”は %2 が使用中のため、検証するために閉じられません。今すぐ終了しますか？保存していない変更は失われます。"
+
+msgid "“%1” is open again."
+msgstr "“%1”を開き直しました。"
+
+msgid "“%1” is open read-only again."
+msgstr "“%1”を読み出し専用で開き直しました。"
+
+msgid "“%1” is open read-only: it wasn't put away properly. Click Repair to fix it and open it normally."
+msgstr "“%1”は正しく取り外されなかったため、読み出し専用で開いています。「修復」をクリックすると直して通常どおり開きます。"
+
+msgid "“%1” is the startup disk, so it can't be checked while ZacOS is running from it. Start up from another disk (the install medium) and check it from there."
+msgstr "“%1”は起動ディスクなので、ZacOS がここから動作中は検査できません。別のディスク（インストール用のメディア）から起動して検査してください。"
+
+msgid "“%1” wouldn't open normally; Repair may fix it."
+msgstr "“%1”を通常どおり開けませんでした。「修復」で直るかもしれません。"
