@@ -8430,3 +8430,267 @@ msgstr "このコンピュータを保護しています。"
 
 msgid "The firewall, and more protection to come"
 msgstr "ファイアウォールなど、このコンピュータを守る設定"
+
+msgid "%1 is on."
+msgstr "%1 がオンになっています。"
+
+msgid "Additional Sources"
+msgstr "追加のソース"
+
+msgid "All Applications"
+msgstr "すべてのアプリ"
+
+msgid "Debian applications"
+msgstr "Debian のアプリケーション"
+
+msgid "Debian: %1"
+msgstr "Debian：%1"
+
+msgid "Disable"
+msgstr "無効にする"
+
+msgid "Disable Flathub"
+msgstr "Flathub を無効にする"
+
+msgid "Disable Flathub browsing and updates? Installed applications and their data are kept."
+msgstr "Flathub の閲覧とアップデートを無効にしますか？インストール済みのアプリケーションとそのデータは残ります。"
+
+msgid "Disabled. No source is added until you enable it."
+msgstr "無効です。有効にするまでソースは追加されません。"
+
+msgid "Disabling Flathub..."
+msgstr "Flathub を無効にしています..."
+
+msgid "Enable"
+msgstr "有効にする"
+
+msgid "Enable Flathub"
+msgstr "Flathub を有効にする"
+
+msgid "Enable Flathub for your account? This downloads metadata from flathub.org. Applications are installed separately from Debian packages."
+msgstr "このアカウントで Flathub を有効にしますか？flathub.org からカタログの情報をダウンロードします。アプリケーションは Debian のパッケージとは別にインストールされます。"
+
+msgid "Enable Flathub in Additional Sources to browse its applications."
+msgstr "Flathub のアプリケーションを見るには、「追加のソース」で Flathub を有効にしてください。"
+
+msgid "Enabled."
+msgstr "有効です。"
+
+msgid "Enabling Flathub..."
+msgstr "Flathub を有効にしています..."
+
+msgid "Flathub (optional, for this account)"
+msgstr "Flathub（オプション、このアカウントのみ）"
+
+msgid "Flathub: %1"
+msgstr "Flathub：%1"
+
+msgid "Include Flathub applications"
+msgstr "Flathub のアプリケーションも含める"
+
+msgid "Installed."
+msgstr "インストール済みです。"
+
+msgid "Installing %1…"
+msgstr "%1 をインストールしています…"
+
+msgid "Loading %1..."
+msgstr "%1 を読み込んでいます..."
+
+msgid "No desktop applications found. Refresh package metadata in Software Update."
+msgstr "デスクトップアプリケーションが見つかりませんでした。ソフトウェア・アップデートでパッケージの情報を更新してください。"
+
+msgid "Not installed."
+msgstr "インストールされていません。"
+
+msgid "Preset"
+msgstr "プリセット"
+
+msgid "Remove “%1”? This removes it from your computer; your documents are not touched."
+msgstr "“%1”を削除しますか？このコンピュータから取り除きます。書類はそのまま残ります。"
+
+msgid "Removing %1…"
+msgstr "%1 を削除しています…"
+
+msgid "Search:"
+msgstr "検索："
+
+msgid "Software discovery failed."
+msgstr "ソフトウェアを探せませんでした。"
+
+msgid "Software discovery timed out."
+msgstr "ソフトウェアの検索が時間切れになりました。"
+
+msgid "Switching to %1…"
+msgstr "%1 に切り替えています…"
+
+msgid "That didn't work."
+msgstr "うまくいきませんでした。"
+
+msgid "The software catalog could not be read."
+msgstr "ソフトウェアのカタログを読み込めませんでした。"
+
+msgid "Unable to save the Flathub browsing preference."
+msgstr "Flathub の閲覧の設定を保存できませんでした。"
+
+msgid "Uses your configured APT repositories."
+msgstr "設定済みの APT リポジトリを使います。"
+
+msgid "ZacOS Extras: %1"
+msgstr "ZacOS Extras：%1"
+
+msgid "%1 hasn’t been released for this computer yet."
+msgstr "%1 は、このコンピュータ向けにはまだリリースされていません。"
+
+msgid "Featured"
+msgstr "おすすめ"
+
+msgid "Games"
+msgstr "ゲーム"
+
+msgid "Graphics"
+msgstr "グラフィックス"
+
+msgid "Incomplete application in software catalog."
+msgstr "ソフトウェアのカタログに不完全なアプリケーションがあります。"
+
+msgid "Invalid application identifier in software catalog."
+msgstr "ソフトウェアのカタログに無効なアプリケーション ID があります。"
+
+msgid "Invalid category in software catalog."
+msgstr "ソフトウェアのカタログに無効なカテゴリがあります。"
+
+msgid "Invalid icon path in software catalog."
+msgstr "ソフトウェアのカタログに無効なアイコンのパスがあります。"
+
+msgid "Invalid software catalog: %1"
+msgstr "ソフトウェアのカタログが正しくありません：%1"
+
+msgid "Multimedia"
+msgstr "マルチメディア"
+
+msgid "No package was selected."
+msgstr "パッケージが選ばれていません。"
+
+msgid "Productivity"
+msgstr "仕事効率化"
+
+msgid "That isn’t a ZacOS extra."
+msgstr "これは ZacOS Extras ではありません。"
+
+msgid "The download of %1 couldn’t be saved."
+msgstr "%1 のダウンロードを保存できませんでした。"
+
+msgid "The download of %1 isn’t the package it should be."
+msgstr "%1 のダウンロードは正しいパッケージではありません。"
+
+msgid "The download of %1 was damaged. Try again."
+msgstr "%1 のダウンロードが壊れていました。もう一度試してください。"
+
+msgid "The existing flathub remote is not the official Flathub source."
+msgstr "既存の flathub のリモートは、公式の Flathub ではありません。"
+
+msgid "The software helper couldn’t be run (%1)."
+msgstr "ソフトウェアのヘルパーを実行できませんでした（%1）。"
+
+msgid "The software helper stopped with status %1."
+msgstr "ソフトウェアのヘルパーが状態 %1 で終了しました。"
+
+msgid "There is already a “%1” item on the Desktop."
+msgstr "デスクトップにはすでに“%1”という項目があります。"
+
+msgid "Utilities"
+msgstr "ユーティリティ"
+
+msgid "ZacOS Extras couldn’t be reached: %1"
+msgstr "ZacOS Extras に接続できませんでした：%1"
+
+msgid "“%1” wasn’t added to the Desktop because %2’s application entry wasn’t found."
+msgstr "%2 のアプリケーションの情報が見つからなかったため、“%1”をデスクトップに追加しませんでした。"
+
+msgid "“%1” couldn’t be added to the Desktop."
+msgstr "“%1”をデスクトップに追加できませんでした。"
+
+msgid "“%1” was linked, but its alias information couldn’t be saved."
+msgstr "“%1”をリンクしましたが、エイリアスの情報を保存できませんでした。"
+
+msgid "Browse the web."
+msgstr "Web を閲覧します。"
+
+msgid "Read and send email."
+msgstr "メールを読んだり送ったりします。"
+
+msgid "Transfer files by FTP and SFTP."
+msgstr "FTP や SFTP でファイルを転送します。"
+
+msgid "Download files by BitTorrent."
+msgstr "BitTorrent でファイルをダウンロードします。"
+
+msgid "Edit and retouch photographs."
+msgstr "写真を編集・レタッチします。"
+
+msgid "Draw vector illustrations."
+msgstr "ベクターのイラストを描きます。"
+
+msgid "Paint and illustrate."
+msgstr "絵やイラストを描きます。"
+
+msgid "Organize and touch up your photographs."
+msgstr "写真を整理し、手直しします。"
+
+msgid "Write, calculate and present."
+msgstr "文書作成、表計算、プレゼンテーション。"
+
+msgid "Keep track of your money."
+msgstr "家計やお金の出入りを管理します。"
+
+msgid "Play almost any video or sound file, including audio CDs and video DVDs."
+msgstr "音楽 CD やビデオ DVD を含め、ほとんどのビデオやサウンドのファイルを再生します。"
+
+msgid "Record and edit sound."
+msgstr "サウンドを録音・編集します。"
+
+msgid "A simple, fast movie player."
+msgstr "シンプルで速いムービープレーヤ。"
+
+msgid "Find the mines without digging one up."
+msgstr "地雷を掘り当てないように、地雷を見つけます。"
+
+msgid "Number puzzles, four difficulties."
+msgstr "数字のパズル。難しさは 4 段階。"
+
+msgid "A deck of card games."
+msgstr "いろいろなトランプゲーム。"
+
+msgid "Falling blocks; don't let them reach the top."
+msgstr "落ちてくるブロックを、上まで積み上げないように並べます。"
+
+msgid "Scan documents and photographs."
+msgstr "書類や写真をスキャンします。"
+
+msgid "Open and make Zip and other archives."
+msgstr "Zip などのアーカイブを開いたり作ったりします。"
+
+msgid "A desk calculator."
+msgstr "卓上の計算機。"
+
+msgid "Philips Hue lights in The Collar: turn the rooms you choose on and off, set their brightness and pick their scenes. Press the bridge's link button, then choose Connect from the Hue module."
+msgstr "Philips Hue の照明を Collar から操作します。選んだ部屋の照明の入／切、明るさ、シーンを切り替えられます。ブリッジのリンクボタンを押してから、Hue モジュールの「Connect」を選んでください。"
+
+msgid "Listen to a USB turntable through your speakers or TV, switched on and off from The Collar. Plug the turntable in, then choose On from the Turntable module. Left on, it plays again whenever the turntable is plugged in."
+msgstr "USB のターンテーブルの音を、スピーカーやテレビで聴けます。入／切は Collar から行います。ターンテーブルをつないでから、Turntable モジュールの「On」を選んでください。入のままにしておくと、つなぐたびにまた再生します。"
+
+msgid "KDE Connect and Syncthing for your phone: notifications, file sharing, clipboard and photo sync. Installs KDE Connect and Syncthing; Syncthing's web interface opens the first time to pair the phone."
+msgstr "スマートフォンと KDE Connect・Syncthing で連携します。通知、ファイルの共有、クリップボード、写真の同期ができます。KDE Connect と Syncthing をインストールし、最初に Syncthing の Web 画面が開いてスマートフォンとペアリングします。"
+
+msgid "Play NES, Super NES, Sega, Game Boy, Game Boy Advance, PlayStation, PlayStation 2, PlayStation 3 and Nintendo 64 games in ZacOS 9: double-click a game file or a PlayStation 3 game folder in the Sniffer and it runs in a Platinum-framed window, with a Game Player module in The Collar to quit it. The engines are RetroArch, mednafen, PCSX2, mupen64plus and RPCS3; the extra installs RetroArch, mednafen and mupen64plus. Game Player makes your Games folder, and a PlayStation or PlayStation 2 BIOS .bin dropped there is moved into place automatically. PlayStation 3 firmware is installed in RPCS3; Nintendo 64 firmware is yours to supply."
+msgstr "ファミコン、スーパーファミコン、セガ、ゲームボーイ、ゲームボーイアドバンス、PlayStation、PlayStation 2、PlayStation 3、NINTENDO64 のゲームを ZacOS 9 で遊べます。Sniffer でゲームのファイルか PlayStation 3 のゲームフォルダをダブルクリックすると Platinum の枠のウインドウで動き、Collar の Game Player モジュールで終了できます。エンジンは RetroArch、mednafen、PCSX2、mupen64plus、RPCS3 で、この Extra は RetroArch、mednafen、mupen64plus をインストールします。Game Player は「Games」フォルダを作り、そこに入れた PlayStation や PlayStation 2 の BIOS（.bin）は自動で所定の場所に移されます。PlayStation 3 のファームウェアは RPCS3 でインストールし、NINTENDO64 のファームウェアはご自身で用意してください。"
+
+msgid "List and launch your installed Steam games from The Collar. Installs Steam if it is not already present."
+msgstr "インストール済みの Steam のゲームを Collar から一覧・起動できます。Steam がなければインストールします。"
+
+msgid "Turn a ZacOS account into a shared-computer launcher: a full-screen panel with the programs and documents you choose, a Front Desk login, and per-account menus, save locations, Finder access and speech. It uses the account's existing “Use only chosen programs” list; Front Desk Setup chooses the programs and settings. Choose the account in Front Desk Setup, then log out and back in to see its panel."
+msgstr "ZacOS のアカウントを、共用のコンピュータ向けのランチャーにします。選んだプログラムと書類を並べた全画面のパネル、Front Desk のログイン、アカウントごとのメニュー・保存先・Finder の使用・読み上げを設定できます。アカウントの「選んだプログラムだけを使う」の一覧を使い、プログラムと設定は Front Desk Setup で選びます。Front Desk Setup でアカウントを選んでから、ログアウトして入り直すとパネルが表示されます。"
+
+msgid "A web browser in classic Navigator 4.0 style, drawn with ZacOS 9's Platinum look, with tabs, Calm Mode and an adblocker. It installs as an application in your Applications folder, with a “Browse the Web” alias on your Desktop; there is no Collar module and nothing starts in the background."
+msgstr "クラシックな Navigator 4.0 風の Web ブラウザ。ZacOS 9 の Platinum の外観で描かれ、タブ、Calm モード、広告ブロックがあります。アプリケーションフォルダにインストールされ、デスクトップに「Browse the Web」のエイリアスが作られます。Collar モジュールはなく、バックグラウンドで動くものもありません。"
