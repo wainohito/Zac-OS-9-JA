@@ -9803,3 +9803,24 @@ msgstr "キャンセル済み"
 
 msgid "Failed"
 msgstr "失敗"
+
+msgid "Couldn’t start the mount."
+msgstr "マウントを開始できませんでした。"
+
+msgid "The mount point couldn’t be created."
+msgstr "マウントポイントを作れませんでした。"
+
+msgid "The name or password wasn’t correct."
+msgstr "名前かパスワードが正しくありません。"
+
+msgid "The server could not be reached."
+msgstr "サーバに接続できませんでした。"
+
+msgid "The server didn’t answer."
+msgstr "サーバが応答しませんでした。"
+
+msgid "The server’s volumes could not be listed."
+msgstr "サーバのボリュームを一覧にできませんでした。"
+
+msgid "“%1” isn’t a file server."
+msgstr "“%1”はファイルサーバではありません。"
