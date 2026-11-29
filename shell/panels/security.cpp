@@ -1,7 +1,8 @@
 /* The Security control panel (zacos9-controlpanel security): the
  * WhiteGate firewall (on or off, how it protects, ad and tracker blocking),
- * and places kept for what is still to come (a virus check, a rootkit
- * check). WhiteGate itself is its own package; this panel talks to its
+ * the virus check (ClamAV: Downloads scanned as files arrive, a scan of a
+ * chosen folder, the quarantine, new definitions; shell/antivirus), and a
+ * place kept for what is still to come (a rootkit check). WhiteGate itself is its own package; this panel talks to its
  * service, whitegated, over the system bus, and opens its window for the
  * details. */
 #include "controlpanel.h"
@@ -13,6 +14,11 @@
 #include <QJsonDocument>
 #include <QFileInfo>
 #include <QJsonObject>
+
+#include <functional>
+#include <memory>
+
+#include "avcore.h"
 
 static const char WG_SERVICE[] = "org.whitegate.Daemon1";
 static const char WG_PATH[] = "/org/whitegate/Daemon1";
@@ -42,12 +48,13 @@ class SecurityPanel : public ControlPanel {
 public:
 	static constexpr int ROW = 20;
 	static constexpr int FW_H = 1 + PL_GROUP_MARGIN_TOP + 6 * ROW + 6 + PL_BUTTON_H + PL_GROUP_MARGIN;
+	static constexpr int AV_H = 1 + PL_GROUP_MARGIN_TOP + 2 * ROW + 6 + PL_BUTTON_H + PL_GROUP_MARGIN;
 	static constexpr int LATER_H = 1 + PL_GROUP_MARGIN_TOP + 2 * ROW + PL_GROUP_MARGIN;
 
-	SecurityPanel() : ControlPanel(_("Security"), 26 + FW_H + 12 + LATER_H + 12 + LATER_H + 40) {
-		const int g1 = 26, g2 = g1 + FW_H + 12, g3 = g2 + LATER_H + 12;
+	SecurityPanel() : ControlPanel(_("Security"), 26 + FW_H + 12 + AV_H + 12 + LATER_H + 40) {
+		const int g1 = 26, g2 = g1 + FW_H + 12, g3 = g2 + AV_H + 12;
 		m_groups = { { g1, g1 + FW_H, "Firewall (WhiteGate)" },
-			{ g2, g2 + LATER_H, "Virus Check" },
+			{ g2, g2 + AV_H, "Virus Check" },
 			{ g3, g3 + LATER_H, "Rootkit Check" } };
 		const int x = M + IN, y = g1 + 1 + PL_GROUP_MARGIN_TOP;
 		m_on = PanelCheckbox("Protect this computer with WhiteGate", QPoint(x, y));
@@ -86,16 +93,35 @@ public:
 		m_help.hint = "Opens ZacOS Help at “Security and WhiteGate”.";
 		m_help.clicked = [] { QProcess::startDetached("zacos9-help", { "zacos9/security.html" }); };
 		m_hintRects.push_back({ &m_help.rect, m_help.hint });
+		/* The virus check (ClamAV). Turning it on the first time installs
+		 * ClamAV (zacos9-av-helper); then what arrives in Downloads is
+		 * scanned (zacos9-antivirus --watch). */
+		const int v = g2 + 1 + PL_GROUP_MARGIN_TOP;
+		m_virus = PanelCheckbox("Scan downloaded files for viruses", QPoint(x, v));
+		m_virus.hint = "Scans each file that arrives in Downloads with ClamAV, and moves one with a virus "
+			"to the quarantine. The first time, ClamAV and its definitions are installed (about 300 MB).";
+		m_virus.toggled = [this](bool on) { setVirusCheck(on); };
+		m_checks.push_back(&m_virus);
+		m_avStatusY = v + ROW + 12;
+		const int by = v + 2 * ROW + 6;
+		m_scan = PanelButton("Scan…", QRect(x, by, 76, PL_BUTTON_H));
+		m_scan.hint = "Scans a folder you choose (your home folder at first) for viruses.";
+		m_scan.clicked = [] { QProcess::startDetached("zacos9-antivirus", { "--scan" }); };
+		m_quarantine = PanelButton("Quarantine…", QRect(x + 84, by, 118, PL_BUTTON_H));
+		m_quarantine.hint = "Shows the files the virus check moved aside, to put back or delete.";
+		m_quarantine.clicked = [] { QProcess::startDetached("zacos9-antivirus", { "--quarantine" }); };
+		m_update = PanelButton("Update Now", QRect(W - M - IN - 4 - 96, by, 96, PL_BUTTON_H));
+		m_update.hint = "Fetches new virus definitions now. They are also kept up to date by themselves.";
+		m_update.clicked = [this] { updateDefinitions(); };
+		for (PanelButton *b : { &m_scan, &m_quarantine, &m_update }) {
+			m_hintRects.push_back({ &b->rect, b->hint });
+		}
 		/* Kept for later: shown, not usable yet. */
-		m_virus = PanelCheckbox("Scan downloaded files for viruses", QPoint(x, g2 + 1 + PL_GROUP_MARGIN_TOP));
-		m_virus.enabled = false;
-		m_virus.hint = "Not available yet: coming in a later version.";
 		m_rootkit = PanelCheckbox("Check the system for rootkits every week", QPoint(x, g3 + 1 + PL_GROUP_MARGIN_TOP));
 		m_rootkit.enabled = false;
-		m_rootkit.hint = m_virus.hint;
-		m_checks.push_back(&m_virus);
+		m_rootkit.hint = "Not available yet: coming in a later version.";
 		m_checks.push_back(&m_rootkit);
-		m_laterY = { g2 + 1 + PL_GROUP_MARGIN_TOP + ROW + 12, g3 + 1 + PL_GROUP_MARGIN_TOP + ROW + 12 };
+		m_laterY = { g3 + 1 + PL_GROUP_MARGIN_TOP + ROW + 12 };
 		m_notes = { "Turning protection off needs an administrator.",
 			"Over SSH: sudo whitegatectl (allow, pause, answer)." };
 		refresh();
@@ -112,30 +138,54 @@ protected:
 		m_help.paint(c);
 		panelText(c, m_status, M + IN, m_statusY, PL_FONT_VIEWS, m_problem ? GRAY(0x0) : GRAY(0x5),
 			W - 2 * M - 2 * IN - 8);
+		const bool installed = avInstalled();
+		m_scan.enabled = installed && !m_avRun;
+		m_update.enabled = installed && !m_avRun;
+		m_scan.paint(c);
+		m_quarantine.paint(c);
+		m_update.paint(c);
+		panelText(c, m_avStatus, M + IN, m_avStatusY, PL_FONT_VIEWS, GRAY(0x5), W - 2 * M - 2 * IN - 8);
 		for (int y : m_laterY) {
 			panelText(c, "Not available yet.", M + IN + PL_CHECKBOX_LABEL_X, y, PL_FONT_VIEWS, GRAY(0x7),
 				W - 2 * M - 2 * IN - 8);
 		}
 	}
 
+	std::vector<PanelButton *> buttons() {
+		return { &button(), &m_help, &m_scan, &m_quarantine, &m_update };
+	}
 	bool pressExtra(QPoint pos, bool) override {
-		return button().press(pos) || m_help.press(pos);
+		for (PanelButton *b : buttons()) {
+			if (b->press(pos)) {
+				return true;
+			}
+		}
+		return false;
 	}
 	void moveExtra(QPoint pos) override {
-		const bool moved = button().move(pos);
-		if (m_help.move(pos) || moved) {
+		bool moved = false;
+		for (PanelButton *b : buttons()) {
+			moved = b->move(pos) || moved;
+		}
+		if (moved) {
 			update();
 		}
 	}
 	void releaseExtra(QPoint pos) override {
-		button().release(pos);
-		m_help.release(pos);
+		for (PanelButton *b : buttons()) {
+			b->release(pos);
+		}
 	}
 
 private:
 	PanelCheckbox m_on, m_ads, m_virus, m_rootkit;
 	PanelRadios m_mode;
-	PanelButton m_open, m_install, m_help;
+	PanelButton m_open, m_install, m_help, m_scan, m_quarantine, m_update;
+	int m_avStatusY = 0;
+	QString m_avStatus;
+	QString m_avDoing;  /* what the helper is doing now, shown instead */
+	QString m_avResult; /* how the last turn-on or check for updates went */
+	QProcess *m_avRun = nullptr;
 	bool m_absent = false; /* WhiteGate isn't installed at all */
 	int m_statusY = 0;
 
@@ -160,7 +210,107 @@ private:
 		report(wgChange(start ? "StartProtection" : "SetMode", { QString::fromUtf8(mode) }));
 	}
 
+	/* zacos9-av-helper through pkexec (no password for an administrator
+	 * at the computer: 50-zacos9-antivirus.rules). */
+	void runHelper(const QString &verb, std::function<void(int, const QString &)> done) {
+		m_avRun = new QProcess(this);
+		QProcess *p = m_avRun;
+		auto out = std::make_shared<QString>();
+		connect(p, &QProcess::readyReadStandardOutput, this, [this, p, out] {
+			while (p->canReadLine()) {
+				const QString l = QString::fromUtf8(p->readLine()).trimmed();
+				*out += l + "\n";
+				/* apt's progress while ClamAV is installed. */
+				const QStringList f = l.split(':');
+				if (f.size() >= 4 && (f[0] == "pmstatus" || f[0] == "dlstatus")) {
+					m_avDoing = tr9("Installing ClamAV… %1%").arg(static_cast<int>(f[2].toDouble()));
+					refreshVirus();
+				}
+			}
+		});
+		connect(p, &QProcess::finished, this, [this, p, out, done](int code, QProcess::ExitStatus status) {
+			const QString err = QString::fromUtf8(p->readAllStandardError()).trimmed().section('\n', -1);
+			*out += QString::fromUtf8(p->readAllStandardOutput());
+			p->deleteLater();
+			m_avRun = nullptr;
+			m_avDoing.clear();
+			done(status == QProcess::NormalExit ? code : -1, code == 0 ? *out : err);
+			const QString shown = m_avResult;
+			QTimer::singleShot(10000, this, [this, shown] {
+				if (m_avResult == shown) {
+					m_avResult.clear();
+					refreshVirus();
+				}
+			});
+			refreshVirus();
+		});
+		p->start("pkexec", { "/usr/libexec/zacos9/zacos9-av-helper", verb });
+	}
+
+	void setVirusCheck(bool on) {
+		m_avResult.clear();
+		if (!on) {
+			avSetDownloadScan(false); /* the watch quits by itself */
+			runHelper("disable", [](int, const QString &) {});
+			return;
+		}
+		m_avDoing = avInstalled() ? tr9("Turning it on…")
+			: tr9("Installing ClamAV… (about 300 MB)");
+		runHelper("enable", [this](int code, const QString &why) {
+			if (code == 0) {
+				avSetDownloadScan(true);
+				QProcess::startDetached("zacos9-antivirus", { "--watch" });
+			} else {
+				m_virus.on = false;
+				m_avResult = code == 126 || code == 127
+					? tr9("Turning it on needs an administrator.")
+					: tr9("Couldn’t turn it on: %1").arg(why);
+			}
+		});
+		m_virus.on = true; /* while it is being turned on */
+		refreshVirus();
+	}
+
+	void updateDefinitions() {
+		m_avResult.clear();
+		m_avDoing = tr9("Checking for new definitions…");
+		runHelper("update", [this](int code, const QString &out) {
+			if (code != 0) {
+				m_avResult = tr9("Couldn’t fetch new definitions: %1").arg(out.isEmpty() ? tr9("no answer") : out);
+			} else if (out.contains("updated (version")) {
+				m_avResult = tr9("New definitions were downloaded.");
+			} else {
+				m_avResult = tr9("The definitions are up to date.");
+			}
+		});
+		refreshVirus();
+	}
+
+	void refreshVirus() {
+		const QDateTime date = avDefinitionsDate();
+		const QString of = date.isValid() ? QLocale::system().toString(date, QLocale::ShortFormat) : QString();
+		if (!m_avRun) {
+			m_virus.on = avDownloadScanOn() && avInstalled();
+		}
+		m_virus.enabled = !m_avRun;
+		if (!m_avDoing.isEmpty()) {
+			m_avStatus = m_avDoing;
+		} else if (!m_avResult.isEmpty()) {
+			m_avStatus = m_avResult;
+		} else if (!avInstalled()) {
+			m_avStatus = tr9("Turning the check on installs ClamAV.");
+		} else if (!avDefinitionsReady()) {
+			m_avStatus = tr9("Downloading the definitions… (a few minutes)");
+		} else if (m_virus.on) {
+			m_avStatus = tr9("On. Definitions of %1.").arg(of);
+		} else {
+			m_avStatus = tr9("Off. Definitions of %1.").arg(of);
+		}
+		update();
+	}
+
 	void refresh() {
+		refreshVirus();
 		const QJsonObject s = wgGet("GetStatus");
 		m_installed = !s.isEmpty();
 		m_absent = !m_installed && !QFileInfo::exists("/usr/libexec/whitegate/whitegated");

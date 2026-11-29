@@ -3,6 +3,7 @@
 # shell/common/process.h, runHelper()).
 subdir('sharing')
 subdir('appstore')
+subdir('antivirus')
 subdir('accounts')
 subdir('startupdisk')
 subdir('modules')

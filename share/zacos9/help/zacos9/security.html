@@ -59,8 +59,19 @@
 <li><b>WhiteGate isn't installed</b>: <b>Install WhiteGate…</b> in the Security control panel gets it from the newest release of ZacOS 9 JA (an administrator's password is needed).</li>
 </ul>
 
-<h2>Virus check and rootkit check</h2>
-<p>The virus check and the rootkit check in the Security control panel are coming in a later version.</p>
+<h2>The virus check (ClamAV)</h2>
+<p>Turn on <b>Scan downloaded files for viruses</b> in the Security control panel, and each file that arrives in Downloads is scanned with <b>ClamAV</b> as soon as it has been written. The first time, ClamAV and its virus definitions (about 300 MB) are installed, which takes a few minutes; no password is needed.</p>
+<p>A file with a virus is moved to the <b>quarantine</b>, where no app can open it, and an alert says so.</p>
+<ul>
+<li><b>Scan…</b>: scans a folder you choose (your home folder at first). A large folder takes a while; Stop ends it.</li>
+<li><b>Quarantine…</b>: the files moved aside. <b>Delete…</b> removes one for good; <b>Put Back…</b> returns it to where it was, which lets it be opened again: only do that if you are sure it is safe.</li>
+<li><b>Update Now</b>: fetches new virus definitions at once. They are also updated by themselves several times a day; the panel shows their date.</li>
+</ul>
+<p>Turning the check off stops the scanning of downloads and the definition updates (ClamAV stays installed). What was scanned is recorded in <code>.local/state/zacos9/antivirus.log</code> in your home folder.</p>
+<p>No virus check catches everything: don't open files from places you don't trust.</p>
+
+<h2>Rootkit check</h2>
+<p>The rootkit check in the Security control panel is coming in a later version.</p>
 
 <p>WhiteGate is MIT-licensed, by the author of ZacOS 9 JA (<a href="https://github.com/wainohito/whitegate">github.com/wainohito/whitegate</a>). It never sends the record of your connections anywhere.</p>
 <p><a href="index.html">Back to ZacOS Help</a></p>
