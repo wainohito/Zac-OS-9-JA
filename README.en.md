@@ -155,13 +155,17 @@ Web search, and the local network — are listed with exactly what they send in
 
 ## Get ZacOS 9
 
-> **ZacOS 9 JA:** download `zacos9-ja-…-netinst-amd64.iso` from this fork's
-> [latest release](https://github.com/wainohito/Zac-OS-9-JA/releases/latest):
-> Debian 13's netinst installer with ZacOS 9 JA on it, in Japanese with Japan's
-> mirror, installing ZacOS 9 JA in "Select and install software" (it needs a
-> network connection). Or install Debian 13 without a desktop and the three
-> `.deb` files from the same release. Fetch Updates follows this fork. The
-> sections below are upstream's instructions for ZacOS 9 itself.
+> **ZacOS 9 JA:** download `zacos9-ja-…-netinst-amd64.iso` from the latest
+> release that has one (now [1.18.35+ja7](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.35%2Bja7)):
+> Debian 13's netinst installer with ZacOS 9 JA and the WhiteGate firewall on
+> it, in Japanese with Japan's mirror, installing ZacOS 9 JA in "Select and
+> install software" (it needs a network connection). Not every release has an
+> ISO: after installing, Fetch Updates brings it up to date. Or install Debian
+> 13 without a desktop and the `.deb` files (zacos9, zacos9-session,
+> zacos9-greeter and whitegate) from the
+> [latest release](https://github.com/wainohito/Zac-OS-9-JA/releases/latest).
+> Fetch Updates follows this fork. The sections below are upstream's
+> instructions for ZacOS 9 itself.
 
 ### Try it, then install it (recommended)
 

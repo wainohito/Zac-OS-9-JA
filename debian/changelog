@@ -1,3 +1,17 @@
+zacos9 (1.18.35+ja8) trixie; urgency=medium
+
+  * ヘルプ：「セキュリティと WhiteGate」のページを追加（日本語・英語）。
+    確認のダイアログ、守り方、WhiteGate のウインドウ、広告・追跡の
+    ブロック、共有・SSH の許可（whitegatectl）、困ったとき。目次と
+    「コントロールパネル」「プライバシー」のページからもリンク。
+  * コントロールパネル「セキュリティ」：「ヘルプ…」ボタンでこのページを開く。
+  * リリースに WhiteGate 0.1.2（ヘルプメニュー付き）を添付。
+  * README：ISO はリリースごとには作らないので、ISO の付いたリリースを
+    案内し、インストール後に「アップデートを取得」で最新にする手順を追加。
+    パッケージで入れる手順に WhiteGate を追加。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Mon, 30 Nov 2026 01:06:39 +0900
+
 zacos9 (1.18.35+ja7) trixie; urgency=medium
 
   * WhiteGate（ファイアウォール）を ZacOS 9 JA と一緒に配る。リリースに

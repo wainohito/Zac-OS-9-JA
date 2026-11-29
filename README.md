@@ -200,10 +200,12 @@ ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動き
 
 ### A. インストール用 ISO から入れる（おすすめ）
 
-[Releases の最新版](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)から
+ISO が付いているリリース（現在は [1.18.35+ja7](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.35%2Bja7)）から
 `zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
-公式インストーラ（netinst）に ZacOS 9 JA を載せたもので、Debian 本体は
-インストール中にインターネットから取得します。
+公式インストーラ（netinst）に ZacOS 9 JA とファイアウォール WhiteGate を載せたもので、
+Debian 本体はインストール中にインターネットから取得します。ISO はリリースごとには
+作らないので、インストールしたあと「アップデートを取得」で最新版にしてください
+（下の手順 6）。
 
 > **ご注意：** netinst 方式のため、インストール中に Debian と ZacOS 9 JA の
 > パッケージ（1,000 個以上、合計 1 GB 程度）をダウンロードします。
@@ -222,6 +224,7 @@ ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動き
    パッケージを含めて 1,000 以上のパッケージをダウンロードするので、回線によっては
    しばらくかかります（進み具合は画面に表示されます）。
 5. 再起動すると ZacOS のログイン画面が表示されます。
+6. ログインしたら、**Zac メニュー ▸ アップデートを取得** で最新版にして再起動します。
 
 MacBook など Intel プロセッサの Mac で、`wl` ドライバが必要な Broadcom の Wi-Fi を
 積んでいるものには、`broadcom-sta-dkms` も自動で入ります。インストール中はまだ
@@ -235,14 +238,16 @@ ISO の作り方は `scripts/build-netinst-ja.sh` と `iso-netinst/` にあり�
 「ソフトウェアの選択」の**デスクトップ環境のチェックを外して**インストールした
 あと、[Releases の最新版](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)
 から `zacos9_…_amd64.deb`、`zacos9-session_…_amd64.deb`、
-`zacos9-greeter_…_amd64.deb` の 3 つを入れます。
+`zacos9-greeter_…_amd64.deb` の 3 つと、ファイアウォールの `whitegate_…_amd64.deb` を
+入れます（WhiteGate はインストールするとすぐに保護を始めます。SSH や共有は
+初めは許可していないので、ZacOS ヘルプの「セキュリティと WhiteGate」を参照してください）。
 
 ```sh
 sudo apt install curl
 mkdir zacos9-ja && cd zacos9-ja
 curl -s https://api.github.com/repos/wainohito/Zac-OS-9-JA/releases/latest \
   | grep -o 'https://[^"]*_amd64\.deb' | xargs -n1 curl -LO
-sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb ./zacos9-greeter_*_amd64.deb
+sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb ./zacos9-greeter_*_amd64.deb ./whitegate_*_amd64.deb
 sudo reboot
 ```
 
