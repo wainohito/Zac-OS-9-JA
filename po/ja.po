@@ -11508,3 +11508,9 @@ msgstr "WhiteGate %1 をダウンロードできませんでした：%2。"
 
 msgid "The downloaded WhiteGate package is damaged (its checksum doesn’t match). Nothing was installed."
 msgstr "ダウンロードした WhiteGate のパッケージが壊れています（チェックサムが一致しません）。何もインストールしていません。"
+
+msgid "Help…"
+msgstr "ヘルプ…"
+
+msgid "Opens ZacOS Help at “Security and WhiteGate”."
+msgstr "ZacOS ヘルプの「セキュリティと WhiteGate」を開きます。"

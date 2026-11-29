@@ -80,6 +80,12 @@ public:
 			QRect(m_open.rect.right() + 1 - 180, m_open.rect.y(), 180, PL_BUTTON_H));
 		m_install.hint = "Gets WhiteGate from the newest release of ZacOS 9 JA and installs it.";
 		m_install.clicked = [] { QProcess::startDetached("zacos9-update", { "--whitegate" }); };
+		/* ZacOS Help's page on the firewall: the question, the modes,
+		 * sharing and SSH, and what to do when an app can't connect. */
+		m_help = PanelButton("Help…", QRect(x, m_open.rect.y(), 80, PL_BUTTON_H));
+		m_help.hint = "Opens ZacOS Help at “Security and WhiteGate”.";
+		m_help.clicked = [] { QProcess::startDetached("zacos9-help", { "zacos9/security.html" }); };
+		m_hintRects.push_back({ &m_help.rect, m_help.hint });
 		/* Kept for later: shown, not usable yet. */
 		m_virus = PanelCheckbox("Scan downloaded files for viruses", QPoint(x, g2 + 1 + PL_GROUP_MARGIN_TOP));
 		m_virus.enabled = false;
@@ -103,6 +109,7 @@ protected:
 	void paintExtra(pl_canvas *c) override {
 		m_open.enabled = m_installed;
 		button().paint(c);
+		m_help.paint(c);
 		panelText(c, m_status, M + IN, m_statusY, PL_FONT_VIEWS, m_problem ? GRAY(0x0) : GRAY(0x5),
 			W - 2 * M - 2 * IN - 8);
 		for (int y : m_laterY) {
@@ -112,21 +119,23 @@ protected:
 	}
 
 	bool pressExtra(QPoint pos, bool) override {
-		return button().press(pos);
+		return button().press(pos) || m_help.press(pos);
 	}
 	void moveExtra(QPoint pos) override {
-		if (button().move(pos)) {
+		const bool moved = button().move(pos);
+		if (m_help.move(pos) || moved) {
 			update();
 		}
 	}
 	void releaseExtra(QPoint pos) override {
 		button().release(pos);
+		m_help.release(pos);
 	}
 
 private:
 	PanelCheckbox m_on, m_ads, m_virus, m_rootkit;
 	PanelRadios m_mode;
-	PanelButton m_open, m_install;
+	PanelButton m_open, m_install, m_help;
 	bool m_absent = false; /* WhiteGate isn't installed at all */
 	int m_statusY = 0;
 
