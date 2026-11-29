@@ -8349,3 +8349,84 @@ msgstr "いまの通信…"
 
 msgid "Open to Others…"
 msgstr "外からの受け付け…"
+
+msgid "Security"
+msgstr "セキュリティ"
+
+msgid "Firewall (WhiteGate)"
+msgstr "ファイアウォール（WhiteGate）"
+
+msgid "Virus Check"
+msgstr "ウイルス対策"
+
+msgid "Rootkit Check"
+msgstr "rootkit チェック"
+
+msgid "Protect this computer with WhiteGate"
+msgstr "WhiteGate でこのコンピュータを守る"
+
+msgid "Checks every new connection: only the apps you allowed may use the network, and nothing from outside reaches a service you didn't open."
+msgstr "新しい通信をすべて確認します。許可したアプリだけがネットワークを使え、外からは自分で開けたサービスにしか接続できません。"
+
+msgid "Ask before an app connects for the first time"
+msgstr "初めて通信するアプリは確認する"
+
+msgid "Strict: only what is allowed, nothing asked"
+msgstr "厳格：許可したものだけ（確認しない）"
+
+msgid "Record only (nothing blocked)"
+msgstr "記録だけ（何も止めない）"
+
+msgid "How WhiteGate protects. Strict never asks: an app not allowed yet can't connect until you allow it in WhiteGate."
+msgstr "WhiteGate の守り方です。厳格モードは確認を出さないので、まだ許可していないアプリは WhiteGate で許可するまで通信できません。"
+
+msgid "Block ads and trackers"
+msgstr "広告・追跡サイトをブロックする"
+
+msgid "Refuses connections to the ad and tracker sites on public filter lists. Choose the lists in WhiteGate."
+msgstr "公開されているフィルタリストに載っている広告・追跡サイトへの接続を拒否します。リストは WhiteGate で選べます。"
+
+msgid "Open WhiteGate…"
+msgstr "WhiteGate を開く…"
+
+msgid "Shows which apps used the network, what was blocked, and every rule."
+msgstr "どのアプリが通信したか、何を止めたか、すべての許可設定を表示します。"
+
+msgid "Scan downloaded files for viruses"
+msgstr "ダウンロードしたファイルをウイルス検査する"
+
+msgid "Check the system for rootkits every week"
+msgstr "毎週 rootkit がないか調べる"
+
+msgid "Not available yet: coming in a later version."
+msgstr "未実装です。今後のバージョンで使えるようになります。"
+
+msgid "Not available yet."
+msgstr "（未実装）"
+
+msgid "Turning protection off needs an administrator."
+msgstr "保護をオフにするには管理者の権限が必要です。"
+
+msgid "Over SSH: sudo whitegatectl (allow, pause, answer)."
+msgstr "SSH からは sudo whitegatectl（allow／pause／answer）。"
+
+msgid "Only an administrator can change this."
+msgstr "変更できるのは管理者だけです。"
+
+msgid "WhiteGate isn't running."
+msgstr "WhiteGate が動いていません。"
+
+msgid "Off: every app can connect anywhere."
+msgstr "オフ：どのアプリもどこへでも通信できます。"
+
+msgid "Paused for now: nothing is blocked."
+msgstr "一時停止中：何も止めていません。"
+
+msgid "Recording only: nothing is blocked."
+msgstr "記録だけ：何も止めていません。"
+
+msgid "Protecting this computer."
+msgstr "このコンピュータを保護しています。"
+
+msgid "The firewall, and more protection to come"
+msgstr "ファイアウォールなど、このコンピュータを守る設定"

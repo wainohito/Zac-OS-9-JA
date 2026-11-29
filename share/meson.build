@@ -24,3 +24,8 @@ test('fonts-for-programs', find_program('python3'),
   args: [files('../tests/fonts/test_fonts_for_programs.py'), files('fontconfig/zacos9-fonts.conf'),
     files('../shell/files/fonts.cpp')],
   timeout: 180)
+
+# WhiteGate's first rules for the apps ZacOS ships (whitegate reads them
+# at its first start; harmless without it).
+install_data('whitegate/50-zacos9.json',
+  install_dir: get_option('datadir') / 'whitegate' / 'defaults.d')

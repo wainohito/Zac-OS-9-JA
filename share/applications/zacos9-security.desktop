@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Security
+Name[ja]=セキュリティ
+Comment=The firewall, and more protection to come
+Comment[ja]=ファイアウォールなど、このコンピュータを守る設定
+Exec=zacos9-controlpanel security
+Categories=Settings;Security;X-ZacOS9-ControlPanel;
+OnlyShowIn=ZacOS9;

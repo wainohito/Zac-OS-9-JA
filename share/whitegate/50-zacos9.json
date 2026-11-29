@@ -1,0 +1,8 @@
+{
+  "_comment": "WhiteGate's first rules for the apps ZacOS 9 JA ships (by Debian package). Sharing and remote login are not here: the person allows them.",
+  "apps": {
+    "package:firefox-esr": { "net": "internet", "ask": false },
+    "package:chromium": { "net": "internet", "ask": false },
+    "package:zacos9": { "net": "internet", "ask": false }
+  }
+}
