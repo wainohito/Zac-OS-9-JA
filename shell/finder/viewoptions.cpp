@@ -303,7 +303,7 @@ QString columnText(Item &item, int column, const ListViewOptions &options, int w
 
 void sortByColumn(std::vector<Item *> &items, int column) {
 	const auto byName = [](Item *a, Item *b) {
-		return a->name.compare(b->name, Qt::CaseInsensitive) < 0;
+		return QString::localeAwareCompare(a->visibleName(), b->visibleName()) < 0;
 	};
 	/* Text A-Z, empty last, then by name. */
 	const auto text = [&](const QString &ta, const QString &tb, Item *a, Item *b) {

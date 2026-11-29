@@ -1266,6 +1266,10 @@ static bool localizedFolder(const QString &id) {
 	return ids.contains(id);
 }
 
+static QString shownNodeName(const VNode &node) {
+	return localizedFolder(node.id) ? tr9(node.name.toUtf8().constData()) : node.name;
+}
+
 /* ---- listing ------------------------------------------------------------ */
 
 std::vector<std::unique_ptr<Item>> vfsList(const QString &path) {
@@ -1318,7 +1322,8 @@ std::vector<std::unique_ptr<Item>> vfsList(const QString &path) {
 		if (a->order != b->order) {
 			return a->order < b->order;
 		}
-		return a->name.compare(b->name, Qt::CaseInsensitive) < 0;
+		/* By the name the reader sees, in their language's order. */
+		return QString::localeAwareCompare(shownNodeName(*a), shownNodeName(*b)) < 0;
 	});
 	for (const VNode *node : children) {
 		auto item = std::make_unique<Item>();

@@ -1440,7 +1440,7 @@ void paintMarquee(pl_canvas *c, const QRect &r) {
 
 void sortIcons(std::vector<Item *> &items, Arrange by) {
 	const auto byName = [](Item *a, Item *b) {
-		return QString::localeAwareCompare(a->name, b->name) < 0;
+		return QString::localeAwareCompare(a->visibleName(), b->visibleName()) < 0;
 	};
 	/* Newest first; items without a date (virtual ones) after the rest. */
 	const auto newest = [&](const QDateTime &da, const QDateTime &db, Item *a, Item *b) {
