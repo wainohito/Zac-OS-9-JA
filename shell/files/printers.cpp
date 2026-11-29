@@ -329,12 +329,12 @@ static QString cupsProblemFrom(const QString &error) {
 		return QString(); /* CUPS is fine; there are simply no printers */
 	}
 	if (error.contains("isn't installed")) {
-		return "The printing service (CUPS) isn't installed.";
+		return tr9("The printing service (CUPS) isn't installed.");
 	}
 	if (error.contains("scheduler is not running", Qt::CaseInsensitive) ||
 			error.contains("unable to connect", Qt::CaseInsensitive) ||
 			error.contains("connection refused", Qt::CaseInsensitive)) {
-		return "The printing service (CUPS) isn't running.";
+		return tr9("The printing service (CUPS) isn't running.");
 	}
 	return error;
 }

@@ -1250,7 +1250,7 @@ static qint64 meminfoKB(const QString &key) {
 
 static QString memorySize(qint64 kb) {
 	if (kb <= 0) {
-		return "Not reported";
+		return tr9("Not reported");
 	}
 	const double gb = kb / (1024.0 * 1024.0);
 	return QLocale(QLocale::English).toString(gb, 'f', 1) + " GB";

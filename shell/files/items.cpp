@@ -33,6 +33,7 @@
 #include "vfs.h"
 #include "settings.h"
 #include "cueimage.h"
+#include "tr.h"
 
 static constexpr int LABEL_MAX_INK = 400;   /* a whole name on one line (list view) */
 static constexpr int LABEL_GAP = 2;      /* icon bottom to label box top */
@@ -202,13 +203,13 @@ Text Item::renderString(const QString &s, int maxWidth) const {
 const QString &Item::kindName() {
 	if (kindText.isEmpty()) {
 		if (kind == PL_ICON_DISK_IMAGE) {
-			kindText = isMacDiskImage(path) ? "Macintosh disk image" : "disk image";
+			kindText = isMacDiskImage(path) ? tr9("Macintosh disk image") : "disk image";
 		} else if (kind == PL_ICON_ROM_PS3) {
-			kindText = "PlayStation 3 game";
+			kindText = tr9("PlayStation 3 game");
 		} else if (isDir) {
 			kindText = "folder";
 		} else if (kind == PL_ICON_WINDOWS) {
-			kindText = "Windows application";
+			kindText = tr9("Windows application");
 		} else if (kind == PL_ICON_CLASSIC) {
 			kindText = "classic application";
 		} else if (kind == PL_ICON_APPLICATION) {
@@ -216,23 +217,23 @@ const QString &Item::kindName() {
 		} else if (kind == PL_ICON_CLIPPING) {
 			kindText = clippingKind(path) == ClippingKind::Picture ? "picture clipping" : "text clipping";
 		} else if (kind == PL_ICON_INTERNET_LOCATION) {
-			kindText = "Internet location";
+			kindText = tr9("Internet location");
 		} else if (kind == PL_ICON_PRINTER) {
 			kindText = "desktop printer";
 		} else if (kind == PL_ICON_ROM_NES) {
-			kindText = "NES game";
+			kindText = tr9("NES game");
 		} else if (kind == PL_ICON_ROM_SNES) {
-			kindText = "Super NES game";
+			kindText = tr9("Super NES game");
 		} else if (kind == PL_ICON_ROM_PS1) {
-			kindText = "PlayStation disc";
+			kindText = tr9("PlayStation disc");
 		} else if (kind == PL_ICON_ROM_PS2) {
-			kindText = "PlayStation 2 disc";
+			kindText = tr9("PlayStation 2 disc");
 		} else if (kind == PL_ICON_ROM_N64) {
-			kindText = "Nintendo 64 game";
+			kindText = tr9("Nintendo 64 game");
 		} else if (kind == PL_ICON_ROM_SEGA) {
-			kindText = "Sega game";
+			kindText = tr9("Sega game");
 		} else if (kind == PL_ICON_ROM_GAMEBOY) {
-			kindText = "Game Boy game";
+			kindText = tr9("Game Boy game");
 		} else {
 			static QMimeDatabase db;
 			kindText = db.mimeTypeForFile(path).comment();

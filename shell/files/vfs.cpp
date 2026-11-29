@@ -29,6 +29,7 @@
 #include "autostart.h"
 #include "resources.h"
 #include "fonts.h"
+#include "tr.h"
 
 /*
  * The default mapping. Written to the registry the first time the Finder
@@ -1499,11 +1500,11 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 		info.location = "System Folder / Fonts";
 		info.sources = node->backing;
 		info.access = fontCanRemove(node->backing) ?
-			"Move out to uninstall; Option-drag exports a copy without uninstalling." :
-			"System font: may be copied, but not removed through Finder.";
-		info.metadata = { "Face index: " + QString::number(node->fontFaceIndex),
-			"Removing a collection file removes every face in that file.",
-			"Applications already using this font may need to be restarted after removal." };
+			tr9("Move out to uninstall; Option-drag exports a copy without uninstalling.") :
+			tr9("System font: may be copied, but not removed through Finder.");
+		info.metadata = { tr9("Face index: %1").arg(node->fontFaceIndex),
+			tr9("Removing a collection file removes every face in that file."),
+			tr9("Applications already using this font may need to be restarted after removal.") };
 	} else if (node->kind == VKind::Resource) {
 		info = resourceDetails(node->resourceProvider, node->resourceKey);
 		QString parentKey;
@@ -1521,7 +1522,7 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 					info.sources = child.source;
 				}
 				if (child.type == ResourceType::Information) {
-					info.access = "Informational only; no source files are changed.";
+					info.access = tr9("Informational only; no source files are changed.");
 				}
 				break;
 			}
@@ -1561,7 +1562,7 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 				info.version = app->version;
 				info.ownership = app->origin;
 			}
-			info.access = "Application is not modified by Finder Get Info.";
+			info.access = tr9("Application is not modified by Finder Get Info.");
 			info.kind = "application program";
 		} else if (node->kind == VKind::ExternalVolume) {
 			info.version = node->externalVersion;
@@ -1570,15 +1571,15 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 			info.description = "A ZacOS 9 disk mounted from outside this computer. Its "
 				"Applications, System Folder and Home are shown here; Debian's Unix "
 				"folders stay out of the disk's root.";
-			info.access = "Read-only presentation; nothing on the mounted disk is changed.";
+			info.access = tr9("Read-only presentation; nothing on the mounted disk is changed.");
 		} else if (node->kind == VKind::Backed) {
 			const QFileInfo backing(node->backing);
 			info.access = node->readOnly || !backing.isWritable() ?
-				"Read-only under the current user's ordinary filesystem permissions." :
-				"Ordinary filesystem permissions apply; writes are allowed by the source folder.";
+				tr9("Read-only under the current user's ordinary filesystem permissions.") :
+				tr9("Ordinary filesystem permissions apply; writes are allowed by the source folder.");
 			info.description = node->readOnly ?
-				"A real folder on a mounted ZacOS 9 disk, shown through the Macintosh view." :
-				"A real folder shown in the Macintosh view.";
+				tr9("A real folder on a mounted ZacOS 9 disk, shown through the Macintosh view.") :
+				tr9("A real folder shown in the Macintosh view.");
 		} else if (node->id == "system-folder") {
 			info.kind = "system folder";
 			info.version = installedZacOSVersion();
@@ -1586,9 +1587,9 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 			info.description = "The System Folder collects ZacOS 9's extensions, control panels, "
 				"fonts and startup items. It is built from several places and has no single "
 				"directory on disk; to keep a file, save it in Home or Documents.";
-			info.access = "Virtual Finder metadata only; this item has no single file source.";
+			info.access = tr9("Virtual Finder metadata only; this item has no single file source.");
 		} else {
-			info.access = "Virtual Finder metadata only; this item has no single file source.";
+			info.access = tr9("Virtual Finder metadata only; this item has no single file source.");
 			info.description = "A virtual item with no physical equivalent on disk; Finder "
 				"builds it from several places.";
 		}
@@ -1596,21 +1597,21 @@ bool vfsResourceDetails(const QString &path, QStringList *details, QString *kind
 	if (details) {
 		*details = info.metadata;
 		if (!info.description.isEmpty()) {
-			details->prepend("Description: " + info.description);
+			details->prepend(tr9("Description: %1").arg(info.description));
 		}
 		if (!info.version.isEmpty()) {
-			details->append("Version: " + info.version);
+			details->append(tr9("Version: %1").arg(info.version));
 		}
 		if (!info.ownership.isEmpty()) {
-			details->append("Package ownership: " + info.ownership);
+			details->append(tr9("Package ownership: %1").arg(info.ownership));
 		}
 		if (!info.status.isEmpty()) {
-			details->append("Status: " + info.status);
+			details->append(tr9("Status: %1").arg(info.status));
 		}
 		if (!info.startup.isEmpty()) {
-			details->append("Startup: " + info.startup);
+			details->append(tr9("Startup: %1").arg(info.startup));
 		}
-		details->append("Access: " + info.access);
+		details->append(tr9("Access: %1").arg(info.access));
 	}
 	if (kind) {
 		*kind = info.kind;
@@ -1658,9 +1659,9 @@ QString vfsNewFolder() {
 			taken << it->name.toLower();
 		}
 	}
-	QString name = "untitled folder";
+	QString name = tr9("untitled folder");
 	for (int i = 2; taken.contains(name.toLower()); i++) {
-		name = "untitled folder " + QString::number(i);
+		name = tr9("untitled folder %1").arg(i);
 	}
 	int n = 1;
 	while (g_nodes.contains("folder-" + QString::number(n)) ||

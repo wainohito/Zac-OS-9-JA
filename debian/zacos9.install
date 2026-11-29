@@ -114,3 +114,4 @@ usr/share/zacos9/whatsnew/1.7.5.txt
 usr/share/zacos9/whatsnew/1.7.6.txt
 usr/share/zacos9/whatsnew/1.8.0.txt
 usr/lib/systemd/journald.conf.d/zacos9.conf
+usr/share/whitegate/defaults.d/50-zacos9.json
