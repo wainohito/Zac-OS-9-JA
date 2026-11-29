@@ -23,6 +23,7 @@ int main(int argc, char *argv[]) {
 		return whatsnewRun();
 	}
 	UpdateWindow w;
+	w.whitegateOnly = app.arguments().contains("--whitegate");
 	if (app.arguments().contains("--background")) {
 		char v[16];
 		if (pl_setting("update-check", v, sizeof(v)) && strcmp(v, "never") == 0) {

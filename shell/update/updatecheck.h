@@ -32,6 +32,12 @@ struct Release {
 	 * first, then zacos9-session and zacos9-greeter when the release has
 	 * them (1.18.28 and later; older releases have only zacos9). */
 	std::vector<ReleasePackage> packages;
+	/* ZacOS 9 JA: the WhiteGate firewall's package, if the release has
+	 * one for this architecture (whitegate_<version>_<arch>.deb). It is
+	 * not part of the set: Software Update adds it to bring an installed
+	 * WhiteGate up to date, or installs it alone (zacos9-update --whitegate). */
+	ReleasePackage whitegate;
+	QString whitegateVersion;
 	bool valid = false;
 };
 

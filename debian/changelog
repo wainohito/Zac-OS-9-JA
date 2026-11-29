@@ -1,3 +1,17 @@
+zacos9 (1.18.35+ja7) trixie; urgency=medium
+
+  * WhiteGate（ファイアウォール）を ZacOS 9 JA と一緒に配る。リリースに
+    whitegate_*.deb を添付し、インストール用 ISO にも入れて最初から入れる。
+  * コントロールパネル「セキュリティ」：WhiteGate が入っていないときは
+    そう表示し、「WhiteGate をインストール…」で入れられるように
+    （zacos9-update --whitegate：最新のリリースから WhiteGate だけを取得し、
+    チェックサムを確かめてインストールし、確認ダイアログのエージェントを
+    すぐに起動する）。
+  * ソフトウェア・アップデート：ZacOS を更新するとき、入っている WhiteGate
+    より新しい版がリリースにあれば一緒に更新する（削除したものは入れ直さない）。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 29 Nov 2026 23:55:50 +0900
+
 zacos9 (1.18.35+ja6) trixie; urgency=medium
 
   * 日本語化：英語のまま残っていたアプリを日本語に。ソフトウェア（ソフトウェアを

@@ -74,6 +74,22 @@ Release parseRelease(const QByteArray &json, const QString &arch) {
 			break;
 		}
 	}
+	for (const QJsonValue &v : o.value("assets").toArray()) {
+		const QJsonObject a = v.toObject();
+		const QString name = a.value("name").toString();
+		const QString url = a.value("browser_download_url").toString();
+		if (!name.startsWith("whitegate_") || !name.endsWith(suffix) || !url.startsWith("https://")) {
+			continue;
+		}
+		r.whitegate.name = name;
+		r.whitegate.url = url;
+		const QString digest = a.value("digest").toString();
+		if (digest.startsWith("sha256:")) {
+			r.whitegate.sha256 = digest.mid(7).toLower();
+		}
+		r.whitegateVersion = name.section('_', 1, 1);
+		break;
+	}
 	if (have_main) {
 		r.valid = true;
 	}

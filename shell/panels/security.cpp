@@ -11,6 +11,7 @@
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QJsonDocument>
+#include <QFileInfo>
 #include <QJsonObject>
 
 static const char WG_SERVICE[] = "org.whitegate.Daemon1";
@@ -73,6 +74,12 @@ public:
 		m_open.hint = "Shows which apps used the network, what was blocked, and every rule.";
 		m_open.clicked = [] { QProcess::startDetached("whitegate", {}); };
 		m_hintRects.push_back({ &m_open.rect, m_open.hint });
+		/* Without WhiteGate (a system updated from an older ZacOS 9 JA, or
+		 * one that removed it), the same place offers to install it. */
+		m_install = PanelButton("Install WhiteGate…",
+			QRect(m_open.rect.right() + 1 - 180, m_open.rect.y(), 180, PL_BUTTON_H));
+		m_install.hint = "Gets WhiteGate from the newest release of ZacOS 9 JA and installs it.";
+		m_install.clicked = [] { QProcess::startDetached("zacos9-update", { "--whitegate" }); };
 		/* Kept for later: shown, not usable yet. */
 		m_virus = PanelCheckbox("Scan downloaded files for viruses", QPoint(x, g2 + 1 + PL_GROUP_MARGIN_TOP));
 		m_virus.enabled = false;
@@ -95,7 +102,7 @@ public:
 protected:
 	void paintExtra(pl_canvas *c) override {
 		m_open.enabled = m_installed;
-		m_open.paint(c);
+		button().paint(c);
 		panelText(c, m_status, M + IN, m_statusY, PL_FONT_VIEWS, m_problem ? GRAY(0x0) : GRAY(0x5),
 			W - 2 * M - 2 * IN - 8);
 		for (int y : m_laterY) {
@@ -105,22 +112,25 @@ protected:
 	}
 
 	bool pressExtra(QPoint pos, bool) override {
-		return m_open.press(pos);
+		return button().press(pos);
 	}
 	void moveExtra(QPoint pos) override {
-		if (m_open.move(pos)) {
+		if (button().move(pos)) {
 			update();
 		}
 	}
 	void releaseExtra(QPoint pos) override {
-		m_open.release(pos);
+		button().release(pos);
 	}
 
 private:
 	PanelCheckbox m_on, m_ads, m_virus, m_rootkit;
 	PanelRadios m_mode;
-	PanelButton m_open;
+	PanelButton m_open, m_install;
+	bool m_absent = false; /* WhiteGate isn't installed at all */
 	int m_statusY = 0;
+
+	PanelButton &button() { return m_absent ? m_install : m_open; }
 	std::vector<int> m_laterY;
 	QString m_status, m_error;
 	bool m_installed = false, m_problem = false;
@@ -144,6 +154,7 @@ private:
 	void refresh() {
 		const QJsonObject s = wgGet("GetStatus");
 		m_installed = !s.isEmpty();
+		m_absent = !m_installed && !QFileInfo::exists("/usr/libexec/whitegate/whitegated");
 		const QString mode = s.value("mode").toString();
 		const bool on = m_installed && mode != "off";
 		m_on.on = on;
@@ -159,6 +170,8 @@ private:
 		m_problem = !m_error.isEmpty() || !on;
 		if (!m_error.isEmpty()) {
 			m_status = m_error;
+		} else if (m_absent) {
+			m_status = "WhiteGate isn't installed.";
 		} else if (!m_installed) {
 			m_status = "WhiteGate isn't running.";
 		} else if (!on) {

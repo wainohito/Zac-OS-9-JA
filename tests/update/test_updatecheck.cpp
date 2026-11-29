@@ -53,6 +53,21 @@ int main(int argc, char *argv[]) {
 		r.packages[1].sha256 == "1111" && r.packages[2].sha256 == "2222",
 		"each digest is kept, lower case, without sha256:");
 	check(r.name == "ZacOS 9 0.2.0" && r.notes == "Global menus.", "title and notes are kept");
+	check(r.whitegate.url.isEmpty() && r.whitegateVersion.isEmpty(), "no WhiteGate package: none kept");
+
+	/* ZacOS 9 JA: the firewall is attached to the release, apart from the set. */
+	Release wg = parseRelease(R"({"tag_name":"v0.3.0","assets":[
+		{"name":"whitegate_0.1.1_i386.deb","browser_download_url":"https://example.com/whitegate_0.1.1_i386.deb"},
+		{"name":"zacos9_0.3.0_amd64.deb","browser_download_url":"https://example.com/zacos9_0.3.0_amd64.deb"},
+		{"name":"whitegate_0.1.1_amd64.deb","digest":"sha256:ABC",
+		 "browser_download_url":"https://example.com/whitegate_0.1.1_amd64.deb"}]})", "amd64");
+	check(wg.valid && wg.packages.size() == 1, "WhiteGate isnt one of the releases set");
+	check(wg.whitegate.name == "whitegate_0.1.1_amd64.deb" && wg.whitegateVersion == "0.1.1" &&
+		wg.whitegate.sha256 == "abc", "WhiteGate for this architecture is kept, with its version and digest");
+	check(parseRelease(R"({"tag_name":"v0.3.0","assets":[
+		{"name":"zacos9_0.3.0_amd64.deb","browser_download_url":"https://example.com/zacos9_0.3.0_amd64.deb"},
+		{"name":"whitegate_0.1.1_amd64.deb","browser_download_url":"http://example.com/whitegate_0.1.1_amd64.deb"}]})",
+		"amd64").whitegate.url.isEmpty(), "WhiteGate only over https");
 
 	Release old = parseRelease(R"({"tag_name":"v1.0.0","assets":[
 		{"name":"zacos9_1.0.0_amd64.deb","browser_download_url":"https://example.com/zacos9_1.0.0_amd64.deb"}]})",

@@ -99,6 +99,11 @@ private:
 	QProcess *m_proc = nullptr;
 	QString m_procErr;
 
+	/* zacos9-update --whitegate: install the WhiteGate firewall from the
+	 * newest release, nothing else (the Security control panel's button). */
+public:
+	bool whitegateOnly = false;
+private:
 	void check();
 	void checkGitHub();
 	/* The release repositories of installed extras the catalog still

@@ -322,6 +322,14 @@ void UpdateWindow::check() {
 	m_extras.clear();
 	m_extrasError.clear();
 	m_current = installedVersion(PACKAGE);
+	if (whitegateOnly) {
+		setText(tr9("Looking for WhiteGate…"),
+			tr9("Looking for the WhiteGate firewall in the newest release of ZacOS 9 JA."));
+		setButtons(QString(), "Cancel");
+		m_pendingChecks = 1;
+		checkGitHub();
+		return;
+	}
 	const QStringList repos = extraReleaseRepos();
 	QString looking = tr9("Looking for a new version of ZacOS 9 and for updates to the Debian software it runs on.");
 	if (!repos.isEmpty()) {
@@ -358,10 +366,25 @@ void UpdateWindow::checkGitHub() {
 			m_releaseError = reply->errorString();
 		} else {
 			const Release r = parseRelease(reply->readAll(), debArchitecture());
-			if (!r.valid) {
+			const QString wgHave = installedVersion("whitegate");
+			if (whitegateOnly) {
+				if (r.whitegate.url.isEmpty()) {
+					m_releaseError = tr9("the newest release has no WhiteGate package for this computer");
+				} else {
+					m_release = r;
+					m_release.packages = { r.whitegate };
+					m_release.version = r.whitegateVersion;
+				}
+			} else if (!r.valid) {
 				m_releaseError = "the newest release has no ZacOS 9 package for this computer";
 			} else if (versionNewer(r.version, m_current)) {
 				m_release = r;
+				/* An installed WhiteGate comes along when the release has a
+				 * newer one; one the user removed isn't put back. */
+				if (!r.whitegate.url.isEmpty() && !wgHave.isEmpty() &&
+						versionNewer(r.whitegateVersion, wgHave)) {
+					m_release.packages.push_back(r.whitegate);
+				}
 			}
 		}
 		checkDone();
@@ -501,6 +524,21 @@ void UpdateWindow::checkDone() {
 }
 
 void UpdateWindow::showResults() {
+	if (whitegateOnly) {
+		if (m_release.valid) {
+			m_state = State::Available;
+			setText(tr9("WhiteGate %1 can be installed.").arg(m_release.version),
+				tr9("WhiteGate is the firewall of ZacOS 9 JA. Once installed it protects this computer "
+				"right away: an app that connects for the first time asks you first."));
+			setButtons("Install", "Later");
+		} else {
+			m_state = State::Failed;
+			setText(tr9("WhiteGate couldn’t be found."), m_releaseError.isEmpty()
+				? tr9("The newest release of ZacOS 9 JA has no WhiteGate package.") : m_releaseError);
+			setButtons("OK", QString());
+		}
+		return;
+	}
 	const bool zacos = m_release.valid;
 	const bool extras = !m_extras.empty();
 	const int n = static_cast<int>(m_debian.size());
@@ -622,7 +660,8 @@ void UpdateWindow::downloadDeb() {
 		QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/zacos9/updates";
 	QDir().mkpath(dir);
 	m_debPath = dir + "/" + QFileInfo(QUrl(package.url).path()).fileName();
-	m_doing = tr9("Downloading ZacOS 9 %1 (%2 of %3)")
+	m_doing = whitegateOnly ? tr9("Downloading WhiteGate %1").arg(m_release.version)
+		: tr9("Downloading ZacOS 9 %1 (%2 of %3)")
 		.arg(m_release.version).arg(m_debIndex + 1).arg(m_release.packages.size());
 	QNetworkRequest req{ QUrl(package.url) };
 	req.setRawHeader("User-Agent", "zacos9-update");
@@ -642,13 +681,16 @@ void UpdateWindow::downloadDeb() {
 		}
 		m_reply = nullptr;
 		if (reply->error() != QNetworkReply::NoError) {
-			failed(tr9("ZacOS 9 %1 couldn’t be downloaded: %2.").arg(m_release.version, reply->errorString()));
+			failed((whitegateOnly ? tr9("WhiteGate %1 couldn’t be downloaded: %2.")
+				: tr9("ZacOS 9 %1 couldn’t be downloaded: %2.")).arg(m_release.version, reply->errorString()));
 			return;
 		}
 		const QByteArray data = reply->readAll();
 		if (!package.sha256.isEmpty() &&
 				QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() != package.sha256.toLatin1()) {
-			failed(tr9("The downloaded ZacOS 9 package is damaged (its checksum doesn’t match). Nothing was installed."));
+			failed(whitegateOnly
+				? tr9("The downloaded WhiteGate package is damaged (its checksum doesn’t match). Nothing was installed.")
+				: tr9("The downloaded ZacOS 9 package is damaged (its checksum doesn’t match). Nothing was installed."));
 			return;
 		}
 		QFile f(m_debPath);
@@ -681,17 +723,22 @@ void UpdateWindow::installDeb() {
 				version = l.section(':', 1).trimmed();
 			}
 		}
-		if (code != 0 || pkg != PACKAGE || version != m_release.version) {
-			failed(tr9("The downloaded file isn’t ZacOS 9 %1. Nothing was installed.").arg(m_release.version));
+		if (code != 0 || pkg != (whitegateOnly ? QStringLiteral("whitegate") : PACKAGE) ||
+				version != m_release.version) {
+			failed(whitegateOnly
+				? tr9("The downloaded file isn’t WhiteGate %1. Nothing was installed.").arg(m_release.version)
+				: tr9("The downloaded file isn’t ZacOS 9 %1. Nothing was installed.").arg(m_release.version));
 			return;
 		}
-		m_doing = tr9("Installing ZacOS 9 %1").arg(m_release.version);
+		m_doing = whitegateOnly ? tr9("Installing WhiteGate %1").arg(m_release.version)
+			: tr9("Installing ZacOS 9 %1").arg(m_release.version);
 		update();
 		QStringList args{ "install-deb" };
 		args << m_debPaths;
 		run(QString(), args, [this](int code) {
 			if (code != 0) {
-				failed(tr9("ZacOS 9 %1 couldn’t be installed").arg(m_release.version) +
+				failed((whitegateOnly ? tr9("WhiteGate %1 couldn’t be installed").arg(m_release.version)
+					: tr9("ZacOS 9 %1 couldn’t be installed").arg(m_release.version)) +
 					(m_procErr.isEmpty() ? QString(".") : ": " + m_procErr));
 				return;
 			}
@@ -861,6 +908,18 @@ void UpdateWindow::upgradeDebian() {
 void UpdateWindow::finished() {
 	m_state = State::Done;
 	m_progress = 1;
+	if (whitegateOnly) {
+		/* Its question dialogs come from an agent the login session starts;
+		 * start it now, or apps would be blocked without a word until the
+		 * next login. */
+		QProcess::startDetached("whitegate", { "--agent" });
+		m_zacosUpdated = false;
+		setText(tr9("WhiteGate %1 is installed.").arg(m_release.version),
+			tr9("It is protecting this computer now. Change how it protects in the Security "
+			"control panel."));
+		setButtons("OK", QString());
+		return;
+	}
 	if (m_zacosUpdated) {
 		setText(tr9("ZacOS 9 %1 is installed.").arg(m_release.version),
 			tr9("Restart the computer to start using it. Programs that are open keep running the "

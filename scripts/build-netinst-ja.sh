@@ -8,7 +8,9 @@
 #   scripts/build-netinst-ja.sh
 #
 # Needs xorriso, wget and gpgv (Debian's keyring), and the ZacOS 9 JA
-# packages of this version in build/packages (scripts/build-debs.sh). The
+# packages of this version in build/packages (scripts/build-debs.sh), with
+# the WhiteGate firewall's package beside them (whitegate_*_amd64.deb, from
+# its own repository, wainohito/whitegate; the newest one is used). The
 # Debian image is downloaded once into build/netinst and checked against
 # Debian's signed SHA256SUMS. ZACOS9_NETINST_URL picks another Debian release
 # folder (default: the current one).
@@ -28,6 +30,9 @@ debs="zacos9_${version}_amd64.deb zacos9-session_${version}_amd64.deb zacos9-gre
 for d in $debs; do
 	[ -f "build/packages/$d" ] || { echo "build-netinst-ja.sh: build/packages/$d is missing; run scripts/build-debs.sh" >&2; exit 2; }
 done
+whitegate=$(cd build/packages && ls whitegate_*_amd64.deb 2>/dev/null | sort -V | tail -n 1)
+[ -n "$whitegate" ] || { echo "build-netinst-ja.sh: build/packages/whitegate_*_amd64.deb is missing (WhiteGate is built in its own repository)" >&2; exit 2; }
+debs="$debs $whitegate"
 
 # Debian's netinst image, checked.
 url=${ZACOS9_NETINST_URL:-https://cdimage.debian.org/debian-cd/current/amd64/iso-cd}

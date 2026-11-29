@@ -11454,3 +11454,57 @@ msgstr "昨日"
 
 msgid "Tomorrow"
 msgstr "明日"
+
+msgid "Downloading WhiteGate %1"
+msgstr "WhiteGate %1 をダウンロード中"
+
+msgid "Installing WhiteGate %1"
+msgstr "WhiteGate %1 をインストール中"
+
+msgid "It is protecting this computer now. Change how it protects in the Security control panel."
+msgstr "このコンピュータを保護しています。守り方は、コントロールパネルの「セキュリティ」で変えられます。"
+
+msgid "Looking for WhiteGate…"
+msgstr "WhiteGate を探しています…"
+
+msgid "Looking for the WhiteGate firewall in the newest release of ZacOS 9 JA."
+msgstr "ZacOS 9 JA の最新のリリースから、ファイアウォール WhiteGate を探しています。"
+
+msgid "The downloaded file isn’t WhiteGate %1. Nothing was installed."
+msgstr "ダウンロードしたファイルは WhiteGate %1 ではありません。何もインストールしていません。"
+
+msgid "The newest release of ZacOS 9 JA has no WhiteGate package."
+msgstr "ZacOS 9 JA の最新のリリースに WhiteGate のパッケージがありません。"
+
+msgid "WhiteGate %1 can be installed."
+msgstr "WhiteGate %1 をインストールできます。"
+
+msgid "WhiteGate %1 couldn’t be installed"
+msgstr "WhiteGate %1 をインストールできませんでした"
+
+msgid "WhiteGate %1 is installed."
+msgstr "WhiteGate %1 をインストールしました。"
+
+msgid "WhiteGate couldn’t be found."
+msgstr "WhiteGate が見つかりませんでした。"
+
+msgid "WhiteGate is the firewall of ZacOS 9 JA. Once installed it protects this computer right away: an app that connects for the first time asks you first."
+msgstr "WhiteGate は ZacOS 9 JA のファイアウォールです。インストールするとすぐにこのコンピュータを守ります。初めて通信するアプリがあると、先に確認します。"
+
+msgid "the newest release has no WhiteGate package for this computer"
+msgstr "最新のリリースに、このコンピュータ用の WhiteGate のパッケージがありません"
+
+msgid "Install WhiteGate…"
+msgstr "WhiteGate をインストール…"
+
+msgid "Gets WhiteGate from the newest release of ZacOS 9 JA and installs it."
+msgstr "ZacOS 9 JA の最新のリリースから WhiteGate を取得してインストールします。"
+
+msgid "WhiteGate isn't installed."
+msgstr "WhiteGate がインストールされていません。"
+
+msgid "WhiteGate %1 couldn’t be downloaded: %2."
+msgstr "WhiteGate %1 をダウンロードできませんでした：%2。"
+
+msgid "The downloaded WhiteGate package is damaged (its checksum doesn’t match). Nothing was installed."
+msgstr "ダウンロードした WhiteGate のパッケージが壊れています（チェックサムが一致しません）。何もインストールしていません。"
