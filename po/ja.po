@@ -10624,7 +10624,7 @@ msgid "A temporary output file could not be created."
 msgstr "一時的な出力ファイルを作れませんでした。"
 
 msgid "Access: %1"
-msgstr "アクセス：%1"
+msgstr "アクセス: %1"
 
 msgid "Addresses: %1"
 msgstr "アドレス：%1"
@@ -10810,7 +10810,7 @@ msgid "Ordinary filesystem permissions apply; writes are allowed by the source f
 msgstr "通常のファイルシステムのアクセス権が適用されます。書き込みは元のフォルダで許可されています。"
 
 msgid "Package ownership: %1"
-msgstr "パッケージ：%1"
+msgstr "パッケージ: %1"
 
 msgid "Page %1"
 msgstr "ページ %1"
@@ -10855,7 +10855,7 @@ msgid "Starts: %1"
 msgstr "開始：%1"
 
 msgid "Startup: %1"
-msgstr "起動時：%1"
+msgstr "起動時: %1"
 
 msgid "Still running: %1"
 msgstr "まだ動作中：%1"
@@ -11068,7 +11068,7 @@ msgid "Uptime: %1 days, %2 hours, %3 minutes"
 msgstr "稼働時間：%1 日 %2 時間 %3 分"
 
 msgid "Version: %1"
-msgstr "バージョン：%1"
+msgstr "バージョン: %1"
 
 msgid "Virtual Finder metadata only; this item has no single file source."
 msgstr "Finder の仮想的な情報だけです。この項目に対応する 1 つのファイルはありません。"
@@ -11411,3 +11411,46 @@ msgstr "アプリケーションの仮想的な一覧"
 
 msgid "virtual control-panel collection"
 msgstr "コントロールパネルの仮想的な一覧"
+
+msgid "Moving Files"
+msgstr "ファイルを移動中"
+
+msgid "Copying “%1”"
+msgstr "“%1”をコピー中"
+
+msgid "Moving “%1”"
+msgstr "“%1”を移動中"
+
+
+msgid "%1 didn't answer."
+msgstr "%1 が応答しませんでした。"
+
+msgid "ddd, MMM d, yyyy, h:mm AP"
+msgstr "yyyy年M月d日(ddd) AP h:mm"
+
+msgid "dddd, MMMM d, yyyy, h:mm AP"
+msgstr "yyyy年M月d日 dddd AP h:mm"
+
+msgid "M/d/yy, h:mm AP"
+msgstr "yy/MM/dd AP h:mm"
+
+msgid "M/d/yy"
+msgstr "yy/MM/dd"
+
+msgid "h:mm AP"
+msgstr "AP h:mm"
+
+msgid "%1, %2"
+msgstr "%1 %2"
+
+msgid "whose %1"
+msgstr "条件：%1"
+
+msgid "Today"
+msgstr "今日"
+
+msgid "Yesterday"
+msgstr "昨日"
+
+msgid "Tomorrow"
+msgstr "明日"

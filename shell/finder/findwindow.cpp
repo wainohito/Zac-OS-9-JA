@@ -383,7 +383,7 @@ void FoundWindow::search(const FindQuery &query) {
 			}
 		}
 	}
-	auto *w = new FoundWindow("whose " + query.describe());
+	auto *w = new FoundWindow(tr9("whose %1").arg(query.describe()));
 	foundWindows().push_back(w);
 	w->show();
 	Finder::instance().setFront(w);

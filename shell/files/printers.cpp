@@ -73,7 +73,7 @@ Result run(const QString &name, const QStringList &args, int timeoutMs = 20000) 
 	p.start(program(name), args);
 	Result r;
 	if (!waitForProcess(&p, timeoutMs)) {
-		r.err = name + " didn't answer.";
+		r.err = tr9("%1 didn't answer.").arg(name);
 		return r;
 	}
 	r.out = QString::fromUtf8(p.readAllStandardOutput());

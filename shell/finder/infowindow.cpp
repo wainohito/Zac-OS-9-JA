@@ -60,11 +60,22 @@ static int textAdvance(const QString &s) {
 	return t.t ? t.t->advance : 0;
 }
 
+/* A date in one of Finder's English patterns, or in the catalog's own
+ * pattern for it with that language's day and month names ("2026年11月29日
+ * (日) 午後 11:05"). Without a translation it stays English, as before. */
+QString finderDateIn(const QDateTime &t, const char *pattern) {
+	const QString translated = tr9(pattern);
+	if (translated == QLatin1String(pattern)) {
+		return QLocale(QLocale::English).toString(t, translated);
+	}
+	return QLocale::system().toString(t, translated);
+}
+
 QString finderDate(const QDateTime &t) {
 	if (!t.isValid()) {
 		return "--";
 	}
-	return QLocale(QLocale::English).toString(t, "ddd, MMM d, yyyy, h:mm AP");
+	return finderDateIn(t, "ddd, MMM d, yyyy, h:mm AP");
 }
 
 QString finderSize(qint64 bytes) {
