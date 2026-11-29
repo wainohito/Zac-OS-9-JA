@@ -17,6 +17,7 @@
 #include <QSet>
 #include <QTemporaryFile>
 #include <QUrl>
+#include "tr.h"
 
 namespace {
 
@@ -133,9 +134,9 @@ QStringList csvFields(const QString &line) {
 } // namespace
 
 QString Printer::status() const {
-	QString s = state == 4 ? "Printing" : state == 5 ? "Stopped" : "Idle";
+	QString s = state == 4 ? tr9("Printing") : state == 5 ? tr9("Stopped") : tr9("Idle");
 	if (!accepting) {
-		s += ", not taking new documents";
+		s += tr9(", not taking new documents");
 	}
 	// The reasons worth telling: out of paper, toner, offline...
 	QStringList shown;
@@ -155,13 +156,13 @@ QString Printer::status() const {
 
 QString PrintJob::status() const {
 	QString s;
-	if (state == "pending") s = "Waiting";
-	else if (state == "pending-held") s = "On hold";
-	else if (state == "processing") s = pagesDone > 0 ? QString("Printing page %1").arg(pagesDone + 1) : "Printing";
-	else if (state == "processing-stopped") s = "Stopped";
-	else if (state == "canceled") s = "Cancelled";
-	else if (state == "aborted") s = "Failed";
-	else if (state == "completed") s = "Done";
+	if (state == "pending") s = tr9("Waiting");
+	else if (state == "pending-held") s = tr9("On hold");
+	else if (state == "processing") s = pagesDone > 0 ? tr9("Printing page %1").arg(pagesDone + 1) : tr9("Printing");
+	else if (state == "processing-stopped") s = tr9("Stopped");
+	else if (state == "canceled") s = tr9("Cancelled");
+	else if (state == "aborted") s = tr9("Failed");
+	else if (state == "completed") s = tr9("Done");
 	else s = state;
 	/* Why a job stopped or failed, in words: out of paper, held for an
 	 * administrator's password... A plain hold says nothing new. */

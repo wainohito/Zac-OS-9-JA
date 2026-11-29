@@ -9667,3 +9667,139 @@ msgstr "“%1”は起動ディスクなので、ZacOS がここから動作中�
 
 msgid "“%1” wouldn't open normally; Repair may fix it."
 msgstr "“%1”を通常どおり開けませんでした。「修復」で直るかもしれません。"
+
+msgid "%1 KB"
+msgstr "%1 KB"
+
+msgid "%1 of the documents can't be printed from here. Open them in their program and choose Print."
+msgstr "%1 個の書類はここからはプリントできません。それぞれのプログラムで開いて「プリント」を選んでください。"
+
+msgid "%1."
+msgstr "%1。"
+
+msgid ". %1 document."
+msgid_plural ". %1 documents."
+msgstr[0] "。書類 %1 個。"
+
+msgid ". No documents waiting."
+msgstr "。待機中の書類はありません。"
+
+msgid "Also available: %1."
+msgstr "ほかに使えるもの：%1。"
+
+msgid "Click a printer to print with it."
+msgstr "プリンタをクリックすると、そのプリンタでプリントします。"
+
+msgid "Create Desktop Printer"
+msgstr "デスクトッププリンタ"
+
+msgid "Documents you print go to this printer."
+msgstr "プリントする書類はこのプリンタに送られます。"
+
+msgid "Drop documents here to print them."
+msgstr "書類をここにドロップするとプリントします。"
+
+msgid "Found on the network; it's set up the first time you print."
+msgstr "ネットワークで見つかりました。最初にプリントするときに設定されます。"
+
+msgid "Hold"
+msgstr "保留"
+
+msgid "Resume"
+msgstr "再開"
+
+msgid "Job %1"
+msgstr "ジョブ %1"
+
+msgid "Location: %1"
+msgstr "場所：%1"
+
+msgid "Looking for printers…"
+msgstr "プリンタを探しています…"
+
+msgid "Model: %1"
+msgstr "機種：%1"
+
+msgid "No printer has been chosen. Choose one in Printer Picker."
+msgstr "プリンタが選ばれていません。「プリンタ選択」で選んでください。"
+
+msgid "No printers were found. Turn your printer on and connect it to this computer or its network; Settings adds one by hand."
+msgstr "プリンタが見つかりませんでした。プリンタの電源を入れ、このコンピュータかネットワークにつないでください。「設定」から手動で追加することもできます。"
+
+msgid "Print Next"
+msgstr "次にプリント"
+
+msgid "Select a printer:"
+msgstr "プリンタを選択："
+
+msgid "Settings…"
+msgstr "設定…"
+
+msgid "Some documents couldn't be printed."
+msgstr "一部の書類をプリントできませんでした。"
+
+msgid "Start Printing"
+msgstr "プリントを開始"
+
+msgid "Stop Printing"
+msgstr "プリントを停止"
+
+msgid "That printer couldn't be chosen. %1"
+msgstr "そのプリンタを選べませんでした。%1"
+
+msgid "The desktop printer couldn't be made. %1"
+msgstr "デスクトッププリンタを作れませんでした。%1"
+
+msgid "The printer couldn't be started."
+msgstr "プリンタを開始できませんでした。"
+
+msgid "The printer couldn't be stopped."
+msgstr "プリンタを停止できませんでした。"
+
+msgid "This printer isn't set up on this computer any more."
+msgstr "このプリンタは、このコンピュータでは設定されていません。"
+
+msgid "from %1"
+msgstr "%1 から"
+
+msgid "sent %1"
+msgstr "送信 %1"
+
+msgid "“%1” can't be printed from here. Open it in its program and choose Print."
+msgstr "“%1”はここからはプリントできません。そのプログラムで開いて「プリント」を選んでください。"
+
+msgid "“%1” couldn't be held."
+msgstr "“%1”を保留にできませんでした。"
+
+msgid "“%1” couldn't be moved ahead."
+msgstr "“%1”を先にできませんでした。"
+
+msgid "“%1” couldn't be removed."
+msgstr "“%1”を削除できませんでした。"
+
+msgid "“%1” couldn't be resumed."
+msgstr "“%1”を再開できませんでした。"
+
+msgid "Printing"
+msgstr "プリント中"
+
+msgid "Idle"
+msgstr "待機中"
+
+msgid ", not taking new documents"
+msgstr "、新しい書類は受け付けていません"
+
+msgid "Waiting"
+msgstr "待機中"
+
+msgid "On hold"
+msgstr "保留中"
+
+msgid "Printing page %1"
+msgstr "%1 ページ目をプリント中"
+
+msgid "Cancelled"
+msgstr "キャンセル済み"
+
+msgid "Failed"
+msgstr "失敗"
