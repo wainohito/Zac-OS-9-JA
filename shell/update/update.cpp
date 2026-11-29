@@ -27,7 +27,7 @@
 
 static constexpr int W = 420, H = 150;
 static constexpr int TEXT_X = 60, TEXT_W = W - TEXT_X - 14;
-static constexpr int BUTTON_W = 80;
+static constexpr int BUTTON_W = 96; /* room for longer words, such as Japanese, inside the default ring */
 static constexpr uint32_t FACE = GRAY(0xD);
 static const QString PACKAGE = QStringLiteral("zacos9");
 

@@ -1139,6 +1139,18 @@ QString vfsName(const QString &path) {
 	return node ? node->name : QString();
 }
 
+static bool localizedFolder(const QString &id);
+
+/* What a window title or a message calls it: the registry's own folders
+ * in the reader's language, the rest as named. */
+QString vfsShownName(const QString &path) {
+	const VNode *node = vfsNode(path);
+	if (!node) {
+		return QString();
+	}
+	return localizedFolder(node->id) ? tr9(node->name.toUtf8().constData()) : node->name;
+}
+
 QString vfsVolumeName() {
 	ensureVolumeSettings();
 	return g_volumeName;
@@ -1231,6 +1243,29 @@ static void refreshResourceChildren(const VNode &parent) {
 	}
 }
 
+/* The registry's own folders and items, whose names have a translation. */
+static bool localizedFolder(const QString &id) {
+	static const QSet<QString> ids = {
+		"system-folder", "system-folder/appearance", "system-folder/appearance/desktop-patterns",
+		"system-folder/appearance/wallpaper", "system-folder/appearance/theme-files",
+		"system-folder/appearance/sound-themes", "system-folder/control-panels",
+		"system-folder/control-panels-disabled", "system-folder/collar-modules",
+		"system-folder/collar-modules-disabled", "system-folder/help", "system-folder/internet-search-sites",
+		"system-folder/voices", "system-folder/keyboard-layouts", "system-folder/keychains",
+		"system-folder/extensions", "system-folder/extensions-disabled", "system-folder/sounds",
+		"system-folder/startup-items", "system-folder/shutdown-items", "system-folder/application-support",
+		"system-folder/device-drivers", "system-folder/network", "system-folder/system-logs",
+		"system-folder/software-components", "system-folder/system-information",
+		"system-folder/extensions-manager", "system-folder/fonts", "system-folder/fonts/language-kits",
+		"system-folder/favorites", "system-folder/toy-box-items", "system-folder/system",
+		"system-folder/clipboard", "system-folder/notepad", "system-folder/folder-tricks",
+		"system-folder/contextual-menu-items", "system-folder/zac-menu-items",
+		"system-folder/zac-menu-items-disabled", "system-folder/preferences",
+		"applications", "applications/utilities", "home", "shared-documents",
+	};
+	return ids.contains(id);
+}
+
 /* ---- listing ------------------------------------------------------------ */
 
 std::vector<std::unique_ptr<Item>> vfsList(const QString &path) {
@@ -1288,6 +1323,16 @@ std::vector<std::unique_ptr<Item>> vfsList(const QString &path) {
 	for (const VNode *node : children) {
 		auto item = std::make_unique<Item>();
 		item->name = node->name;
+		/* The folders ZacOS makes show in the reader's language (System
+		 * Folder, Control Panels...). Only what is shown changes: the
+		 * name underneath, which paths and positions use, stays English,
+		 * and a folder the user renamed keeps the name it was given. */
+		if (localizedFolder(node->id)) {
+			const QString shown = tr9(node->name.toUtf8().constData());
+			if (shown != node->name) {
+				item->shownName = shown;
+			}
+		}
 		item->path = vfsPathFor(node->id);
 		/* Positions are remembered by id, so a rename keeps the icon
 		 * where the user put it. */

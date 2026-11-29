@@ -259,7 +259,7 @@ QString toyBoxPath() {
 
 QString displayName(const QString &path) {
 	if (vfsIsVirtual(path)) {
-		return vfsName(path);
+		return vfsShownName(path);
 	}
 	if (path == "/") {
 		/* Debian's own filesystem; the startup disk is the Macintosh

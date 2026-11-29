@@ -10103,7 +10103,7 @@ msgid "Hold Shift or Option (Alt Gr) to see their characters. Outlined keys add 
 msgstr "Shift か Option（Alt Gr）を押すと、そのキーの文字が表示されます。枠で囲まれたキーは、次の文字にアクセント記号を付けます。"
 
 msgid "Home"
-msgstr "自宅"
+msgstr "ホーム"
 
 msgid "Install Another"
 msgstr "ほかをインストール"
@@ -11273,3 +11273,90 @@ msgstr "情報"
 
 msgid "Could not read the file to show what matched."
 msgstr "一致した箇所を表示するためのファイルを読み込めませんでした。"
+
+msgid "Desktop Patterns"
+msgstr "デスクトップパターン"
+
+msgid "Wallpaper"
+msgstr "デスクトップピクチャ"
+
+msgid "Theme Files"
+msgstr "テーマファイル"
+
+msgid "Sound Sets"
+msgstr "サウンドセット"
+
+msgid "Control Panels (Disabled)"
+msgstr "コントロールパネル（使用停止）"
+
+msgid "Collar Modules"
+msgstr "Collar モジュール"
+
+msgid "Collar Modules (Disabled)"
+msgstr "Collar モジュール（使用停止）"
+
+msgid "Internet Search Sites"
+msgstr "インターネット検索サイト"
+
+msgid "Voices"
+msgstr "音声"
+
+msgid "Keychains"
+msgstr "キーチェーン"
+
+msgid "Extensions (Disabled)"
+msgstr "機能拡張（使用停止）"
+
+msgid "Sounds"
+msgstr "サウンド"
+
+msgid "Startup Items"
+msgstr "ログイン項目"
+
+msgid "Shutdown Items"
+msgstr "システム終了項目"
+
+msgid "Application Support"
+msgstr "アプリケーションサポート"
+
+msgid "Device Drivers"
+msgstr "デバイスドライバ"
+
+msgid "System Logs"
+msgstr "システムログ"
+
+msgid "Software Components"
+msgstr "ソフトウェアコンポーネント"
+
+msgid "Language Kits"
+msgstr "ランゲージキット"
+
+msgid "Toy Box Items"
+msgstr "Toy Box 項目"
+
+msgid "Clipboard"
+msgstr "クリップボード"
+
+msgid "Folder Tricks"
+msgstr "フォルダの小技"
+
+msgid "Contextual Menu Items"
+msgstr "コンテクストメニュー項目"
+
+msgid "Zac Menu Items"
+msgstr "Zac メニュー項目"
+
+msgid "Zac Menu Items (Disabled)"
+msgstr "Zac メニュー項目（使用停止）"
+
+msgid "Shared Documents"
+msgstr "共有書類"
+
+msgid "AM"
+msgstr "午前"
+
+msgid "PM"
+msgstr "午後"
+
+msgid "{time} {ampm}"
+msgstr "{ampm} {time}"
