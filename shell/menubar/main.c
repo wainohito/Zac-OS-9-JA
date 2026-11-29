@@ -154,11 +154,11 @@ static struct {
 	/* Option, from the keyboard we have while a menu is open. */
 	uint32_t option_mask, mods;
 
-	int clock_fd, blink_fd;
+	int clock_fd, blink_fd, gauge_fd;
 	bool running;
 } g = {
 	.scale = 1, .open_index = -1, .selected = -1, .sub_parent = -1, .sub_selected = -1,
-	.clock_fd = -1, .blink_fd = -1,
+	.clock_fd = -1, .blink_fd = -1, .gauge_fd = -1,
 };
 
 struct wl_seat *menubar_seat(void) {
@@ -898,7 +898,7 @@ static void pointer_pressed(void) {
 		return;
 	}
 	if (g.open_index < 0 && !on_title && g.py < MBAR_HEIGHT && g.model.has_clock &&
-			mbar_title_at(g.model.right_titles, 1, (int)g.px) == 0) {
+			mbar_title_at(g.model.right_titles + g.model.n_gauges, 1, (int)g.px) == 0) {
 		/* The clock: a click flips between time and date. */
 		menus_toggle_clock();
 		rebuild();
@@ -1624,6 +1624,38 @@ static void arm_clock(void) {
 	timerfd_settime(g.clock_fd, TFD_TIMER_ABSTIME, &its, NULL);
 }
 
+/* The gauges read once a second, only while one is on (no wakeups otherwise). */
+static void arm_gauges(void) {
+	const bool on = gauges_wanted();
+	struct itimerspec its = { 0 };
+	if (on) {
+		its.it_value.tv_sec = 1;
+		its.it_interval.tv_sec = 1;
+	}
+	timerfd_settime(g.gauge_fd, 0, &its, NULL);
+	if (on) {
+		gauges_tick(0); /* the first reading, so the next one has a difference */
+	}
+}
+
+/* A reading: only the gauges' titles drawn again, unless a menu is open (it
+ * waits) or there are other screens' bars (built again, as for any change). */
+static void gauges_redraw(void) {
+	if (g.open_index >= 0 || !g.active) {
+		return;
+	}
+	int bars = 0;
+	struct bar *b;
+	wl_list_for_each(b, &g.bars, link) {
+		bars += b->configured;
+	}
+	if (bars == 1 && menus_refresh_gauges(&g.model, g.width)) {
+		draw_bar();
+	} else {
+		menubar_apps_changed();
+	}
+}
+
 int main(void) {
 	zacos9_i18n_init();
 	wl_list_init(&g.outputs);
@@ -1669,7 +1701,9 @@ int main(void) {
 
 	g.clock_fd = timerfd_create(CLOCK_REALTIME, TFD_CLOEXEC | TFD_NONBLOCK);
 	g.blink_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
+	g.gauge_fd = timerfd_create(CLOCK_MONOTONIC, TFD_CLOEXEC | TFD_NONBLOCK);
 	arm_clock();
+	arm_gauges();
 
 	/* Watch the settings folder (the panels write desktop.conf there). */
 	int settings_fd = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
@@ -1691,12 +1725,13 @@ int main(void) {
 			wl_display_dispatch_pending(g.display);
 		}
 		wl_display_flush(g.display);
-		struct pollfd fds[5 + 16] = {
+		struct pollfd fds[6 + 16] = {
 			{ .fd = wl_display_get_fd(g.display), .events = POLLIN },
 			{ .fd = g.clock_fd, .events = POLLIN },
 			{ .fd = g.blink_fd, .events = POLLIN },
 			{ .fd = finder_fd(), .events = POLLIN }, /* -1 is ignored */
 			{ .fd = settings_fd, .events = POLLIN },
+			{ .fd = g.gauge_fd, .events = POLLIN },
 		};
 		/* The Finder may start after us, or restart: while we have no line
 		 * to it, look again every second. */
@@ -1705,8 +1740,8 @@ int main(void) {
 		if (logout >= 0 && (timeout < 0 || logout < timeout)) {
 			timeout = logout;
 		}
-		int n_glib = appmenu_poll_prepare(fds + 5, 16, &timeout);
-		if (poll(fds, 5 + n_glib, timeout) < 0 && errno != EINTR) {
+		int n_glib = appmenu_poll_prepare(fds + 6, 16, &timeout);
+		if (poll(fds, 6 + n_glib, timeout) < 0 && errno != EINTR) {
 			wl_display_cancel_read(g.display);
 			break;
 		}
@@ -1732,6 +1767,11 @@ int main(void) {
 				read(g.blink_fd, &expirations, sizeof(expirations)) > 0) {
 			blink_tick();
 		}
+		if ((fds[5].revents & POLLIN) &&
+				read(g.gauge_fd, &expirations, sizeof(expirations)) > 0) {
+			gauges_tick((double)expirations);
+			gauges_redraw();
+		}
 		if (settings_fd >= 0 && (fds[4].revents & POLLIN)) {
 			/* desktop.conf changed: clock options, accent colour, a bar on
 			 * every screen or not. */
@@ -1741,6 +1781,7 @@ int main(void) {
 			if (every_display_setting() != g.every_display && g.open_index < 0) {
 				sync_bars();
 			}
+			arm_gauges(); /* turned on or off in Zac Menu Options */
 			menubar_apps_changed();
 		}
 		if (fds[3].fd >= 0 && (fds[3].revents & (POLLIN | POLLHUP)) && finder_read()) {
@@ -1748,7 +1789,7 @@ int main(void) {
 		} else if (finder_fd() < 0 && finder_connect()) {
 			menubar_apps_changed(); /* state arrives shortly; rebuild then too */
 		}
-		appmenu_poll_dispatch(fds + 5); /* D-Bus: other programs' menus */
+		appmenu_poll_dispatch(fds + 6); /* D-Bus: other programs' menus */
 		logout_tick();
 	}
 	return 0;

@@ -21,6 +21,7 @@ menubar_exe = executable('zacos9-menubar',
   'kbmenu.c',
   'imemenu.c',
   'wgmenu.c',
+  'gauges.c',
   'appicon.c',
   'hints.c',
   client_protocol_src,
@@ -107,3 +108,11 @@ test('gtk-appmenu', find_program('dbus-run-session'),
     build_by_default: false,
   )],
   env: ['G_DEBUG=fatal-warnings'], timeout: 15)
+
+# The activity gauges (CPU, network): what they read and add.
+test('menubar-gauges',
+  executable('test-menubar-gauges', '../../tests/menubar/test_gauges.c', 'gauges.c',
+    dependencies: [platinum_dep],
+    build_by_default: false,
+  ),
+)

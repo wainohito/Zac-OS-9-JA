@@ -497,7 +497,9 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 		add_app_menus(bar->left, &bar->n_left, front->app_id);
 	}
 
-	/* Right: clock, then the Application menu. */
+	/* Right: the gauges (leftmost, so their changing widths move nothing
+	 * else), the clock, then the Application menu. */
+	bar->n_gauges = gauges_add(bar->right, &bar->n_right);
 	bar->has_clock = clock_shown();
 	if (bar->has_clock) {
 		char clock[48];
@@ -578,6 +580,29 @@ static void free_menu(struct mb_menu *m) {
 		text_destroy(m->items[i].key_text);
 	}
 	memset(m, 0, sizeof(*m));
+}
+
+bool menus_refresh_gauges(struct mb_bar *bar, int screen_w) {
+	if (bar->n_gauges == 0) {
+		return false;
+	}
+	struct mb_menu fresh[8];
+	int n = 0;
+	if (gauges_add(fresh, &n) != bar->n_gauges) {
+		for (int i = 0; i < n; i++) {
+			free_menu(&fresh[i]);
+		}
+		return false;
+	}
+	for (int i = 0; i < n; i++) {
+		free_menu(&bar->right[i]);
+		bar->right[i] = fresh[i];
+		render_menu_text(&bar->right[i]);
+		bar->right_titles[i].text = bar->right[i].title_text;
+		bar->right_titles[i].icon = bar->right[i].icon;
+	}
+	mbar_layout_right(bar->right_titles, bar->n_right, screen_w);
+	return true;
 }
 
 void menus_free(struct mb_bar *bar) {

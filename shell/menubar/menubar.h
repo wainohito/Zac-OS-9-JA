@@ -115,11 +115,13 @@ struct mb_menu {
 struct mb_bar {
 	struct mb_menu left[MAX_TITLES];   /* logo menu, then app menus */
 	int n_left;
-	/* clock (no menu), Sticky Keys (no menu), keyboard, input method, WhiteGate, Application menu */
-	struct mb_menu right[6];
+	/* the gauges (CPU, network), clock (no menu), Sticky Keys (no menu),
+	 * keyboard, input method, WhiteGate, Application menu */
+	struct mb_menu right[8];
 	int n_right;
-	bool has_clock;                    /* right[0] is the clock */
-	struct mbar_title left_titles[MAX_TITLES], right_titles[6];
+	int n_gauges;                      /* right[0..n_gauges-1] are the gauges */
+	bool has_clock;                    /* right[n_gauges] is the clock */
+	struct mbar_title left_titles[MAX_TITLES], right_titles[8];
 };
 
 void menus_rebuild(struct mb_bar *bar, int screen_w);
@@ -298,6 +300,23 @@ const char *imemenu_title(void);
 void imemenu_add(struct mb_menu *menus, int *n);
 /* Clicks Fcitx's item with this label, once the menu has closed. */
 void imemenu_perform(const char *label);
+
+/* ---- Activity gauges (gauges.c, ZacOS 9 JA) -------------------------------- */
+
+/* Zac Menu Options: desktop.conf menubar-cpu and menubar-network ("true"). */
+bool gauges_cpu_shown(void);
+bool gauges_network_shown(void);
+bool gauges_wanted(void);
+/* Reads /proc again; `seconds` since the last reading. */
+void gauges_tick(double seconds);
+int gauges_cores(void);
+double gauges_core_load(int core);
+void gauges_network_rates(double *in, double *out);
+/* The gauges that are on, as menus at the left of the right side; how many. */
+int gauges_add(struct mb_menu *menus, int *n);
+/* Only the gauges redrawn, from the last reading; false if the bar must be
+ * built again instead (one was turned on or off). */
+bool menus_refresh_gauges(struct mb_bar *bar, int screen_w);
 
 /* ---- WhiteGate's menu (wgmenu.c, ZacOS 9 JA) ------------------------------- */
 
