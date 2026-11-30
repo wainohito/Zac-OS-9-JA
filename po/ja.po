@@ -11863,3 +11863,27 @@ msgstr "スクリブル"
 
 msgid "Formatting"
 msgstr "書式"
+
+msgid "Connected."
+msgstr "接続済み。"
+
+msgid "Connected, with the address %1."
+msgstr "接続済み（アドレス %1）。"
+
+msgid "Connected to “%1”."
+msgstr "“%1” に接続済み。"
+
+msgid "Connected to “%1”, with the address %2."
+msgstr "“%1” に接続済み（アドレス %2）。"
+
+msgid "Current Theme: %1"
+msgstr "現在のテーマ: %1"
+
+msgid "Interface Volume:"
+msgstr "操作音の音量:"
+
+msgid "Add sets to Appearance > Sound Sets"
+msgstr "サウンドセットは「アピアランス」▸「サウンドセット」フォルダに入れると追加できます"
+
+msgid "Add photos to Appearance > Wallpaper."
+msgstr "写真は「アピアランス」▸「デスクトップピクチャ」フォルダに入れると追加できます。"

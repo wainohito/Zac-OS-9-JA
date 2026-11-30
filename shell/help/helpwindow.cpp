@@ -71,16 +71,22 @@ public:
 		setFixedHeight(BAR_H);
 		setFocusPolicy(Qt::StrongFocus);
 		const int y = (BAR_H - PL_BUTTON_H) / 2;
+		/* ZacOS 9 JA: as wide as the words need ("ヘルプセンター" didn't fit 92). */
+		const auto fit = [](const QString &label, int least) {
+			return std::max(least, Text(label, 400, PL_FONT_SYSTEM).inkWidth() + 24);
+		};
+		const int backW = fit(tr9("Back"), 56), forwardW = fit(tr9("Forward"), 68),
+			centerW = fit(tr9("Help Center"), 92), searchW = fit(tr9("Search"), 64);
 		int x = M;
-		m_back = PanelButton(tr9("Back"), QRect(x, y, 56, PL_BUTTON_H));
-		x += 56 + GAP;
-		m_forward = PanelButton(tr9("Forward"), QRect(x, y, 68, PL_BUTTON_H));
-		x += 68 + GAP;
-		m_center = PanelButton(tr9("Help Center"), QRect(x, y, 92, PL_BUTTON_H));
-		x += 92 + 3 * GAP;
+		m_back = PanelButton(tr9("Back"), QRect(x, y, backW, PL_BUTTON_H));
+		x += backW + GAP;
+		m_forward = PanelButton(tr9("Forward"), QRect(x, y, forwardW, PL_BUTTON_H));
+		x += forwardW + GAP;
+		m_center = PanelButton(tr9("Help Center"), QRect(x, y, centerW, PL_BUTTON_H));
+		x += centerW + 3 * GAP;
 		m_field.rect = QRect(x, (BAR_H - PL_EDIT_H) / 2, 170, PL_EDIT_H);
 		x += 170 + GAP;
-		m_search = PanelButton(tr9("Search"), QRect(x, y, 64, PL_BUTTON_H));
+		m_search = PanelButton(tr9("Search"), QRect(x, y, searchW, PL_BUTTON_H));
 		m_back.clicked = [w] { w->back(); };
 		m_forward.clicked = [w] { w->forward(); };
 		m_center.clicked = [w] { w->showCenter(); };

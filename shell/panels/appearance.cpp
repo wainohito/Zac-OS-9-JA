@@ -41,7 +41,9 @@
 
 /* The window, its tab control, and the layout inside a pane following
  * the HIG's group box measurements (figure 3-29). */
-static constexpr int W = 640, H = 300;
+/* ZacOS 9 JA: 312 high, so Fonts' last row (Smooth text, Font Manager…)
+ * clears the bottom of the tabs under the Terminal group. */
+static constexpr int W = 640, H = 312;
 static constexpr int MARGIN = 10;
 static constexpr int TABS_Y = 10;
 static constexpr uint32_t FACE = GRAY(0xD);
@@ -52,6 +54,7 @@ static constexpr int BOX_R = W - MARGIN - 3 - PL_GROUP_MARGIN - 2;
 static constexpr int BOX_TOP = PANE_TOP + 3 + 16;     /* room for the title above */
 static constexpr int ITEM_TOP = BOX_TOP + 1 + PL_GROUP_MARGIN_TOP;
 static constexpr int ITEM_INSET = 1 + PL_GROUP_MARGIN;
+static constexpr int TERM_SHIFT = 60; /* the Terminal group's Size, right of the others */
 static constexpr int MID = (BOX_L + BOX_R) / 2;
 
 static QString setting(const char *key) {
@@ -234,8 +237,12 @@ AppearancePanel::AppearancePanel() {
 	/* The Terminal (foot): a group of its own under Fonts. */
 	m_termGroupTop = std::max(m_fontSize.rect.bottom(), m_sysSize.rect.bottom()) +
 		PL_GROUP_MARGIN + 1 + 20;
-	m_termFamily.rect = QRect(sysPopX, m_termGroupTop + (ITEM_TOP - BOX_TOP) + 8, sysPopW, PL_POPUP_H);
-	m_termSize.rect = QRect(progPopX, m_termFamily.rect.top(), std::min(progPopW, 120), PL_POPUP_H);
+	/* Its Size a little to the right, so the font's name fits:
+	 * "Default (VL Gothic)" is long in Japanese. */
+	m_termFamily.rect = QRect(sysPopX, m_termGroupTop + (ITEM_TOP - BOX_TOP) + 8,
+		MID + 6 + ITEM_INSET + TERM_SHIFT - 12 - sysPopX, PL_POPUP_H);
+	m_termSize.rect = QRect(progPopX + TERM_SHIFT, m_termFamily.rect.top(),
+		std::min(progPopW - TERM_SHIFT, 120), PL_POPUP_H);
 	/* Smoothing is for all text, ZacOS's own and programs': under the groups. */
 	m_smoothFonts = PanelCheckbox("Smooth text",
 		QPoint(BOX_L + ITEM_INSET, m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1 + 12));
@@ -887,7 +894,7 @@ void AppearancePanel::paintFontsTab(pl_canvas *c) {
 		m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1, termTitle.t, PANE);
 	panelText(c, "Font:", BOX_L + ITEM_INSET, m_termFamily.rect.top() + 15);
 	m_termFamily.paint(c);
-	panelText(c, "Size:", MID + 6 + ITEM_INSET, m_termSize.rect.top() + 15);
+	panelText(c, "Size:", MID + 6 + ITEM_INSET + TERM_SHIFT, m_termSize.rect.top() + 15);
 	m_termSize.paint(c);
 	m_host.paintControls(c, PANE);
 }
@@ -1392,9 +1399,10 @@ void AppearancePanel::paintThemesTab(pl_canvas *c) {
 		pl_accent_current());
 
 	const QString current = m_themes.state.selected >= 0 && m_themes.state.selected < count
-		? appearanceThemeName(m_themes.state.selected) : QString("None");
+		? appearanceThemeName(m_themes.state.selected) : tr9("None");
 	{
-		Text cur("Current Theme: " + current, BOX_R - BOX_L, PL_FONT_SYSTEM);
+		/* ZacOS 9 JA: translated whole, then the name put in. */
+		Text cur(tr9("Current Theme: %1").arg(current), BOX_R - BOX_L, PL_FONT_SYSTEM);
 		pl_text(c, cur.t, BOX_L + 4, m_galleryRect.bottom() + 14, C_BLACK);
 	}
 	m_host.paintControls(c, PANE);
