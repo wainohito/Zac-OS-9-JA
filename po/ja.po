@@ -11760,3 +11760,49 @@ msgstr "フォント管理"
 
 msgid "Font Manager…"
 msgstr "フォント管理…"
+
+
+msgid "Printing:"
+msgstr "印刷："
+
+msgid "Turns printing on or off. While it's off, the printing service doesn't run and takes no memory; turned on, it starts now and at every startup."
+msgstr "印刷を使用するかどうかを選びます。不使用の間は印刷サービスが動かず、メモリを使いません。使用にすると、すぐに起動し、次回からも起動時に動きます。"
+
+msgid "Turning printing on…"
+msgstr "印刷を使用にしています…"
+
+msgid "Turning printing off…"
+msgstr "印刷を不使用にしています…"
+
+
+
+msgid "Use mobile broadband modems"
+msgstr "携帯回線のモデムを使う"
+
+msgid "Turns on the service for mobile broadband (USB or built-in cellular) modems. While it's off, it doesn't run and takes no memory; turned on, it starts now and at every startup."
+msgstr "携帯回線のモデム（USB や内蔵のモデム）を使うためのサービスを入にします。切の間は動かず、メモリを使いません。入にすると、すぐに起動し、次回からも起動時に動きます。"
+
+
+msgid "This needs an administrator."
+msgstr "管理者の権限が必要です。"
+
+msgid "Active"
+msgstr "使用"
+
+msgid "Inactive"
+msgstr "不使用"
+
+msgid "Printing couldn’t be turned on. %1"
+msgstr "印刷を使用にできませんでした。%1"
+
+msgid "Printing couldn’t be turned off. %1"
+msgstr "印刷を不使用にできませんでした。%1"
+
+msgid "Printing is inactive. Choose Active at the bottom right to use printers: the printing service then starts, now and at every startup."
+msgstr "印刷は「不使用」になっています。プリンタを使うときは、右下の「使用」を選んでください。印刷サービスがすぐに起動し、次回からも起動時に動きます。"
+
+msgid "Mobile broadband modems couldn’t be turned on. %1"
+msgstr "携帯回線のモデムを入にできませんでした。%1"
+
+msgid "Mobile broadband modems couldn’t be turned off. %1"
+msgstr "携帯回線のモデムを切にできませんでした。%1"

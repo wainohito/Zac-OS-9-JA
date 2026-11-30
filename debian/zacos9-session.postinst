@@ -59,11 +59,32 @@ sharing_off_until_chosen() {
 	done
 }
 
+# ZacOS 9 JA: printing (CUPS, cups-browsed) and mobile broadband modems
+# (ModemManager) start off: Printer Picker and TCP/IP turn them on. Once,
+# and not where they're in use: a printer set up in CUPS keeps printing on,
+# a mobile broadband connection keeps the modem service. The helper leaves
+# services-chosen when someone turns one on or off (and the ISO hook does,
+# having turned both off): from then on they're left as they are.
+services_off_by_default() {
+	[ -d /run/systemd/system ] || return 0
+	[ -e /var/lib/zacos9/services-chosen ] && return 0
+	helper=/usr/libexec/zacos9/zacos9-services-helper
+	[ -x "$helper" ] || return 0
+	if ! grep -qs '^<\(Default\)\?Printer ' /etc/cups/printers.conf; then
+		"$helper" printing off >/dev/null 2>&1 || true
+	fi
+	if ! grep -qsE '^type=(gsm|cdma)' /etc/NetworkManager/system-connections/*; then
+		"$helper" modem off >/dev/null 2>&1 || true
+	fi
+	mkdir -p /var/lib/zacos9 && touch /var/lib/zacos9/services-chosen
+}
+
 case "$1" in
 	configure)
 		grant_rawio
 		guest_seat
 		sharing_off_until_chosen
+		services_off_by_default
 		;;
 	triggered)
 		grant_rawio

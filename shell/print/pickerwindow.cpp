@@ -12,12 +12,13 @@
 #include "panelkit.h"
 #include "platinumshell.h"
 #include "programs.h"
+#include "services.h"
 #include "tr.h"
 
 namespace {
 
 constexpr uint32_t FACE = GRAY(0xD);
-constexpr int W = 460, H = 360, M = 12;
+constexpr int W = 460, H = 384, M = 12;
 constexpr int LIST_TOP = 34, LIST_BOTTOM = 214;
 
 QString settingsProgram() {
@@ -39,6 +40,9 @@ struct PickerWindow::Parts {
 	PanelHost host;
 	PanelList list;
 	PanelButton desktop, queue, settings;
+	PanelRadios printing;         /* On, Off */
+	zservices::State printingState = zservices::State::Unknown;
+	QString switching;            /* "Turning printing on…" while it is */
 	QList<QList<Printer>> groups; /* one row per printer, its connections */
 	QList<Printer> printers;      /* each group's connection to use */
 	bool loading = true;
@@ -64,13 +68,49 @@ PickerWindow::PickerWindow() : d(std::make_unique<Parts>(this)) {
 	d->settings.clicked = [] { platinumStartApplication(settingsProgram(), {}); };
 	d->settings.enabled = !settingsProgram().isEmpty();
 	d->host.buttons = { &d->desktop, &d->queue, &d->settings };
+	/* Printing On / Off, above the buttons at the right (the Chooser's
+	 * AppleTalk Active / Inactive). Not shown without the helper. */
+	d->printingState = zservices::state("printing");
+	if (d->printingState != zservices::State::Unknown) {
+		const int ry = y - 30;
+		d->printing.add("Active", QPoint(W - M - 130, ry));
+		d->printing.add("Inactive", QPoint(W - M - 62, ry));
+		d->printing.selected = d->printingState == zservices::State::On ? 0 : 1;
+		d->printing.hint = "Turns printing on or off. While it's off, the printing service doesn't run "
+			"and takes no memory; turned on, it starts now and at every startup.";
+		d->printing.changed = [this](int i) { setPrinting(i == 0); };
+		d->host.radios = { &d->printing };
+	}
 	QTimer::singleShot(0, this, [this] { reload(); });
+}
+
+void PickerWindow::setPrinting(bool on) {
+	if (!d->switching.isEmpty()) {
+		return;
+	}
+	d->switching = on ? tr9("Turning printing on…") : tr9("Turning printing off…");
+	d->printing.enabled = false;
+	update();
+	zservices::set(this, "printing", on, [this, on](bool ok, const QString &why) {
+		d->switching.clear();
+		d->printing.enabled = true;
+		if (ok) {
+			d->printingState = on ? zservices::State::On : zservices::State::Off;
+		} else {
+			Alert::ask((on ? tr9("Printing couldn’t be turned on. %1")
+				: tr9("Printing couldn’t be turned off. %1")).arg(why), "OK", QString());
+		}
+		d->printing.selected = d->printingState == zservices::State::Off ? 1 : 0;
+		/* CUPS takes a moment to answer once started. */
+		QTimer::singleShot(on && ok ? 1000 : 0, this, [this] { reload(); });
+	});
 }
 
 PickerWindow::~PickerWindow() = default;
 
 void PickerWindow::reload() {
-	d->groups = printerGroups(listPrinters());
+	const bool off = d->printingState == zservices::State::Off;
+	d->groups = off ? QList<QList<Printer>>() : printerGroups(listPrinters());
 	d->printers.clear();
 	for (const QList<Printer> &group : d->groups) {
 		d->printers << group.first();
@@ -103,6 +143,13 @@ int PickerWindow::selectedRow() const {
 }
 
 QString PickerWindow::details() const {
+	if (!d->switching.isEmpty()) {
+		return d->switching;
+	}
+	if (d->printingState == zservices::State::Off) {
+		return "Printing is inactive. Choose Active at the bottom right to use printers: the printing "
+			"service then starts, now and at every startup.";
+	}
 	if (d->loading) {
 		return "Looking for printers…";
 	}
@@ -183,6 +230,7 @@ void PickerWindow::updateButtons() {
 	const bool sel = d->list.state.selected >= 0 && d->list.state.selected < d->printers.size();
 	d->desktop.enabled = sel;
 	d->queue.enabled = sel;
+	d->settings.enabled = !settingsProgram().isEmpty() && d->printingState != zservices::State::Off;
 	update();
 }
 
@@ -193,12 +241,17 @@ void PickerWindow::paintEvent(QPaintEvent *) {
 	panelText(c, "Select a printer:", M, LIST_TOP - 10, PL_FONT_SYSTEM);
 	d->list.paint(c, true);
 	int y = LIST_BOTTOM + 18;
+	const int textBottom = d->printing.buttons.empty() ? H - M - PL_BUTTON_H - 6
+		: H - M - PL_BUTTON_H - 30 - 6;
+	if (!d->printing.buttons.empty()) {
+		panelText(c, "Printing:", W - M - 130 - 70, H - M - PL_BUTTON_H - 30 + 11, PL_FONT_SYSTEM);
+	}
 	for (const QString &para : details().split('\n')) {
 		for (const QString &line : panelWrap(para, W - 2 * M, PL_FONT_VIEWS)) {
-			if (y < H - M - PL_BUTTON_H - 6) {
+			if (y < textBottom) {
 				panelText(c, line, M, y, PL_FONT_VIEWS, C_BLACK, W - 2 * M);
 			}
-			y += 12;
+			y += 14; /* room for Japanese text, taller than Latin */
 		}
 	}
 	d->host.paintControls(c, FACE);

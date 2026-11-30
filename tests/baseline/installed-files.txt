@@ -113,6 +113,7 @@
 {prefix}/libexec/zacos9/zacos9-parade
 {prefix}/libexec/zacos9/zacos9-release-disk
 {prefix}/libexec/zacos9/zacos9-rotate-boot
+{prefix}/libexec/zacos9/zacos9-services-helper
 {prefix}/libexec/zacos9/zacos9-setup-helper
 {prefix}/libexec/zacos9/zacos9-sharing-helper
 {prefix}/libexec/zacos9/zacos9-software-catalog
@@ -222,6 +223,7 @@
 {prefix}/share/polkit-1/actions/org.zacos9.mac-mount.policy
 {prefix}/share/polkit-1/actions/org.zacos9.memory.policy
 {prefix}/share/polkit-1/actions/org.zacos9.modules.policy
+{prefix}/share/polkit-1/actions/org.zacos9.services.policy
 {prefix}/share/polkit-1/actions/org.zacos9.setup.policy
 {prefix}/share/polkit-1/actions/org.zacos9.sharing.policy
 {prefix}/share/polkit-1/actions/org.zacos9.startupdisk.policy
@@ -233,6 +235,7 @@
 {prefix}/share/polkit-1/rules.d/50-zacos9-mount.rules
 {prefix}/share/polkit-1/rules.d/50-zacos9-power.rules
 {prefix}/share/polkit-1/rules.d/50-zacos9-printing.rules
+{prefix}/share/polkit-1/rules.d/50-zacos9-services.rules
 {prefix}/share/polkit-1/rules.d/50-zacos9-setup.rules
 {prefix}/share/polkit-1/rules.d/50-zacos9-sharing.rules
 {prefix}/share/polkit-1/rules.d/50-zacos9-startupdisk.rules

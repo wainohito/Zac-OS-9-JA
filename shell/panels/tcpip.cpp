@@ -19,6 +19,7 @@
  * nmcli. TODO: the layout is ours, from the HIG's controls and spacing and
  * the arrangement of the Mac OS 9 panel.
  */
+#include "services.h"
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDialog>
@@ -695,9 +696,31 @@ public:
 		m_info = PanelButton("Info…", QRect(0, 0, PL_BUTTON_MIN_W + 4, PL_BUTTON_H));
 		m_info.hint = "Shows this computer's addresses on the network.";
 		m_info.clicked = [this] { showInfo(); };
-		m_options = PanelButton("Options…", QRect(0, 0, PL_BUTTON_MIN_W + 16, PL_BUTTON_H));
+		m_options = PanelButton("Options…", QRect(0, 0, PL_BUTTON_MIN_W + 30, PL_BUTTON_H));
 		m_options.hint = "Sets IPv6, private Wi-Fi addresses and automatic connection.";
 		m_options.clicked = [this] { showOptions(); };
+		/* ZacOS 9 JA: ModemManager runs only while this is on (off in a
+		 * new installation; zacos9-services-helper). Not shown without the
+		 * helper. */
+		const zservices::State modem = zservices::state("modem");
+		m_hasModem = modem != zservices::State::Unknown;
+		m_modem = PanelCheckbox("Use mobile broadband modems", QPoint(0, 0));
+		m_modem.on = modem == zservices::State::On;
+		m_modem.hint = "Turns on the service for mobile broadband (USB or built-in cellular) modems. "
+			"While it's off, it doesn't run and takes no memory; turned on, it starts now and at every startup.";
+		m_modem.toggled = [this](bool on) {
+			m_modem.enabled = false;
+			update();
+			zservices::set(this, "modem", on, [this, on](bool ok, const QString &why) {
+				m_modem.enabled = true;
+				if (!ok) {
+					m_modem.on = !on;
+					Alert::ask((on ? tr9("Mobile broadband modems couldn’t be turned on. %1")
+						: tr9("Mobile broadband modems couldn’t be turned off. %1")).arg(why), "OK", "");
+				}
+				update();
+			});
+		};
 
 		refreshDevices();
 		selectDevice(m_devices.isEmpty() ? -1 : preferredDevice(), true);
@@ -810,7 +833,13 @@ private:
 		m_search.hint = "Domains tried after a short name, one per line.";
 		m_groupBottom = y + LIST_H + PL_GROUP_MARGIN;
 		m_statusBaseline = m_groupBottom + 18;
-		const int by = m_statusBaseline + 12;
+		int by = m_statusBaseline + 12;
+		m_host.checks.clear();
+		if (m_hasModem) {
+			m_modem.pos = QPoint(M + 2, by);
+			m_host.checks = { &m_modem };
+			by += 26;
+		}
 		m_info.rect.moveTopLeft(QPoint(M + 2, by));
 		m_options.rect.moveTopLeft(QPoint(W - M - 2 - m_options.rect.width(), by));
 		m_host.buttons = { &m_info, &m_options };
@@ -1317,6 +1346,8 @@ private:
 	PanelPopup m_via, m_network, m_configure;
 	PanelEdit m_ip, m_mask, m_router, m_dns, m_search;
 	PanelButton m_info, m_options;
+	PanelCheckbox m_modem;
+	bool m_hasModem = false;
 	int m_groupTop = 0, m_groupBottom = 0, m_statusBaseline = 0;
 	int m_rowTop[3] = {};
 };

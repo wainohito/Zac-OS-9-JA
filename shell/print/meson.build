@@ -20,6 +20,7 @@ test('printing',
     dependencies: [shell_files_dep, shell_common_dep, platinum_dep, qt6, wayland_client],
     build_by_default: false,
   ),
-  env: ['QT_QPA_PLATFORM=offscreen'],
+  # Printing as before the On / Off switch: no services helper.
+  env: ['QT_QPA_PLATFORM=offscreen', 'ZACOS9_SERVICES_HELPER=/nonexistent'],
   timeout: 60,
 )

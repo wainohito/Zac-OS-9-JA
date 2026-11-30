@@ -1,0 +1,86 @@
+#!/bin/sh
+# zacos9-services-helper: services that take memory all the time but only
+# some people use, turned on and off where they're used (ZacOS 9 JA):
+#
+#   printing  CUPS (the printing service, cups.socket and cups.path that
+#             start it on demand) and cups-browsed (network printers found
+#             by themselves). Printer Picker's Printing: On / Off.
+#   modem     ModemManager (mobile broadband modems for NetworkManager).
+#             TCP/IP's "Use mobile broadband modems".
+#
+#   zacos9-services-helper status           "printing on|off", "modem on|off"
+#   zacos9-services-helper printing on|off  as root (pkexec)
+#   zacos9-services-helper modem on|off     as root (pkexec)
+#
+# On: enabled and started at once, and at every start-up. Off: stopped,
+# and not started at start-up nor on demand (a disabled ModemManager loses
+# its D-Bus activation alias too). Both are off in a new installation
+# (the ISO hook, and the session package's postinst on a system with no
+# printer set up and no mobile broadband connection). Turning one on or off
+# here leaves $STATE_DIR/services-chosen, after which the postinst leaves
+# both as they are.
+set -eu
+STATE_DIR=${ZACOS9_STATE_DIR:-/var/lib/zacos9}
+
+SYSTEMCTL=${ZACOS9_SYSTEMCTL:-systemctl}
+
+units() {
+	case $1 in
+	printing) echo "cups.socket cups.path cups.service cups-browsed.service" ;;
+	modem) echo "ModemManager.service" ;;
+	*) echo "zacos9-services-helper: unknown service '$1'" >&2; exit 2 ;;
+	esac
+}
+
+# The units of those installed.
+present() {
+	for u in $(units "$1"); do
+		"$SYSTEMCTL" list-unit-files "$u" >/dev/null 2>&1 && echo "$u"
+	done
+	return 0
+}
+
+# On when its main unit is enabled (or started on demand): cups.socket or
+# cups.service for printing.
+state() {
+	for u in $(present "$1"); do
+		case $u in cups.path | cups-browsed.service) continue ;; esac
+		if [ "$("$SYSTEMCTL" is-enabled "$u" 2>/dev/null)" = enabled ]; then
+			echo on
+			return
+		fi
+	done
+	echo off
+}
+
+case ${1:-} in
+status)
+	echo "printing $(state printing)"
+	echo "modem $(state modem)"
+	;;
+printing | modem)
+	what=$1
+	list=$(present "$what")
+	if [ -z "$list" ]; then
+		echo "zacos9-services-helper: $what isn't installed" >&2
+		exit 3
+	fi
+	case ${2:-} in
+	on)
+		# shellcheck disable=SC2086
+		"$SYSTEMCTL" enable --now $list
+		mkdir -p "$STATE_DIR" && touch "$STATE_DIR/services-chosen"
+		;;
+	off)
+		# shellcheck disable=SC2086
+		"$SYSTEMCTL" disable --now $list
+		mkdir -p "$STATE_DIR" && touch "$STATE_DIR/services-chosen"
+		;;
+	*) echo "usage: zacos9-services-helper $what on|off" >&2; exit 2 ;;
+	esac
+	;;
+*)
+	echo "usage: zacos9-services-helper status | printing on|off | modem on|off" >&2
+	exit 2
+	;;
+esac

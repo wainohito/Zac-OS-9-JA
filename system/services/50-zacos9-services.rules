@@ -1,0 +1,11 @@
+// Administrators at the computer (in the sudo group, logged in on its
+// screen) may turn printing (CUPS) and mobile broadband modems
+// (ModemManager) on and off without a password: the helper only enables
+// or disables those services (/usr/libexec/zacos9/zacos9-services-helper).
+polkit.addRule(function(action, subject) {
+	if (action.id != "org.zacos9.services" ||
+			!(subject.local && subject.active && subject.isInGroup("sudo"))) {
+		return;
+	}
+	return polkit.Result.YES;
+});

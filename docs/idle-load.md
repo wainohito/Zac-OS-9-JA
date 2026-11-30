@@ -55,11 +55,22 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
 - **Menu bar gauges** (`docs/menubar-right-side.md`): redrawn only when
   what they show changed.
 
+- **Printing and mobile broadband modems** (`system/services`): CUPS
+  (`cups.socket`, `cups.path`, `cups.service`) with cups-browsed, and
+  ModemManager, are off in a new installation and turned on where they're
+  used: Printer Picker's Printing: Active / Inactive (the Chooser's AppleTalk
+  switch), and TCP/IP's Use mobile broadband modems. On: enabled and
+  started; off: disabled and stopped (ModemManager's D-Bus activation
+  alias goes with it). `zacos9-services-helper` does it as root through
+  pkexec (administrators at the computer, no password) and leaves
+  `/var/lib/zacos9/services-chosen`. The ISO hook turns both off and leaves
+  it too; the session package's postinst, on a system without it, turns
+  off printing unless a printer is set up in CUPS, and the modem service
+  unless NetworkManager has a gsm or cdma connection.
+
 ## Left as they are, for now
 
-- cups-browsed (network printers found by themselves), ModemManager
-  (mobile broadband), freshclam's daemon (ClamAV, a few MB): useful to
-  some.
+- freshclam's daemon (ClamAV, a few MB), only while the virus check is on.
 - PipeWire (0.4% of a core for its three processes, every device
   suspended) and the screen saver reaped only at the next idle update (a
   zombie, no memory).

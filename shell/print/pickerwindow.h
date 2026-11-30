@@ -6,6 +6,10 @@
  * File > Print uses; Create Desktop Printer puts it on the desktop; Print
  * Queue opens its window; Printer Settings adds and sets up printers
  * (system-config-printer, if installed).
+ *
+ * ZacOS 9 JA: Printing On / Off at the bottom right, as the Chooser's
+ * AppleTalk Active / Inactive: CUPS and cups-browsed run only while it's on
+ * (zacos9-services-helper; off in a new installation).
  */
 
 #include <QWidget>
@@ -41,6 +45,7 @@ private:
 	void choose(int row);
 	void openQueue();
 	void updateButtons();
+	void setPrinting(bool on);
 };
 
 /* The folder desktop printers go in: the Desktop (ZACOS9_DESKTOP_DIR in tests). */

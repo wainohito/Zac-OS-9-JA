@@ -227,6 +227,9 @@ usr/bin/zacos9-antivirus
 etc/xdg/autostart/zacos9-antivirus-watch.desktop
 usr/share/polkit-1/actions/org.zacos9.antivirus.policy
 usr/share/polkit-1/rules.d/50-zacos9-antivirus.rules
+usr/libexec/zacos9/zacos9-services-helper
+usr/share/polkit-1/actions/org.zacos9.services.policy
+usr/share/polkit-1/rules.d/50-zacos9-services.rules
 usr/share/applications/zacos9-antivirus.desktop
 usr/bin/zacos9-fontsettings
 usr/bin/zacos9-xim-connect
