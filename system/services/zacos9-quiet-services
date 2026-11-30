@@ -1,0 +1,66 @@
+#!/bin/sh
+# zacos9-quiet-services: services that come with ZacOS 9 JA's packages but
+# most people never use, off until chosen (ZacOS 9 JA). Run as root by the
+# zacos9-session postinst, and by the installation ISO at the end of the
+# installation (--installing), after every package is in.
+#
+#   File Sharing  winbind (a Windows domain member's), the Active Directory
+#                 server, and AppleTalk's printer server, Apple II boot
+#                 server, time server and IP gateway: always off, File
+#                 Sharing never uses them. Until File Sharing is set up
+#                 (/etc/zacos9/sharing.conf), its servers too; after, atalkd
+#                 only while Mac (AFP) sharing is on.
+#   printing      CUPS and cups-browsed, and ModemManager: off, through
+#   modem         zacos9-services-helper, unless a printer is set up or a
+#                 mobile broadband connection exists. Once: afterwards
+#                 services-chosen says they've been chosen. --installing
+#                 does it again (packages configured after ours turn their
+#                 services on).
+#
+# In the installer nothing runs under systemd: units are disabled, not
+# stopped. Some 20 MB of memory per service that runs for nothing.
+set -u
+SYSTEMCTL=${ZACOS9_SYSTEMCTL:-systemctl}
+STATE_DIR=${ZACOS9_STATE_DIR:-/var/lib/zacos9}
+ETC=${ZACOS9_ETC:-/etc}
+HELPER=${ZACOS9_SERVICES_HELPER:-/usr/libexec/zacos9/zacos9-services-helper}
+if [ -n "${ZACOS9_SYSTEMD_RUNNING+set}" ]; then
+	running=$ZACOS9_SYSTEMD_RUNNING
+elif [ -d /run/systemd/system ]; then
+	running=yes
+else
+	running=
+fi
+now=
+[ -n "$running" ] && now=--now
+installing=
+[ "${1:-}" = --installing ] && installing=yes
+
+off() {
+	for unit in "$@"; do
+		"$SYSTEMCTL" list-unit-files "$unit.service" >/dev/null 2>&1 || continue
+		# shellcheck disable=SC2086
+		"$SYSTEMCTL" disable $now --quiet "$unit.service" 2>/dev/null || true
+	done
+}
+
+off winbind samba-ad-dc papd a2boot timelord macipgw
+if [ -e "$ETC/zacos9/sharing.conf" ]; then
+	grep -q '^afp=yes' "$ETC/zacos9/sharing.conf" 2>/dev/null || off atalkd
+else
+	off smbd nmbd wsdd2 netatalk atalkd
+fi
+
+if [ -z "$installing" ] && [ -e "$STATE_DIR/services-chosen" ]; then
+	exit 0
+fi
+if [ -x "$HELPER" ]; then
+	if ! grep -qs '^<\(Default\)\?Printer ' "$ETC/cups/printers.conf"; then
+		"$HELPER" printing off >/dev/null 2>&1 || true
+	fi
+	if ! grep -qsE '^type=(gsm|cdma)' "$ETC"/NetworkManager/system-connections/*; then
+		"$HELPER" modem off >/dev/null 2>&1 || true
+	fi
+fi
+mkdir -p "$STATE_DIR" && touch "$STATE_DIR/services-chosen"
+exit 0

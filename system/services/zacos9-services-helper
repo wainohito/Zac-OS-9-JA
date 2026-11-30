@@ -23,6 +23,14 @@ set -eu
 STATE_DIR=${ZACOS9_STATE_DIR:-/var/lib/zacos9}
 
 SYSTEMCTL=${ZACOS9_SYSTEMCTL:-systemctl}
+# Started and stopped at once where systemd runs; in the installer (a
+# chroot, no systemd) only enabled or disabled.
+now=--now
+if [ -n "${ZACOS9_SYSTEMD_RUNNING+set}" ]; then
+	[ -n "$ZACOS9_SYSTEMD_RUNNING" ] || now=
+elif [ ! -d /run/systemd/system ]; then
+	now=
+fi
 
 units() {
 	case $1 in
@@ -68,12 +76,12 @@ printing | modem)
 	case ${2:-} in
 	on)
 		# shellcheck disable=SC2086
-		"$SYSTEMCTL" enable --now $list
+		"$SYSTEMCTL" enable $now $list
 		mkdir -p "$STATE_DIR" && touch "$STATE_DIR/services-chosen"
 		;;
 	off)
 		# shellcheck disable=SC2086
-		"$SYSTEMCTL" disable --now $list
+		"$SYSTEMCTL" disable $now $list
 		mkdir -p "$STATE_DIR" && touch "$STATE_DIR/services-chosen"
 		;;
 	*) echo "usage: zacos9-services-helper $what on|off" >&2; exit 2 ;;

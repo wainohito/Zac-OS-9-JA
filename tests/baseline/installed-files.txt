@@ -111,6 +111,7 @@
 {prefix}/libexec/zacos9/zacos9-memory-reserve
 {prefix}/libexec/zacos9/zacos9-modules-helper
 {prefix}/libexec/zacos9/zacos9-parade
+{prefix}/libexec/zacos9/zacos9-quiet-services
 {prefix}/libexec/zacos9/zacos9-release-disk
 {prefix}/libexec/zacos9/zacos9-rotate-boot
 {prefix}/libexec/zacos9/zacos9-services-helper

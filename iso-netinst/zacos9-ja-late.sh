@@ -33,6 +33,11 @@ if ! in-target dpkg-query -W -f='${Status}' zacos9 2>/dev/null | grep -q "ok ins
 	fi
 	rm -rf /target/var/tmp/zacos9-ja
 fi
+# The services nobody has chosen yet off (printing, the modem, File
+# Sharing's servers): once everything is configured, as some packages
+# are configured after ours and turn theirs on.
+in-target /usr/libexec/zacos9/zacos9-quiet-services --installing ||
+	note "the unused services could not be turned off"
 rm -f /target/etc/apt/sources.list.d/zacos9-ja-install.list
 rm -rf /target/var/lib/zacos9-ja
 in-target apt-get -q update >/dev/null 2>&1 || true

@@ -190,6 +190,9 @@ disk.
 
 - `grant_rawio` for the optional SheepShaver;
 - `guest_seat` (the Users panel's Guest account);
+- `quiet_services`: `/usr/libexec/zacos9/zacos9-quiet-services`, which
+  turns off the services nobody has chosen yet (File Sharing's servers,
+  printing, the mobile broadband modem service; `docs/idle-load.md`);
 - nothing else.
 
 `zacos9-session.triggers`:

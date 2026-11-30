@@ -31,60 +31,22 @@ guest_seat() {
 	done
 }
 
-# ZacOS 9 JA: Debian starts Samba and Netatalk as soon as they are installed,
-# so a system given these packages with apt (not the ISO, whose build hook
-# turns them off) served files and took memory before anyone chose File
-# Sharing, and nmbd held up every start-up by several seconds. Until File
-# Sharing has been set up (/etc/zacos9/sharing.conf, written by its helper),
-# the servers stay off; after that the helper starts and stops them.
-sharing_off_until_chosen() {
-	[ -d /run/systemd/system ] || return 0
-	# ZacOS 9 JA: what come with them and File Sharing never uses, off
-	# whatever it is set to: winbind (a Windows domain member's), the Active
-	# Directory server, and AppleTalk's printer server, Apple II boot server,
-	# time server and IP gateway. Some 20 MB of memory, running for nothing.
-	for unit in winbind samba-ad-dc papd a2boot timelord macipgw; do
-		systemctl list-unit-files "$unit.service" >/dev/null 2>&1 || continue
-		systemctl disable --now --quiet "$unit.service" 2>/dev/null || true
-	done
-	if [ -e /etc/zacos9/sharing.conf ]; then
-		# Set up already: atalkd runs only while Mac (AFP) sharing is on.
-		grep -q '^afp=yes' /etc/zacos9/sharing.conf 2>/dev/null ||
-			systemctl disable --now --quiet atalkd.service 2>/dev/null || true
-		return 0
-	fi
-	for unit in smbd nmbd samba-ad-dc wsdd2 netatalk atalkd; do
-		systemctl list-unit-files "$unit.service" >/dev/null 2>&1 || continue
-		systemctl disable --now --quiet "$unit.service" 2>/dev/null || true
-	done
-}
-
-# ZacOS 9 JA: printing (CUPS, cups-browsed) and mobile broadband modems
-# (ModemManager) start off: Printer Picker and TCP/IP turn them on. Once,
-# and not where they're in use: a printer set up in CUPS keeps printing on,
-# a mobile broadband connection keeps the modem service. The helper leaves
-# services-chosen when someone turns one on or off (and the ISO hook does,
-# having turned both off): from then on they're left as they are.
-services_off_by_default() {
-	[ -d /run/systemd/system ] || return 0
-	[ -e /var/lib/zacos9/services-chosen ] && return 0
-	helper=/usr/libexec/zacos9/zacos9-services-helper
-	[ -x "$helper" ] || return 0
-	if ! grep -qs '^<\(Default\)\?Printer ' /etc/cups/printers.conf; then
-		"$helper" printing off >/dev/null 2>&1 || true
-	fi
-	if ! grep -qsE '^type=(gsm|cdma)' /etc/NetworkManager/system-connections/*; then
-		"$helper" modem off >/dev/null 2>&1 || true
-	fi
-	mkdir -p /var/lib/zacos9 && touch /var/lib/zacos9/services-chosen
+# ZacOS 9 JA: Debian starts Samba, Netatalk, CUPS and ModemManager as soon
+# as they're installed. Until someone chooses File Sharing, printing or a
+# mobile broadband modem, they stay off (zacos9-quiet-services says which
+# and when). It used to do nothing without a running systemd, so in the
+# installer, where ZacOS 9 JA is installed, they were all left on.
+quiet_services() {
+	script=/usr/libexec/zacos9/zacos9-quiet-services
+	[ -x "$script" ] || return 0
+	"$script" || true
 }
 
 case "$1" in
 	configure)
 		grant_rawio
 		guest_seat
-		sharing_off_until_chosen
-		services_off_by_default
+		quiet_services
 		;;
 	triggered)
 		grant_rawio

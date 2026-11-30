@@ -38,8 +38,8 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
   `vm.min_free_kbytes` (66 MB at 8 GB, 11 MB otherwise), and "used" grew by
   some 125 MB with it. It goes back to the kernel's own formula,
   sqrt(KB × 16), never raised; `/etc/sysctl.d` still wins.
-- **File Sharing's servers** (`debian/zacos9-session.postinst`, the ISO
-  hook, `zacos9-sharing-helper`): winbind, samba-ad-dc, and AppleTalk's
+- **File Sharing's servers** (`system/services/zacos9-quiet-services`, the
+  ISO hook, `zacos9-sharing-helper`): winbind, samba-ad-dc, and AppleTalk's
   papd, a2boot, timelord and macipgw, which File Sharing never uses, are
   off; atalkd runs only while Mac (AFP) sharing is on. About 20 MB.
 - **Xwayland at login** (`session/zacos9-fcitx-autostart`,
@@ -64,9 +64,17 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
   alias goes with it). `zacos9-services-helper` does it as root through
   pkexec (administrators at the computer, no password) and leaves
   `/var/lib/zacos9/services-chosen`. The ISO hook turns both off and leaves
-  it too; the session package's postinst, on a system without it, turns
-  off printing unless a printer is set up in CUPS, and the modem service
-  unless NetworkManager has a gsm or cdma connection.
+  it too; `zacos9-quiet-services` (the session package's postinst), on a
+  system without it, turns off printing unless a printer is set up in
+  CUPS, and the modem service unless NetworkManager has a gsm or cdma
+  connection.
+- **In the installer** (`iso-netinst/zacos9-ja-late.sh`): Debian's
+  installer configures packages in a chroot with no systemd running. The
+  postinst used to skip everything there, so the netinst ISO left all of
+  these services on. `zacos9-quiet-services` and the helper now disable
+  without stopping when systemd isn't running, and the installer's last
+  step runs `zacos9-quiet-services --installing` once every package is in,
+  since CUPS and others may be configured after ours and turn themselves on.
 
 ## Left as they are, for now
 
