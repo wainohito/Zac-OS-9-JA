@@ -24,7 +24,7 @@ namespace {
 const char *const SHIPPED[] = { "Nimbus Sans", "Nimbus Roman", "Nimbus Mono PS", "P052", "C059",
 	"Standard Symbols PS", "Z003", "Linux Libertine O", "DejaVu Sans", "DejaVu Sans Mono",
 	"Liberation Sans", "Liberation Serif", "Liberation Mono", "Comic Neue", "ZacOS 9 System",
-	"ZacOS 9 Views", "Noto Sans CJK JP", "Noto Serif CJK JP", "Noto Sans Mono CJK JP", "Noto Sans Arabic" };
+	"ZacOS 9 Views", "Noto Sans CJK JP", "Noto Serif CJK JP", "Noto Sans Mono CJK JP", "VL Gothic", "Noto Sans Arabic" };
 
 QString systemRoot() {
 	const QByteArray env = qgetenv("ZACOS9_FONTS_ROOT");
@@ -106,7 +106,9 @@ bool requiredFace(const QString &family, const QString &style) {
 	if (family == QLatin1String("Noto Sans CJK JP")) {
 		return style == QLatin1String("Regular") || style == QLatin1String("Bold");
 	}
-	return family == QLatin1String("DejaVu Sans");
+	/* ZacOS 9 JA: the Terminal's font (shell/terminal), which it falls
+	 * back from only when it isn't installed. */
+	return family == QLatin1String("DejaVu Sans") || family == QLatin1String("VL Gothic");
 }
 
 QList<FontFace> installedFaces(bool packages) {

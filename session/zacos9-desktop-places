@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Register ZacOS save locations without moving or exposing system files,
-and offer Bloodhound on the Desktop once."""
+and offer Bloodhound (and, in ZacOS 9 JA, the web browsers) on the Desktop
+once."""
 
 import fcntl
 import os
@@ -10,7 +11,17 @@ import sys
 import tempfile
 
 
-SHORTCUTS_VERSION = 1
+SHORTCUTS_VERSION = 2
+
+# The Desktop's shortcuts: (the version that added it, its desktop entry,
+# its name on the Desktop, whether the marker waits for it). Version 2,
+# ZacOS 9 JA ja9: the web browsers its installer puts in (Firefox ESR,
+# Chromium), if they are there; one not installed isn't waited for.
+SHORTCUTS = [
+    (1, "zacos9-bloodhound.desktop", "Bloodhound (Search)", True),
+    (2, "firefox-esr.desktop", "Firefox", False),
+    (2, "chromium.desktop", "Chromium", False),
+]
 
 
 def find_desktop_file(name, data):
@@ -27,7 +38,8 @@ def find_desktop_file(name, data):
 
 
 def seed_desktop_shortcuts(desktop, config, data):
-    """Put Bloodhound on the Desktop once, as the Zac menu seeds its items.
+    """Put Bloodhound and the browsers on the Desktop once, as the Zac menu
+    seeds its items: each shortcut newer than the marker's version.
 
     The marker is written even when the user already has an item of that
     name, and after the first run a shortcut the user removes stays
@@ -39,17 +51,22 @@ def seed_desktop_shortcuts(desktop, config, data):
         seeded = 0
     if seeded >= SHORTCUTS_VERSION:
         return
-    target = find_desktop_file("zacos9-bloodhound.desktop", data)
-    if target is None:
-        return  # installed later; the next login tries again
-    shortcut = desktop / "Bloodhound (Search)"
-    if not shortcut.exists() and not shortcut.is_symlink():
-        try:
-            shortcut.symlink_to(target.resolve())
-        except OSError as error:
-            print(f"zacos9-desktop-places: could not add the Bloodhound shortcut: {error}",
-                  file=sys.stderr)
-            return
+    for version, entry, name, wait in SHORTCUTS:
+        if version <= seeded:
+            continue
+        target = find_desktop_file(entry, data)
+        if target is None:
+            if wait:
+                return  # installed later; the next login tries again
+            continue
+        shortcut = desktop / name
+        if not shortcut.exists() and not shortcut.is_symlink():
+            try:
+                shortcut.symlink_to(target.resolve())
+            except OSError as error:
+                print(f"zacos9-desktop-places: could not add the {name} shortcut: {error}",
+                      file=sys.stderr)
+                return
     write_atomic(marker, f"{SHORTCUTS_VERSION}\n")
 
 

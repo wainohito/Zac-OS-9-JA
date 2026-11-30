@@ -55,6 +55,27 @@ class DesktopPlaces(unittest.TestCase):
         self.assertEqual(self.run_helper().returncode, 0)
         self.assertFalse(shortcut.exists())
 
+    def test_browsers(self):
+        # ZacOS 9 JA: Firefox and Chromium on the Desktop too, when they're
+        # installed; one that isn't doesn't hold up the others or the marker.
+        firefox = self.applications / "firefox-esr.desktop"
+        firefox.write_text("[Desktop Entry]\nName=Firefox ESR\n")
+        self.assertEqual(self.run_helper().returncode, 0)
+        desktop = self.home / "Desktop"
+        self.assertEqual((desktop / "Firefox").resolve(), firefox.resolve())
+        self.assertFalse((desktop / "Chromium").exists())
+        self.assertEqual((self.config / "zacos9/desktop-shortcuts").read_text(), "2\n")
+        # Someone who had version 1 (Bloodhound) gets the browsers once.
+        (desktop / "Firefox").unlink()
+        (self.config / "zacos9/desktop-shortcuts").write_text("1\n")
+        (desktop / "Bloodhound (Search)").unlink()
+        self.assertEqual(self.run_helper().returncode, 0)
+        self.assertTrue((desktop / "Firefox").is_symlink())
+        self.assertFalse((desktop / "Bloodhound (Search)").exists())
+        (desktop / "Firefox").unlink()
+        self.assertEqual(self.run_helper().returncode, 0)
+        self.assertFalse((desktop / "Firefox").exists())
+
     def test_custom_desktop_and_existing_bookmarks(self):
         desktop = self.home / "My Desktop #1"
         dirs = self.config / "user-dirs.dirs"

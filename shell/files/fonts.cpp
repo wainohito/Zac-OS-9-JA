@@ -136,6 +136,7 @@ const QStringList &fontMacFamilies() {
 		"Noto Sans CJK JP",    /* Osaka; lib/text.c falls back to it */
 		"Noto Serif CJK JP",   /* Heisei Mincho */
 		"Noto Sans Mono CJK JP", /* Osaka-Mono */
+		"VL Gothic",           /* ZacOS 9 JA: the Terminal's own */
 		"Noto Sans Arabic",    /* Arabic; lib/shaping.c shapes it */
 	};
 	return families;

@@ -10,8 +10,9 @@ by Appearance ▸ Fonts ▸ Font Manager….
 rejects every font, then accepts back:
 
 1. what the desktop draws with, always: ZacOS 9 System and Views, DejaVu
-   Sans, and Noto Sans CJK JP at weights 80 and 200 (Regular and Bold; its
-   other weights are also named "Regular", so it goes by weight);
+   Sans, Noto Sans CJK JP at weights 80 and 200 (Regular and Bold; its
+   other weights are also named "Regular", so it goes by weight), and VL
+   Gothic, the Terminal's default (`fonts-vlgothic`, a dependency);
 2. `~/.config/zacos9/fonts-chosen.conf`, written by the panel from
    `fonts-chosen.json` — each chosen face by its **file and index**
    (a face carries several family and style names: Noto Sans CJK KR Thin

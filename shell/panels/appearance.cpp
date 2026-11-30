@@ -600,7 +600,8 @@ static bool terminalReady(const QString &family) {
 
 void AppearancePanel::loadTerminalFamilies() {
 	m_termFamilyIds = { QString() };
-	QStringList names = { "Default (monospace)" };
+	QStringList names = { QFontDatabase::families().contains("VL Gothic") ? "Default (VL Gothic)"
+		: "Default (monospace)" };
 	QStringList families = monospacedFamilies();
 	for (const QString &family : QFontDatabase::families()) {
 		/* Qt also lists a family once per foundry ("Nimbus Mono PS [urw]"):

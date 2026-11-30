@@ -11806,3 +11806,6 @@ msgstr "携帯回線のモデムを入にできませんでした。%1"
 
 msgid "Mobile broadband modems couldn’t be turned off. %1"
 msgstr "携帯回線のモデムを切にできませんでした。%1"
+
+msgid "Default (VL Gothic)"
+msgstr "デフォルト（VL ゴシック）"
