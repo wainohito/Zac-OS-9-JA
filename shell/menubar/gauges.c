@@ -5,7 +5,9 @@
  * - CPU: a bar per core, filled from the bottom as busy as the core was
  *   over the last second (/proc/stat), in the accent colour.
  * - Network: what came in and went out over the last second, all
- *   interfaces but loopback (/proc/net/dev), as "↓1.2M ↑34K".
+ *   interfaces but loopback (/proc/net/dev), as "↓1.2M ↑34K": each figure
+ *   in a field of fixed width, a digit to a column of its own (as figures
+ *   in a monospaced font), so the arrows and the units stay put.
  *
  * Each is a menu: the figures, then Pedigree or WhiteGate's live
  * connections. They are read once a second (main.c's gauge timer, only
@@ -21,6 +23,7 @@
 #include "menubar.h"
 #include "menudraw.h"
 #include "settings.h"
+#include "text.h"
 
 #define MAX_CORES 256
 
@@ -181,10 +184,11 @@ static void draw_cpu(void) {
 	}
 }
 
-/* 0, 950, 12K, 1.2M: short enough for the bar. */
+/* 0B, 950B, 12K, 1.2M: short enough for the bar, and always a unit at
+ * the end (the fields line up on it). */
 static void short_rate(double bytes, char *out, size_t size) {
 	if (bytes < 1000) {
-		snprintf(out, size, "%.0f", bytes);
+		snprintf(out, size, "%.0fB", bytes);
 	} else if (bytes < 10e3) {
 		snprintf(out, size, "%.1fK", bytes / 1e3);
 	} else if (bytes < 1e6) {
@@ -196,6 +200,93 @@ static void short_rate(double bytes, char *out, size_t size) {
 	} else {
 		snprintf(out, size, "%.1fG", bytes / 1e9);
 	}
+}
+
+/* The network title in pieces at fixed places: an arrow, then a field as
+ * wide as the widest figure ("888K"), the figure's characters laid in from
+ * the field's right edge: the unit in a column as wide as the widest unit,
+ * each digit in a column as wide as the widest digit (centred), the point
+ * in its own. So the arrows never move, nor the units, and a figure's
+ * digits only as many places as it has. */
+#define CELL_GAP 1   /* between characters */
+#define FIELD_GAP 6  /* between the first figure and the second arrow */
+#define ARROW_GAP 3  /* between an arrow and its field */
+
+struct glyph_widths {
+	int digit, point, unit, arrow;
+};
+
+static int ink_w(const struct plat_text *t) {
+	return t && t->ink_l >= 0 ? t->ink_r - t->ink_l + 1 : 0;
+}
+
+static int widest(const char *const *texts, int n) {
+	int w = 0;
+	for (int i = 0; i < n; i++) {
+		struct plat_text *t = text_render(texts[i], 100000 /* no limit */);
+		const int iw = ink_w(t);
+		w = iw > w ? iw : w;
+		text_destroy(t);
+	}
+	return w;
+}
+
+static struct glyph_widths glyph_widths(void) {
+	static const char *const digits[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+	static const char *const units[] = { "B", "K", "M", "G" };
+	static const char *const point[] = { "." };
+	static const char *const arrows[] = { "↓", "↑" };
+	return (struct glyph_widths){
+		.digit = widest(digits, 10),
+		.point = widest(point, 1),
+		.unit = widest(units, 4),
+		.arrow = widest(arrows, 2),
+	};
+}
+
+static void add_cell(struct mb_menu *m, const char *s, int x, int width) {
+	struct plat_text *t = text_render(s, 100000 /* no limit */);
+	if (!t || m->n_cells >= MBAR_CELLS) {
+		text_destroy(t);
+		return;
+	}
+	m->cells[m->n_cells] = t;
+	m->cell_x[m->n_cells] = x + (width - ink_w(t)) / 2;
+	m->n_cells++;
+}
+
+/* The field's width: three digits and a unit ("888K"), the widest. */
+static int field_w(const struct glyph_widths *w) {
+	return 3 * (w->digit + CELL_GAP) + w->unit;
+}
+
+/* The figure's characters from the field's right edge (x + field_w). */
+static void add_field(struct mb_menu *m, const char *figure, int x, const struct glyph_widths *w) {
+	int right = x + field_w(w);
+	for (int i = (int)strlen(figure) - 1; i >= 0; i--) {
+		const char c = figure[i];
+		const int cw = c >= '0' && c <= '9' ? w->digit : c == '.' ? w->point : w->unit;
+		right -= cw;
+		const char s[2] = { c, 0 };
+		add_cell(m, s, right, cw);
+		right -= CELL_GAP;
+	}
+}
+
+static void network_cells(struct mb_menu *m, const char *down, const char *up) {
+	const struct glyph_widths w = glyph_widths();
+	if (w.digit <= 0) {
+		return; /* no text: the plain title */
+	}
+	int x = 0;
+	add_cell(m, "↓", x, w.arrow);
+	x += w.arrow + ARROW_GAP;
+	add_field(m, down, x, &w);
+	x += field_w(&w) + FIELD_GAP;
+	add_cell(m, "↑", x, w.arrow);
+	x += w.arrow + ARROW_GAP;
+	add_field(m, up, x, &w);
+	m->cells_w = x + field_w(&w);
 }
 
 /* 1.2 MB/s in the menu. */
@@ -241,6 +332,7 @@ int gauges_add(struct mb_menu *menus, int *n) {
 	if (gauges_cpu_shown()) {
 		draw_cpu();
 		struct mb_menu *m = menus_new_menu(menus, n, NULL);
+		m->id = "cpu";
 		m->icon = cpu_icon;
 		char line[96];
 		snprintf(line, sizeof(line), _("CPU: %d%% (%d cores)"), (int)(load_all * 100 + 0.5), cores);
@@ -259,6 +351,8 @@ int gauges_add(struct mb_menu *menus, int *n) {
 		short_rate(tx_rate, up, sizeof(up));
 		snprintf(title, sizeof(title), "↓%s ↑%s", down, up);
 		struct mb_menu *m = menus_new_menu(menus, n, title);
+		m->id = "network";
+		network_cells(m, down, up);
 		char rate[32], line[96];
 		long_rate(rx_rate, rate, sizeof(rate));
 		snprintf(line, sizeof(line), _("Receiving: %s"), rate);

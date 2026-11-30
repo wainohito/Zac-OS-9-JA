@@ -124,6 +124,9 @@ static void icon_columns(const uint32_t *icon, int *first, int *last) {
 }
 
 static int title_width(const struct mbar_title *t) {
+	if (t->n_cells > 0) {
+		return t->cells_w;
+	}
 	if (t->icon && t->compact) {
 		int first, last;
 		icon_columns(t->icon, &first, &last);
@@ -284,6 +287,11 @@ void mbar_paint_titles_themed(struct pl_canvas *c, const struct mbar_title *titl
 			const int w = ink_width(t->text);
 			pl_text(c, t->text, t->ink_l + (t->ink_r - t->ink_l + 1 - w) / 2, MBAR_BASELINE,
 				C_WHITE);
+		} else if (t->n_cells > 0) {
+			for (int k = 0; k < t->n_cells; k++) {
+				pl_text(c, t->cells[k], t->ink_l + t->cell_x[k], MBAR_BASELINE,
+					hi ? selected : t->dimmed ? dimmed : text);
+			}
 		} else {
 			pl_text(c, t->text, t->ink_l, MBAR_BASELINE,
 				hi ? selected : t->dimmed ? dimmed : text);

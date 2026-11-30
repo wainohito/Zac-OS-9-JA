@@ -45,6 +45,8 @@ extern "C" {
 #define MENU_SWATCH 10         /* square, outlined in the text color */
 #define MENU_SWATCH_ADVANCE 15 /* text moves right by this much */
 
+#define MBAR_CELLS 12
+
 struct mbar_title {
 	const struct plat_text *text; /* text title, or */
 	const uint32_t *icon;         /* MBAR_ICON_W × MBAR_ICON_H ARGB icon title */
@@ -61,6 +63,13 @@ struct mbar_title {
 	 * WhiteGate): highlighted MBAR_COMPACT_PAD past what shows. */
 	bool compact;
 	int icon_off;     /* blank columns at the icon's left, when compact */
+	/* ZacOS 9 JA: a title in pieces, each at its own place (the network
+	 * gauge's arrows and figures, which stay put as the figures change):
+	 * piece i's ink starts cell_x[i] from the title's left, and the title
+	 * is cells_w wide. Drawn instead of text when n_cells > 0. */
+	const struct plat_text *cells[MBAR_CELLS];
+	int cell_x[MBAR_CELLS];
+	int n_cells, cells_w;
 };
 
 /* Lay titles out left to right from the left screen edge (an icon title

@@ -153,11 +153,18 @@ static struct {
 	double handle_x;
 	/* Option, from the keyboard we have while a menu is open. */
 	uint32_t option_mask, mods;
+	/* ZacOS 9 JA: a right-side title being moved (menus_move_right): one
+	 * with a menu once Option is down while its menu is held open, one
+	 * without (the clock, Sticky Keys) once dragged 6 px. -1 when none. */
+	int drag_index;
+	bool dragging;
+	double drag_x;
 
 	int clock_fd, blink_fd, gauge_fd;
 	bool running;
 } g = {
 	.scale = 1, .open_index = -1, .selected = -1, .sub_parent = -1, .sub_selected = -1,
+	.drag_index = -1,
 	.clock_fd = -1, .blink_fd = -1, .gauge_fd = -1,
 };
 
@@ -325,6 +332,9 @@ static void paint_bar(struct bar *b, const struct mb_bar *model) {
 	const bool here = b == g.active;
 	int hl = here && g.open_side == SIDE_LEFT ? g.open_index : -1;
 	int hr = here && g.open_side == SIDE_RIGHT ? g.open_index : -1;
+	if (here && g.dragging && model == &g.model) {
+		hr = g.drag_index; /* the title being moved, highlighted */
+	}
 	mbar_paint_titles_themed(&c, model->left_titles, model->n_left, hl, pl_accent_current(), pal);
 	mbar_paint_titles_themed(&c, model->right_titles, model->n_right, hr, pl_accent_current(), pal);
 	present_at(b->surface, b->viewport, &c, 0, 0, b->scale, b->quarters);
@@ -683,7 +693,7 @@ static void activate(struct bar *b) {
 
 void menubar_apps_changed(void) {
 	/* Never reshuffle menus under the user's pointer. */
-	if (g.open_index >= 0) {
+	if (g.open_index >= 0 || g.drag_index >= 0) {
 		g.rebuild_pending = true;
 	} else if (any_configured()) {
 		rebuild();
@@ -832,7 +842,56 @@ static void blink_tick(void) {
 	g.chosen.arg = NULL;
 }
 
+/* A title being moved: past the middle of the next movable title over,
+ * it takes that one's place. */
+static void drag_moved(void) {
+	if (!g.dragging) {
+		if (g.px - g.drag_x > -6 && g.px - g.drag_x < 6) {
+			return;
+		}
+		g.dragging = true;
+	}
+	for (;;) {
+		const struct mbar_title *t = g.model.right_titles;
+		const int i = g.drag_index;
+		int to = -1;
+		if (i > 0 && menus_movable(&g.model, i - 1) &&
+				g.px < (t[i - 1].hi_l + t[i - 1].hi_r) / 2.0) {
+			to = i - 1;
+		} else if (menus_movable(&g.model, i + 1) &&
+				g.px > (t[i + 1].hi_l + t[i + 1].hi_r) / 2.0) {
+			to = i + 1;
+		}
+		if (to < 0) {
+			break;
+		}
+		menus_move_right(&g.model, i, to, g.width);
+		g.drag_index = to;
+	}
+	draw_bar();
+}
+
+/* Option went down while a right-side menu is held open: move its title
+ * instead (the menu closes; the button is still down). */
+static void maybe_start_drag(void) {
+	if (g.drag_index >= 0 || !g.button_down || g.open_side != SIDE_RIGHT ||
+			!g.option_mask || !(g.mods & g.option_mask) ||
+			!menus_movable(&g.model, g.open_index)) {
+		return;
+	}
+	const int index = g.open_index;
+	close_menu();
+	g.drag_index = index;
+	g.drag_x = g.px;
+	g.dragging = true;
+	draw_bar();
+}
+
 static void pointer_moved(void) {
+	if (g.drag_index >= 0) {
+		drag_moved();
+		return;
+	}
 	if (g.open_index < 0 || g.blinks_left > 0) {
 		return;
 	}
@@ -897,11 +956,14 @@ static void pointer_pressed(void) {
 		g.handle_x = g.px;
 		return;
 	}
-	if (g.open_index < 0 && !on_title && g.py < MBAR_HEIGHT && g.model.has_clock &&
-			mbar_title_at(g.model.right_titles + g.model.n_gauges, 1, (int)g.px) == 0) {
-		/* The clock: a click flips between time and date. */
-		menus_toggle_clock();
-		rebuild();
+	const int plain = g.py < MBAR_HEIGHT
+		? mbar_title_at(g.model.right_titles, g.model.n_right, (int)g.px) : -1;
+	if (g.open_index < 0 && !on_title && menus_movable(&g.model, plain)) {
+		/* The clock or Sticky Keys (no menu): dragged, it moves; the
+		 * clock clicked flips between time and date (pointer_released). */
+		g.drag_index = plain;
+		g.drag_x = g.px;
+		g.dragging = false;
 		return;
 	}
 	if (g.open_index < 0) {
@@ -914,6 +976,7 @@ static void pointer_pressed(void) {
 		if (on_title && (side == SIDE_LEFT ? g.model.left[index].n : g.model.right[index].n)) {
 			g.button_down = true;
 			open_menu(side, index);
+			maybe_start_drag(); /* Option already down (a menu was open) */
 		}
 		return;
 	}
@@ -932,6 +995,7 @@ static void pointer_pressed(void) {
 		} else {
 			g.button_down = true;
 			open_menu(side, index);
+			maybe_start_drag();
 		}
 	} else if (item_under_pointer() >= 0 || sub_item_under_pointer() >= 0) {
 		g.button_down = true;
@@ -959,6 +1023,19 @@ static bool tear_off_pack(void) {
 }
 
 static void pointer_released(void) {
+	if (g.drag_index >= 0) {
+		const bool moved = g.dragging;
+		const bool clock = g.drag_index == menus_right_index(&g.model, "clock");
+		g.drag_index = -1;
+		g.dragging = false;
+		if (moved) {
+			menus_save_order(&g.model); /* desktop.conf: rebuilt from there */
+		} else if (clock) {
+			menus_toggle_clock(); /* a click flips between time and date */
+		}
+		rebuild();
+		return;
+	}
 	if (g.handle_down) {
 		/* Dragged left, the name shows; right, it hides; a click switches. */
 		g.handle_down = false;
@@ -1203,6 +1280,7 @@ static void kb_key(void *data, struct wl_keyboard *k, uint32_t serial, uint32_t 
 static void kb_modifiers(void *data, struct wl_keyboard *k, uint32_t serial,
 		uint32_t depressed, uint32_t latched, uint32_t locked, uint32_t group) {
 	g.mods = depressed | latched | locked;
+	maybe_start_drag();
 }
 
 static void kb_repeat_info(void *data, struct wl_keyboard *k, int32_t rate, int32_t delay) {

@@ -109,6 +109,15 @@ struct mb_menu {
 	struct mb_item items[MAX_ITEMS];
 	int n;
 	struct plat_text *title_text;
+	/* ZacOS 9 JA: the title in pieces at fixed places instead (mbar_title's
+	 * cells), owned here: the network gauge. */
+	struct plat_text *cells[MBAR_CELLS];
+	int cell_x[MBAR_CELLS];
+	int n_cells, cells_w;
+	/* The right side's titles the user can move (Option-drag, or just a
+	 * drag for those with no menu): "cpu", "network", "clock", "sticky",
+	 * "keyboard", "input", "whitegate". NULL for the rest. */
+	const char *id;
 };
 
 /* The menus currently on the bar, rebuilt when the front app changes. */
@@ -119,10 +128,26 @@ struct mb_bar {
 	 * keyboard, input method, WhiteGate, Application menu */
 	struct mb_menu right[8];
 	int n_right;
-	int n_gauges;                      /* right[0..n_gauges-1] are the gauges */
-	bool has_clock;                    /* right[n_gauges] is the clock */
+	int n_gauges;                      /* how many gauges are on the bar */
+	bool has_clock;
 	struct mbar_title left_titles[MAX_TITLES], right_titles[8];
 };
+
+/* ZacOS 9 JA: the order of the right side's titles, desktop.conf
+ * menubar-order (their ids, comma separated; one not named stays after the
+ * one it followed). The Application menu stays last. */
+/* The index of the title with that id on the right, or -1. */
+int menus_right_index(const struct mb_bar *bar, const char *id);
+/* Whether right[i] can be moved. */
+bool menus_movable(const struct mb_bar *bar, int i);
+/* Moves right[from] to where right[to] is (both movable), the titles
+ * between shifting over, and lays the right side out again. */
+void menus_move_right(struct mb_bar *bar, int from, int to, int screen_w);
+/* Writes the right side's order now to menubar-order, keeping the places
+ * of titles not on the bar just now. */
+void menus_save_order(const struct mb_bar *bar);
+/* Puts menus[0..n-1] in that order (stable). */
+void menus_order_right(struct mb_menu *menus, int n);
 
 void menus_rebuild(struct mb_bar *bar, int screen_w);
 /* Clicking the clock flips it between the time and the date. */

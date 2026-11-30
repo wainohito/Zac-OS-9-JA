@@ -476,6 +476,19 @@ static void render_menu_text(struct mb_menu *m) {
 	}
 }
 
+/* A title in pieces (the network gauge): mbar_title points at its menu's. */
+static void set_cells(struct mbar_title *t, const struct mb_menu *m) {
+	t->n_cells = m->n_cells;
+	t->cells_w = m->cells_w;
+	for (int k = 0; k < m->n_cells; k++) {
+		t->cells[k] = m->cells[k];
+		t->cell_x[k] = m->cell_x[k];
+	}
+	if (m->n_cells > 0) {
+		t->text = NULL;
+	}
+}
+
 void menus_rebuild(struct mb_bar *bar, int screen_w) {
 	menus_free(bar);
 
@@ -497,25 +510,34 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 		add_app_menus(bar->left, &bar->n_left, front->app_id);
 	}
 
-	/* Right: the gauges (leftmost, so their changing widths move nothing
-	 * else), the clock, then the Application menu. */
+	/* Right: the gauges (leftmost by default, so their changing widths
+	 * move nothing else), the clock, Sticky Keys, the keyboard, the input
+	 * method and WhiteGate, in the order the user dragged them to, then
+	 * the Application menu. */
 	bar->n_gauges = gauges_add(bar->right, &bar->n_right);
 	bar->has_clock = clock_shown();
 	if (bar->has_clock) {
 		char clock[48];
 		clock_text(clock, sizeof(clock));
-		new_menu(bar->right, &bar->n_right, clock);
+		new_menu(bar->right, &bar->n_right, clock)->id = "clock";
 	}
 
 	char held[64];
 	menus_sticky_title(sticky.on, sticky.latched, sticky.locked, held, sizeof(held));
 	if (*held) {
-		new_menu(bar->right, &bar->n_right, held);
+		new_menu(bar->right, &bar->n_right, held)->id = "sticky";
 	}
 
-	kbmenu_add(bar->right, &bar->n_right);
-	imemenu_add(bar->right, &bar->n_right);
-	wgmenu_add(bar->right, &bar->n_right);
+	static const char *const added_ids[] = { "keyboard", "input", "whitegate" };
+	void (*const adders[])(struct mb_menu *, int *) = { kbmenu_add, imemenu_add, wgmenu_add };
+	for (int k = 0; k < 3; k++) {
+		const int before = bar->n_right;
+		adders[k](bar->right, &bar->n_right);
+		for (int i = before; i < bar->n_right; i++) {
+			bar->right[i].id = added_ids[k];
+		}
+	}
+	menus_order_right(bar->right, bar->n_right);
 
 	const bool named = app_name_shown();
 	struct mb_menu *am = new_menu(bar->right, &bar->n_right,
@@ -561,6 +583,7 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 			.handle = bar->right[i].handle,
 			.badge = bar->right[i].badge,
 		};
+		set_cells(&bar->right_titles[i], &bar->right[i]);
 	}
 	mbar_layout_left(bar->left_titles, bar->n_left);
 	mbar_layout_right(bar->right_titles, bar->n_right, screen_w);
@@ -569,6 +592,9 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 static void free_menu(struct mb_menu *m) {
 	free(m->title);
 	text_destroy(m->title_text);
+	for (int i = 0; i < m->n_cells; i++) {
+		text_destroy(m->cells[i]);
+	}
 	for (int i = 0; i < m->n; i++) {
 		free(m->items[i].label);
 		free(m->items[i].arg);
@@ -594,12 +620,23 @@ bool menus_refresh_gauges(struct mb_bar *bar, int screen_w) {
 		}
 		return false;
 	}
+	/* Each in its place on the bar, wherever the user moved it. */
 	for (int i = 0; i < n; i++) {
-		free_menu(&bar->right[i]);
-		bar->right[i] = fresh[i];
-		render_menu_text(&bar->right[i]);
-		bar->right_titles[i].text = bar->right[i].title_text;
-		bar->right_titles[i].icon = bar->right[i].icon;
+		if (menus_right_index(bar, fresh[i].id) < 0) {
+			for (int k = 0; k < n; k++) {
+				free_menu(&fresh[k]);
+			}
+			return false;
+		}
+	}
+	for (int i = 0; i < n; i++) {
+		const int at = menus_right_index(bar, fresh[i].id);
+		free_menu(&bar->right[at]);
+		bar->right[at] = fresh[i];
+		render_menu_text(&bar->right[at]);
+		bar->right_titles[at].text = bar->right[at].title_text;
+		bar->right_titles[at].icon = bar->right[at].icon;
+		set_cells(&bar->right_titles[at], &bar->right[at]);
 	}
 	mbar_layout_right(bar->right_titles, bar->n_right, screen_w);
 	return true;
