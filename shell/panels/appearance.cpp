@@ -41,9 +41,7 @@
 
 /* The window, its tab control, and the layout inside a pane following
  * the HIG's group box measurements (figure 3-29). */
-/* ZacOS 9 JA: 312 high, so Fonts' last row (Smooth text, Font Manager…)
- * clears the bottom of the tabs under the Terminal group. */
-static constexpr int W = 640, H = 312;
+static constexpr int W = 640, H = 300;
 static constexpr int MARGIN = 10;
 static constexpr int TABS_Y = 10;
 static constexpr uint32_t FACE = GRAY(0xD);
@@ -54,7 +52,6 @@ static constexpr int BOX_R = W - MARGIN - 3 - PL_GROUP_MARGIN - 2;
 static constexpr int BOX_TOP = PANE_TOP + 3 + 16;     /* room for the title above */
 static constexpr int ITEM_TOP = BOX_TOP + 1 + PL_GROUP_MARGIN_TOP;
 static constexpr int ITEM_INSET = 1 + PL_GROUP_MARGIN;
-static constexpr int TERM_SHIFT = 60; /* the Terminal group's Size, right of the others */
 static constexpr int MID = (BOX_L + BOX_R) / 2;
 
 static QString setting(const char *key) {
@@ -234,22 +231,29 @@ AppearancePanel::AppearancePanel() {
 		applyProgramFonts();
 		update();
 	};
-	/* The Terminal (foot): a group of its own under Fonts. */
-	m_termGroupTop = std::max(m_fontSize.rect.bottom(), m_sysSize.rect.bottom()) +
-		PL_GROUP_MARGIN + 1 + 20;
-	/* Its Size a little to the right, so the font's name fits:
-	 * "Default (VL Gothic)" is long in Japanese. */
-	m_termFamily.rect = QRect(sysPopX, m_termGroupTop + (ITEM_TOP - BOX_TOP) + 8,
-		MID + 6 + ITEM_INSET + TERM_SHIFT - 12 - sysPopX, PL_POPUP_H);
-	m_termSize.rect = QRect(progPopX + TERM_SHIFT, m_termFamily.rect.top(),
-		std::min(progPopW - TERM_SHIFT, 120), PL_POPUP_H);
-	/* Smoothing is for all text, ZacOS's own and programs': under the groups. */
+	/* Smoothing is for all text, ZacOS's own and programs': under the
+	 * System Font group, with Font Manager… under it. */
 	m_smoothFonts = PanelCheckbox("Smooth text",
-		QPoint(BOX_L + ITEM_INSET, m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1 + 12));
+		QPoint(BOX_L + ITEM_INSET, m_sysSize.rect.bottom() + PL_GROUP_MARGIN + 1 + 14));
+	/* ZacOS 9 JA: the right column is Programs, then the Terminal (its font
+	 * and size in two rows), the two groups ending level with the Font
+	 * Manager… button on the left; the room left over goes half to each. */
+	{
+		const int columnBottom = m_smoothFonts.pos.y() + 22 + 22 - 1;
+		const int title = 20, rowsTop = ITEM_TOP - BOX_TOP + 8;
+		const int natural = (m_fontSize.rect.bottom() + PL_GROUP_MARGIN + 1) + title + rowsTop + 30 +
+			PL_POPUP_H + PL_GROUP_MARGIN + 1;
+		const int spare = std::max(0, columnBottom - natural);
+		m_progGroupBottom = m_fontSize.rect.bottom() + PL_GROUP_MARGIN + 1 + spare / 2;
+		m_termGroupTop = m_progGroupBottom + title;
+		m_termFamily.rect = QRect(progPopX, m_termGroupTop + rowsTop, progPopW, PL_POPUP_H);
+		m_termSize.rect = QRect(progPopX, m_termFamily.rect.top() + 30, progPopW, PL_POPUP_H);
+		m_termGroupBottom = std::max(columnBottom, m_termSize.rect.bottom() + PL_GROUP_MARGIN + 1);
+	}
 	m_smoothFonts.on = setting("font-smoothing") != "false";
 	m_smoothFonts.hint = "Softens the edges of all text, ZacOS's own and programs'. Off: crisp, jagged text like the 1990s'.";
-	m_addFonts = PanelButton("Font Manager…", QRect(BOX_R - ITEM_INSET - 250,
-		m_smoothFonts.pos.y() - 4, 250, 22));
+	m_addFonts = PanelButton("Font Manager…", QRect(BOX_L + ITEM_INSET,
+		m_smoothFonts.pos.y() + 22, 200, 22));
 	m_addFonts.hint = "Chooses which installed fonts programs and these menus may use, style by style (the Font Manager control panel).";
 	m_addFonts.clicked = [] { QProcess::startDetached("zacos9-fontsettings", {}); };
 	m_smoothFonts.toggled = [this](bool on) {
@@ -416,7 +420,9 @@ AppearancePanel::AppearancePanel() {
 		update();
 	};
 
-	m_themes.frame = QRect(QPoint(BOX_L, ITEM_TOP + 6), QPoint(BOX_R, ITEM_TOP + 166));
+	/* ZacOS 9 JA: 16px higher than before, so the two lines under the
+	 * gallery (Current Theme, the tip) clear the buttons at the bottom. */
+	m_themes.frame = QRect(QPoint(BOX_L, ITEM_TOP - 10), QPoint(BOX_R, ITEM_TOP + 150));
 	m_galleryRect = m_themes.frame;
 	m_galleryBarRect = QRect(BOX_L + 1, m_galleryRect.bottom() - SB_WIDTH, m_galleryRect.width() - 2, SB_WIDTH);
 	m_themeBar.vertical = false;
@@ -871,10 +877,9 @@ void AppearancePanel::paintAppearanceTab(pl_canvas *c) {
 }
 
 void AppearancePanel::paintFontsTab(pl_canvas *c) {
-	const int bottom = std::max(m_fontSize.rect.bottom(), m_sysSize.rect.bottom()) +
-		PL_GROUP_MARGIN + 1;
 	Text sysTitle("System Font", 300, PL_FONT_SYSTEM);
-	pl_group_box_paint(c, BOX_L, BOX_TOP, MID - 6, bottom, sysTitle.t, PANE);
+	pl_group_box_paint(c, BOX_L, BOX_TOP, MID - 6, m_sysSize.rect.bottom() + PL_GROUP_MARGIN + 1,
+		sysTitle.t, PANE);
 	panelText(c, "Japanese font:", BOX_L + ITEM_INSET, m_sysFamily.rect.top() + 15);
 	m_sysFamily.paint(c);
 	panelText(c, "Latin font:", BOX_L + ITEM_INSET, m_sysLatin.rect.top() + 15);
@@ -884,17 +889,16 @@ void AppearancePanel::paintFontsTab(pl_canvas *c) {
 	panelText(c, "Size:", BOX_L + ITEM_INSET, m_sysSize.rect.top() + 15);
 	m_sysSize.paint(c);
 	Text progTitle("Programs", 300, PL_FONT_SYSTEM);
-	pl_group_box_paint(c, MID + 6, BOX_TOP, BOX_R, bottom, progTitle.t, PANE);
+	pl_group_box_paint(c, MID + 6, BOX_TOP, BOX_R, m_progGroupBottom, progTitle.t, PANE);
 	panelText(c, "Font:", MID + 6 + ITEM_INSET, m_fontFamily.rect.top() + 15);
 	m_fontFamily.paint(c);
 	panelText(c, "Size:", MID + 6 + ITEM_INSET, m_fontSize.rect.top() + 15);
 	m_fontSize.paint(c);
 	Text termTitle("Terminal", 300, PL_FONT_SYSTEM);
-	pl_group_box_paint(c, BOX_L, m_termGroupTop, BOX_R,
-		m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1, termTitle.t, PANE);
-	panelText(c, "Font:", BOX_L + ITEM_INSET, m_termFamily.rect.top() + 15);
+	pl_group_box_paint(c, MID + 6, m_termGroupTop, BOX_R, m_termGroupBottom, termTitle.t, PANE);
+	panelText(c, "Font:", MID + 6 + ITEM_INSET, m_termFamily.rect.top() + 15);
 	m_termFamily.paint(c);
-	panelText(c, "Size:", MID + 6 + ITEM_INSET + TERM_SHIFT, m_termSize.rect.top() + 15);
+	panelText(c, "Size:", MID + 6 + ITEM_INSET, m_termSize.rect.top() + 15);
 	m_termSize.paint(c);
 	m_host.paintControls(c, PANE);
 }

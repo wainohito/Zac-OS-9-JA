@@ -66,6 +66,7 @@ private:
 	/* Fonts: the Terminal's (foot's) monospaced typeface and size, written
 	 * to ~/.config/foot/zacos9-font.ini, which foot.ini includes. */
 	int m_termGroupTop = 0;
+	int m_progGroupBottom = 0, m_termGroupBottom = 0; /* ZacOS 9 JA: Fonts' right column */
 	PanelPopup m_termFamily, m_termSize;
 	QStringList m_termFamilyIds;
 	void loadTerminalFamilies();
