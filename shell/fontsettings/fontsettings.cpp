@@ -60,6 +60,9 @@ FontSettingsWindow::FontSettingsWindow() {
 	auto *buttons = new QHBoxLayout;
 	/* Clear of the grow box in the window's corner. */
 	buttons->setContentsMargins(0, 0, 14, 0);
+	/* And clear of the window's bottom edge, which covered the bottom of
+	 * the buttons. */
+	layout->setContentsMargins(10, 10, 10, 18);
 	auto *help = new QPushButton(tr9("Help…"));
 	buttons->addWidget(help);
 	buttons->addStretch(1);

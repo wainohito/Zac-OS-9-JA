@@ -190,6 +190,9 @@ ScanWindow::ScanWindow(const QString &folder) : m_folder(folder) {
 	auto *buttons = new QHBoxLayout;
 	/* Clear of the grow box in the window's corner. */
 	buttons->setContentsMargins(0, 0, 14, 0);
+	/* And clear of the window's bottom edge, which covered the bottom of
+	 * the buttons. */
+	layout->setContentsMargins(10, 10, 10, 18);
 	auto *quarantine = new QPushButton(tr9("Show Quarantine…"));
 	buttons->addWidget(quarantine);
 	buttons->addStretch(1);
@@ -346,6 +349,9 @@ QuarantineWindow::QuarantineWindow() {
 	auto *buttons = new QHBoxLayout;
 	/* Clear of the grow box in the window's corner. */
 	buttons->setContentsMargins(0, 0, 14, 0);
+	/* And clear of the window's bottom edge, which covered the bottom of
+	 * the buttons. */
+	layout->setContentsMargins(10, 10, 10, 18);
 	m_restore = new QPushButton(tr9("Put Back…"));
 	m_delete = new QPushButton(tr9("Delete…"));
 	buttons->addWidget(m_restore);
