@@ -85,6 +85,7 @@
 {prefix}/lib/systemd/system/zacos9-parade.service
 {prefix}/lib/systemd/system/zacos9-ramdisk.service
 {prefix}/lib/systemd/system/zacos9-wakealarm.service
+{prefix}/lib/systemd/user/xdg-document-portal.service.d/zacos9.conf
 {prefix}/lib/systemd/user/zacos9-hdmi-watchdog.service
 {prefix}/lib/systemd/user/zacos9-update-check.service
 {prefix}/lib/systemd/user/zacos9-update-check.timer

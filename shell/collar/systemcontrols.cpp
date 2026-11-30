@@ -29,6 +29,12 @@ void SystemControls::call(const QString &service, const QString &path, const QSt
 		const QString &method, const QVariantList &args, Done done, int timeout) {
 	QDBusMessage message = QDBusMessage::createMethodCall(service, path, interface, method);
 	message.setArguments(args);
+	/* ZacOS 9 JA: BlueZ runs where there's an adapter (bluetooth.target).
+	 * Asked every 5 s on a computer without one, D-Bus tried to start it
+	 * each time and waited 25 s for it to fail. */
+	if (service == BLUEZ) {
+		message.setAutoStartService(false);
+	}
 	auto *watcher = new QDBusPendingCallWatcher(
 		QDBusConnection::systemBus().asyncCall(message, timeout), this);
 	connect(watcher, &QDBusPendingCallWatcher::finished, this, [watcher, done] {

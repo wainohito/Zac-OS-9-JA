@@ -54,6 +54,16 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
   once. Once Fcitx has connected, Xwayland stays until logout, as before.
 - **Menu bar gauges** (`docs/menubar-right-side.md`): redrawn only when
   what they show changed.
+- **The Collar's Bluetooth check** (`shell/collar/systemcontrols.cpp`): every
+  5 s it asked BlueZ for its adapters, and on a computer without Bluetooth
+  each call made D-Bus try to start bluetooth.service (skipped: no
+  /sys/class/bluetooth) and wait 25 s for it, some 400 times a day's
+  session. The call no longer asks D-Bus to start BlueZ; BlueZ runs where
+  there's an adapter anyway (bluetooth.target).
+- **Shut-down** (`session/xdg-document-portal-zacos9.conf`): the document
+  portal (FUSE on /run/user/UID/doc) once ignored SIGTERM as the session
+  stopped, and shut-down waited systemd's 90 s for it. Its stop timeout is
+  5 s.
 
 - **Printing and mobile broadband modems** (`system/services`): CUPS
   (`cups.socket`, `cups.path`, `cups.service`) with cups-browsed, and

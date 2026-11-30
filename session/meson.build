@@ -1,4 +1,7 @@
 # The login session: a wayland-sessions entry that runs zacos9-session.
+# Shut-down doesn't wait 90 s for a document portal that won't stop.
+install_data('xdg-document-portal-zacos9.conf', rename: 'zacos9.conf',
+  install_dir: get_option('prefix') / 'lib' / 'systemd' / 'user' / 'xdg-document-portal.service.d')
 install_data('zacos9-session', install_dir: get_option('bindir'),
   install_mode: 'rwxr-xr-x')
 install_data('zacos9.desktop',
