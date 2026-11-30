@@ -47,6 +47,9 @@ std::vector<SystemResource> resourceChildren(const QString &provider,
 bool resourceOpenPath(const QString &provider, const QString &key, QString *path);
 ResourceDetails resourceDetails(const QString &provider, const QString &key);
 QStringList systemInformation();
+/* The ZacOS version: the installed zacos9 package's, else the version file's;
+ * empty when neither says. */
+QString zacosVersion();
 QStringList extensionInformation();
 /* The kernel modules loaded now, as /proc/modules names them, and the ones
  * modules-load.d asks for at startup. */

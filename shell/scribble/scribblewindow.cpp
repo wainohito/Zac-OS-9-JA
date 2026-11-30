@@ -8,6 +8,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFontDatabase>
+#include <QFontInfo>
 #include <QHBoxLayout>
 #include <QInputDialog>
 #include <QKeyEvent>
@@ -99,19 +100,25 @@ void ScribbleWindow::fontFamilies(QStringList *regular, QStringList *monospacedF
 	}
 }
 
+/* A family by the name the Font menu lists it under: under a Japanese
+ * locale Qt names some by their Japanese names ("VL ゴシック"). */
+static QString listedName(const QString &family) {
+	return QFontDatabase::hasFamily(family) ? QFontInfo(QFont(family)).family() : family;
+}
+
 /* The family chosen in the Font menu. Before ZacOS 9 JA ja9 it offered
  * Sans Serif, Serif and Monospaced: those are read as the fonts the
  * desktop uses for them. */
 static QString chosenFamily() {
 	const QString saved = settings().value("font").toString();
 	if (saved == "Serif") {
-		return "Noto Serif CJK JP";
+		return listedName("Noto Serif CJK JP");
 	}
 	if (saved == "Monospaced") {
-		return "VL Gothic";
+		return listedName("VL Gothic");
 	}
 	if (saved.isEmpty() || saved == "Sans Serif") {
-		return "Noto Sans CJK JP";
+		return listedName("Noto Sans CJK JP");
 	}
 	return saved;
 }
@@ -392,7 +399,7 @@ void ScribbleWindow::renderPreview() {
 void ScribbleWindow::stylePreview() {
 	QStringList regular, mono;
 	fontFamilies(&regular, &mono);
-	const QString monoFamily = mono.contains("VL Gothic") ? QStringLiteral("VL Gothic")
+	const QString monoFamily = QFontDatabase::hasFamily("VL Gothic") ? QStringLiteral("VL Gothic")
 		: !mono.isEmpty() ? mono.first() : QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
 	const QColor codeBack(0xee, 0xee, 0xee), quote(0x55, 0x66, 0x77);
 	QTextCursor c(m_preview->document());
@@ -820,7 +827,7 @@ void ScribbleWindow::applyFont() {
 	const QString family = chosenFamily();
 	const int size = settings().value("size", 12).toInt();
 	QFont font;
-	if (QFontDatabase::families().contains(family)) {
+	if (QFontDatabase::hasFamily(family)) {
 		font = QFont(family);
 	} else if (settings().value("font").toString() == "Monospaced") {
 		font = QFontDatabase::systemFont(QFontDatabase::FixedFont);

@@ -630,8 +630,7 @@ ResourceDetails resourceDetails(const QString &provider, const QString &key) {
 	return details;
 }
 
-QStringList systemInformation() {
-	QStringList lines;
+QString zacosVersion() {
 	QString version = detectZacOSVersion();
 	if (version.isEmpty()) {
 		version = boundedText("/etc/zacos9/version", 128).trimmed();
@@ -639,6 +638,12 @@ QStringList systemInformation() {
 	if (version.isEmpty()) {
 		version = boundedText("/usr/share/zacos9/version", 128).trimmed();
 	}
+	return version;
+}
+
+QStringList systemInformation() {
+	QStringList lines;
+	const QString version = zacosVersion();
 	lines << tr9("ZacOS version: %1").arg(version.isEmpty() ?
 		tr9("not reported by the installed system") : version)
 		<< tr9("Distribution: %1").arg(distroName())

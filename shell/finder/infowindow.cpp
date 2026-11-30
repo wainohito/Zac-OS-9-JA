@@ -1272,9 +1272,10 @@ AboutWindow::AboutWindow() : m_credits(tr9("Credits…"), QRect(0, 0, 84, PL_BUT
 	setWindowTitle(tr9("About This Computer"));
 	const QString cpu = cpuName();
 	const QString gpu = gpuDescription();
-	const QString version = systemInformation().value(0).section(": ", 1);
-	m_version = version.isEmpty() || version.startsWith("not reported", Qt::CaseInsensitive) ?
-		tr9("System version not reported") : tr9("Version %1").arg(version);
+	/* The version itself: a translated "ZacOS version: …" line may not
+	 * split at ": " (Japanese has "："). */
+	const QString version = zacosVersion();
+	m_version = version.isEmpty() ? tr9("System version not reported") : tr9("Version %1").arg(version);
 	m_lines << tr9("Processor:") + "\t" + (cpu.isEmpty() ? tr9("Not reported") : cpu)
 		<< tr9("Graphics:") + "\t" + (gpu.isEmpty() ? tr9("Not reported") : gpu);
 	const qint64 swap = meminfoKB("SwapTotal");
@@ -1284,6 +1285,9 @@ AboutWindow::AboutWindow() : m_credits(tr9("Credits…"), QRect(0, 0, 84, PL_BUT
 		<< tr9("Available Memory:") + "\t" + memorySize(meminfoKB("MemAvailable"));
 	const int H = 120 + m_lines.size() * 28 + 18 + 40;
 	setFixedSize(620, H);
+	/* As wide as its words need ("クレジット…" is wider than "Credits…"). */
+	const int creditsW = std::max(84, Text(tr9("Credits…"), 400, PL_FONT_SYSTEM).inkWidth() + 28);
+	m_credits = PanelButton(tr9("Credits…"), QRect(0, 0, creditsW, PL_BUTTON_H));
 	m_credits.rect.moveTopLeft(QPoint(width() - 20 - m_credits.rect.width(), H - 45));
 	m_credits.hint = tr9("Shows the people who helped make ZacOS 9.");
 	m_credits.clicked = [] {

@@ -600,7 +600,7 @@ static bool terminalReady(const QString &family) {
 
 void AppearancePanel::loadTerminalFamilies() {
 	m_termFamilyIds = { QString() };
-	QStringList names = { QFontDatabase::families().contains("VL Gothic") ? "Default (VL Gothic)"
+	QStringList names = { QFontDatabase::hasFamily("VL Gothic") ? "Default (VL Gothic)"
 		: "Default (monospace)" };
 	QStringList families = monospacedFamilies();
 	for (const QString &family : QFontDatabase::families()) {

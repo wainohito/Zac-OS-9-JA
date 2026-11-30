@@ -79,9 +79,10 @@ QFont terminalFont() {
 	if (name.isEmpty() || name == "monospace") {
 		/* Japanese and Latin of one width each, from one font: VL Gothic
 		 * (ZacOS 9 JA installs it for this), else Noto Sans Mono CJK JP. */
-		const QStringList families = QFontDatabase::families();
-		name = families.contains("VL Gothic") ? QStringLiteral("VL Gothic")
-			: families.contains("Noto Sans Mono CJK JP") ? QStringLiteral("Noto Sans Mono CJK JP")
+		/* hasFamily, not families(): under a Japanese locale Qt lists a
+		 * family by its Japanese name ("VL ゴシック"). */
+		name = QFontDatabase::hasFamily("VL Gothic") ? QStringLiteral("VL Gothic")
+			: QFontDatabase::hasFamily("Noto Sans Mono CJK JP") ? QStringLiteral("Noto Sans Mono CJK JP")
 			: QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
 	}
 	QFont font(name);
