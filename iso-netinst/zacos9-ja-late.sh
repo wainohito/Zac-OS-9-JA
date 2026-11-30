@@ -22,7 +22,9 @@ install_in_target() {
 }
 
 note "finishing"
-if ! in-target dpkg-query -W -f='${Status}' zacos9 2>/dev/null | grep -q "ok installed"; then
+# chroot, not in-target: in-target sends a program's output to the
+# installer's log, so the check never saw "ok installed".
+if ! chroot /target dpkg-query -W -f='${Status}' zacos9 2>/dev/null | grep -q "ok installed"; then
 	note "ZacOS 9 JA was not installed by the software step; installing it now"
 	mkdir -p /target/var/tmp/zacos9-ja
 	cp /cdrom/zacos9/*.deb /target/var/tmp/zacos9-ja/
