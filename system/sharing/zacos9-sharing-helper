@@ -312,7 +312,8 @@ configure() {
 		# atalkd first: afpd registers its name with it as it starts.
 		services on avahi-daemon atalkd netatalk
 	else
-		services off netatalk
+		# atalkd only serves AppleTalk for afpd: off with it.
+		services off netatalk atalkd
 	fi
 	if [ "$smb" = yes ]; then
 		write_smb_conf

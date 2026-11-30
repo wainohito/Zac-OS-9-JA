@@ -38,8 +38,21 @@ guest_seat() {
 # Sharing has been set up (/etc/zacos9/sharing.conf, written by its helper),
 # the servers stay off; after that the helper starts and stops them.
 sharing_off_until_chosen() {
-	[ -e /etc/zacos9/sharing.conf ] && return 0
 	[ -d /run/systemd/system ] || return 0
+	# ZacOS 9 JA: what come with them and File Sharing never uses, off
+	# whatever it is set to: winbind (a Windows domain member's), the Active
+	# Directory server, and AppleTalk's printer server, Apple II boot server,
+	# time server and IP gateway. Some 20 MB of memory, running for nothing.
+	for unit in winbind samba-ad-dc papd a2boot timelord macipgw; do
+		systemctl list-unit-files "$unit.service" >/dev/null 2>&1 || continue
+		systemctl disable --now --quiet "$unit.service" 2>/dev/null || true
+	done
+	if [ -e /etc/zacos9/sharing.conf ]; then
+		# Set up already: atalkd runs only while Mac (AFP) sharing is on.
+		grep -q '^afp=yes' /etc/zacos9/sharing.conf 2>/dev/null ||
+			systemctl disable --now --quiet atalkd.service 2>/dev/null || true
+		return 0
+	fi
 	for unit in smbd nmbd samba-ad-dc wsdd2 netatalk atalkd; do
 		systemctl list-unit-files "$unit.service" >/dev/null 2>&1 || continue
 		systemctl disable --now --quiet "$unit.service" 2>/dev/null || true

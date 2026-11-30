@@ -8,6 +8,10 @@ systemctl set-default graphical.target
 systemctl mask getty@tty1.service
 # File sharing starts off; the File Sharing control panel turns it on.
 systemctl disable netatalk.service smbd.service nmbd.service wsdd2.service 2>/dev/null || true
+# ZacOS 9 JA: atalkd with AFP sharing only; what File Sharing never uses, off.
+for unit in atalkd winbind samba-ad-dc papd a2boot timelord macipgw; do
+	systemctl disable "$unit.service" 2>/dev/null || true
+done
 # The splash theme and settings into the initramfs.
 update-initramfs -u
 # The applications the system comes with (desktop file IDs: path under
