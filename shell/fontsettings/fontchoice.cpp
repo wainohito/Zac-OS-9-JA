@@ -45,6 +45,20 @@ QString fcString(FcPattern *p, const char *object) {
 		? QString::fromUtf8(reinterpret_cast<const char *>(s)) : QString();
 }
 
+/* ZacOS 9 JA: a font's English family name, where it has one. A font
+ * may list a Japanese name first ("VL ゴシック", then "VL Gothic"), and
+ * the names the panel knows (required, shipped) are the English ones. */
+QString fcFamily(FcPattern *p) {
+	FcChar8 *name = nullptr, *lang = nullptr;
+	for (int i = 0; FcPatternGetString(p, FC_FAMILY, i, &name) == FcResultMatch && name; i++) {
+		if (FcPatternGetString(p, FC_FAMILYLANG, i, &lang) == FcResultMatch && lang &&
+				QByteArray(reinterpret_cast<const char *>(lang)) == "en") {
+			return QString::fromUtf8(reinterpret_cast<const char *>(name));
+		}
+	}
+	return fcString(p, FC_FAMILY);
+}
+
 int fcInt(FcPattern *p, const char *object, int fallback) {
 	int v = 0;
 	return FcPatternGetInteger(p, object, 0, &v) == FcResultMatch ? v : fallback;
@@ -121,8 +135,8 @@ QList<FontFace> installedFaces(bool packages) {
 		return {};
 	}
 	FcPattern *all = FcPatternCreate();
-	FcObjectSet *os = FcObjectSetBuild(FC_FAMILY, FC_STYLE, FC_FILE, FC_INDEX, FC_WEIGHT, FC_SLANT,
-		FC_SPACING, nullptr);
+	FcObjectSet *os = FcObjectSetBuild(FC_FAMILY, FC_FAMILYLANG, FC_STYLE, FC_FILE, FC_INDEX, FC_WEIGHT,
+		FC_SLANT, FC_SPACING, nullptr);
 	FcFontSet *set = FcFontList(config, all, os);
 	QList<FontFace> faces;
 	QSet<QString> keys;
@@ -130,7 +144,7 @@ QList<FontFace> installedFaces(bool packages) {
 		FcPattern *p = set->fonts[i];
 		FontFace f;
 		f.file = fcString(p, FC_FILE);
-		f.family = fcString(p, FC_FAMILY);
+		f.family = fcFamily(p);
 		f.style = fcString(p, FC_STYLE);
 		if (f.family.isEmpty() || f.style.isEmpty() || !systemFontFile(f.file)) {
 			continue;
