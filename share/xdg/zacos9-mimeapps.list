@@ -28,3 +28,8 @@ image/x-portable-anymap=zacos9-picture.desktop
 image/x-xbitmap=zacos9-picture.desktop
 image/x-xpixmap=zacos9-picture.desktop
 image/vnd.wap.wbmp=zacos9-picture.desktop
+# ZacOS 9 JA: text and Markdown open in Scribble (not vim, which Debian's
+# own list would pick).
+text/plain=zacos9-scribble.desktop
+text/markdown=zacos9-scribble.desktop
+text/x-markdown=zacos9-scribble.desktop

@@ -521,7 +521,7 @@ static void rename_old_bloodhound_alias(const char *items_dir) {
 	free(target);
 }
 
-#define SEEDED 7
+#define SEEDED 8
 
 /* ZacOS 9 JA: the Zac menu's Terminal was foot's, which has no scroll bar;
  * an alias still pointing there now opens zacos9-terminal. */
@@ -566,6 +566,8 @@ static void seed_menu_items(const char *items_dir) {
 		{ "Pedigree", { "zacos9-pedigree.desktop" }, 1 },
 		{ "Photo Booth", { "zacos9-photobooth.desktop" }, 2 },
 		{ "Plotter", { "zacos9-plotter.desktop" }, 1 },
+		/* ZacOS 9 JA: the text editor (and Markdown), ja9. */
+		{ "Scribble", { "zacos9-scribble.desktop" }, 8 },
 		{ "Stash", { "zacos9-stash.desktop" }, 1 },
 		{ "Terminal", { "zacos9-terminal.desktop", "foot.desktop" }, 1 },
 		{ "XTerm", { "debian-xterm.desktop", "xterm.desktop" }, 1 },

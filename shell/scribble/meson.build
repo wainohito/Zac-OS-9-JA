@@ -1,6 +1,6 @@
 # Scribble (SimpleText) and Dog Ears (Stickies).
 scribble_exe = executable('zacos9-scribble',
-  'main.cpp', 'scribblewindow.cpp', 'textfile.cpp',
+  'main.cpp', 'scribblewindow.cpp', 'markdown.cpp', 'textfile.cpp',
   link_with: panelkit,
   include_directories: include_directories('../finder', '../print', '../panels'),
   dependencies: [shell_common_dep, platinum_dep, qt6, wayland_client],
@@ -8,7 +8,19 @@ scribble_exe = executable('zacos9-scribble',
 )
 test('scribble-speech',
   executable('test-scribble-speech',
-    '../../tests/scribble/test_speech.cpp', 'scribblewindow.cpp', 'textfile.cpp',
+    '../../tests/scribble/test_speech.cpp', 'scribblewindow.cpp', 'markdown.cpp', 'textfile.cpp',
+    link_with: panelkit,
+    include_directories: include_directories('../finder', '../print', '../panels'),
+    dependencies: [shell_common_dep, platinum_dep, qt6, wayland_client],
+    build_by_default: false,
+  ),
+  env: ['QT_QPA_PLATFORM=offscreen'],
+  timeout: 30,
+)
+# ZacOS 9 JA: Markdown (lists, task boxes, the Format menu, Edit and Preview).
+test('scribble-markdown',
+  executable('test-scribble-markdown',
+    '../../tests/scribble/test_markdown.cpp', 'scribblewindow.cpp', 'markdown.cpp', 'textfile.cpp',
     link_with: panelkit,
     include_directories: include_directories('../finder', '../print', '../panels'),
     dependencies: [shell_common_dep, platinum_dep, qt6, wayland_client],

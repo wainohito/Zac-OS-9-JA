@@ -41,7 +41,7 @@ int main(int argc, char **argv) {
 	QApplication app(argc, argv);
 	QApplication::setQuitOnLastWindowClosed(false);
 	ScribbleWindow window;
-	auto *edit = qobject_cast<QTextEdit *>(window.centralWidget());
+	QTextEdit *edit = window.editor();
 	assert(edit);
 	const QString document = "Ignore this.\nThis is selected.\nSecond line.\nAnd this.";
 	const QString selected = "This is selected.\nSecond line.";
@@ -77,7 +77,7 @@ int main(int argc, char **argv) {
 	styled.close();
 	ScribbleWindow letter;
 	assert(letter.open(styledPath));
-	auto *text = qobject_cast<QTextEdit *>(letter.centralWidget());
+	QTextEdit *text = letter.editor();
 	text->moveCursor(QTextCursor::End);
 	text->insertPlainText("!");
 	assert(letter.save());

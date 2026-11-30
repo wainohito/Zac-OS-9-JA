@@ -11809,3 +11809,57 @@ msgstr "携帯回線のモデムを切にできませんでした。%1"
 
 msgid "Default (VL Gothic)"
 msgstr "デフォルト（VL ゴシック）"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "Heading 1"
+msgstr "見出し 1"
+
+msgid "Heading 2"
+msgstr "見出し 2"
+
+msgid "Heading 3"
+msgstr "見出し 3"
+
+msgid "Body Text"
+msgstr "本文"
+
+msgid "Strikethrough"
+msgstr "取り消し線"
+
+msgid "Code"
+msgstr "コード"
+
+msgid "Link…"
+msgstr "リンク…"
+
+msgid "Quote"
+msgstr "引用"
+
+msgid "Bulleted List"
+msgstr "箇条書き"
+
+msgid "Numbered List"
+msgstr "番号付きリスト"
+
+msgid "Checkbox"
+msgstr "チェックボックス"
+
+msgid "Code Block"
+msgstr "コードブロック"
+
+msgid "Table"
+msgstr "表"
+
+msgid "Horizontal Rule"
+msgstr "区切り線"
+
+msgid "Heading"
+msgstr "見出し"
+
+msgid "Scribble"
+msgstr "スクリブル"
+
+msgid "Formatting"
+msgstr "書式"
