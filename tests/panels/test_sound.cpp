@@ -125,6 +125,18 @@ int main(int argc, char **argv) {
 	check(!parseSoundInputs(R"([{"description":"unnamed"}])", "", inputs, error)
 		&& inputs.isEmpty() && !error.isEmpty(), "report malformed sound input data");
 	check(parseSoundInputs("[]", "", inputs, error) && inputs.isEmpty(), "handle a server with no inputs");
+	/* pactl writes "(null)" for a name that isn't ASCII ("ステレオ"). */
+	const QByteArray nullSinks = R"j([{"name":"alsa_output.virtio","description":"(null)","mute":false,
+		"volume":{"front-left":{"value":26214},"front-right":{"value":26214}},
+		"properties":{"device.description":"Virtio 1.0 sound"},
+		"ports":[{"name":"analog-output-speaker","description":"(null)","availability":"availability unknown"}]}])j";
+	check(parseSoundOutputs(nullSinks, "alsa_output.virtio", "[]", outputs, error) && outputs.size() == 1 &&
+		outputs[0].label == "Virtio 1.0 sound",
+		"a name pactl couldn't write, \"(null)\": the device's name instead, and no port name");
+	check(parseSoundInputs(R"j([{"name":"alsa_input.virtio","description":"(null)",
+		"properties":{"device.description":"Virtio 1.0 sound"}}])j", "", inputs, error) &&
+		inputs.size() == 1 && inputs[0].label == "Virtio 1.0 sound",
+		"an input named \"(null)\": the device's name instead");
 
 	QTemporaryDir dir;
 	check(dir.isValid(), "create isolated fake sound server");

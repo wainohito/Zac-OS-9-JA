@@ -23,6 +23,26 @@ static bool jsonArray(const QByteArray &json, QJsonArray &array, QString &error)
 
 static void mergeInactivePorts(QVector<SoundOutput> &outputs, const QByteArray &cardsJson);
 
+/* ZacOS 9 JA: pactl's JSON writer refuses anything but ASCII and writes
+ * "(null)" instead, so under a Japanese session a sink called "Virtio 1.0
+ * sound ステレオ" or a port called "スピーカー" came out as "(null)". Such a
+ * name counts as none: the device's own name (usually ASCII) stands in. */
+static QString named(const QJsonValue &value) {
+	const QString s = value.toString();
+	return s == QLatin1String("(null)") ? QString() : s;
+}
+
+static QString deviceName(const QJsonObject &node, const QString &fallback) {
+	const QJsonObject properties = node.value("properties").toObject();
+	for (const QString &s : { named(node.value("description")), named(properties.value("device.description")),
+			named(properties.value("device.product.name")), named(properties.value("node.nick")) }) {
+		if (!s.isEmpty()) {
+			return s;
+		}
+	}
+	return fallback;
+}
+
 bool parseSoundOutputs(const QByteArray &json, const QString &defaultSink,
 		const QByteArray &cardsJson, QVector<SoundOutput> &outputs, QString &error) {
 	outputs.clear();
@@ -39,10 +59,7 @@ bool parseSoundOutputs(const QByteArray &json, const QString &defaultSink,
 			outputs.clear();
 			return false;
 		}
-		QString description = sink.value("description").toString();
-		if (description.isEmpty()) {
-			description = name;
-		}
+		QString description = deviceName(sink, name);
 		const QJsonObject properties = sink.value("properties").toObject();
 		if (properties.value("device.profile.name").toString().startsWith("hdmi")) {
 			const QString monitor = properties.value("alsa.name").toString();
@@ -100,8 +117,8 @@ bool parseSoundOutputs(const QByteArray &json, const QString &defaultSink,
 					outputs.clear();
 					return false;
 				}
-				const QString label = port.value("description").toString(portName);
-				outputs.push_back({ name, portName, description + " - " + label, card, {},
+				const QString label = named(port.value("description"));
+				outputs.push_back({ name, portName, label.isEmpty() ? description : description + " - " + label, card, {},
 					percent, balance, sink.value("mute").toBool(),
 					name == defaultSink && portName == active, stereo });
 			}
@@ -136,7 +153,7 @@ static void mergeInactivePorts(QVector<SoundOutput> &outputs, const QByteArray &
 			continue;
 		}
 		const QString active = card.value("active_profile").toString();
-		const QString cardDesc = card.value("properties").toObject().value("device.description").toString();
+		const QString cardDesc = named(card.value("properties").toObject().value("device.description"));
 		const QJsonObject ports = card.value("ports").toObject();
 		for (auto it = ports.constBegin(); it != ports.constEnd(); ++it) {
 			const QString portName = it.key();
@@ -173,12 +190,16 @@ static void mergeInactivePorts(QVector<SoundOutput> &outputs, const QByteArray &
 				continue;
 			}
 			const QJsonObject portProps = port.value("properties").toObject();
-			QString product = portProps.value("device.product.name").toString();
+			QString product = named(portProps.value("device.product.name"));
 			if (product.isEmpty()) {
 				product = cardDesc;
 			}
-			const QString portLabel = port.value("description").toString(portName);
-			const QString label = product.isEmpty() ? portLabel : product + " - " + portLabel;
+			QString portLabel = named(port.value("description"));
+			if (portLabel.isEmpty()) {
+				portLabel = product.isEmpty() ? portName : QString();
+			}
+			const QString label = product.isEmpty() ? portLabel
+				: portLabel.isEmpty() ? product : product + " - " + portLabel;
 			outputs.push_back({ {}, portName, label, cardName, chosen,
 				0, 50, false, false, false });
 		}
@@ -205,11 +226,7 @@ bool parseSoundInputs(const QByteArray &json, const QString &defaultSource,
 				source.value("properties").toObject().value("device.class").toString() == "monitor") {
 			continue;
 		}
-		QString description = source.value("description").toString();
-		if (description.isEmpty()) {
-			description = name;
-		}
-		inputs.push_back({ name, description, name == defaultSource });
+		inputs.push_back({ name, deviceName(source, name), name == defaultSource });
 	}
 	return true;
 }

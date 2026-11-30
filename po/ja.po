@@ -8097,7 +8097,7 @@ msgid "Opens the Appearance control panel on its Themes tab."
 msgstr "アピアランスコントロールパネルを「テーマ」タブで開きます。"
 
 msgid "What's New in ZacOS 9 %1"
-msgstr "ZacOS 9 %1 の新機能"
+msgstr "ZacOS 9 JA %1 の新機能"
 
 msgid "Check daily"
 msgstr "毎日確認する"
