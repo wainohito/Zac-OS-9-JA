@@ -7,7 +7,7 @@
 
 #include "fontchoice.h"
 
-/* The Font Settings control panel: the installed fonts, regular and
+/* The Font Manager control panel: the installed fonts, regular and
  * monospaced on two tabs, as package > family > style with checkboxes. */
 class FontSettingsWindow : public QWidget {
 public:

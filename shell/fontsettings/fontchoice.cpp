@@ -289,7 +289,7 @@ bool saveFontChoice(const FontChoice &choice, const QList<FontFace> &installed, 
 		return false;
 	}
 	QString xml = "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"urn:fontconfig:fonts.dtd\">\n"
-		"<!-- The fonts chosen in Font Settings (written from fonts-chosen.json;\n"
+		"<!-- The fonts chosen in Font Manager (written from fonts-chosen.json;\n"
 		"     zacos9-fonts.conf includes this file). -->\n<fontconfig>\n  <selectfont>\n    <acceptfont>\n";
 	/* Each face by its file and its place in it: a face has several
 	 * family and style names (Noto Sans CJK KR Thin is also "Regular"), so

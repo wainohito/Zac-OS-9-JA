@@ -19,7 +19,7 @@
 enum { KeyRole = Qt::UserRole, FileRole, IndexRole };
 
 FontSettingsWindow::FontSettingsWindow() {
-	setWindowTitle(tr9("Font Settings"));
+	setWindowTitle(tr9("Font Manager"));
 	m_faces = installedFaces(true);
 	m_choice = loadFontChoice(m_faces);
 	pruneFontChoice(&m_choice, m_faces);
@@ -58,6 +58,8 @@ FontSettingsWindow::FontSettingsWindow() {
 	m_status->setWordWrap(true);
 	layout->addWidget(m_status);
 	auto *buttons = new QHBoxLayout;
+	/* Clear of the grow box in the window's corner. */
+	buttons->setContentsMargins(0, 0, 14, 0);
 	auto *help = new QPushButton(tr9("Help…"));
 	buttons->addWidget(help);
 	buttons->addStretch(1);

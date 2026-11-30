@@ -1,8 +1,8 @@
-# Font Settings (ZacOS 9 JA)
+# Font Manager (ZacOS 9 JA)
 
 Which installed fonts programs see in a ZacOS session, face by face. The
 control panel is `zacos9-fontsettings` (`shell/fontsettings`), also opened
-by Appearance ▸ Fonts ▸ Font Settings….
+by Appearance ▸ Fonts ▸ Font Manager….
 
 ## How the session's fonts are chosen
 

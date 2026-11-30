@@ -1,5 +1,5 @@
 /*
- * zacos9-fontsettings: ZacOS 9 JA's Font Settings control panel.
+ * zacos9-fontsettings: ZacOS 9 JA's Font Manager control panel.
  *
  *   zacos9-fontsettings            the panel
  *   zacos9-fontsettings --update   at login (zacos9-session), before any
@@ -36,7 +36,7 @@ int main(int argc, char **argv) {
 	qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
 	QApplication app(argc, argv);
 	zacos9_i18n_init();
-	QApplication::setApplicationName(tr9("Font Settings"));
+	QApplication::setApplicationName(tr9("Font Manager"));
 	QApplication::setDoubleClickInterval(pl_double_click_ms());
 	QGuiApplication::setDesktopFileName("zacos9-fontsettings"); /* Wayland app_id */
 	platinumShellInit();

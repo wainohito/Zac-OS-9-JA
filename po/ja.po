@@ -11752,5 +11752,11 @@ msgstr "選択を保存できませんでした：%1"
 msgid "The quick brown fox いろはにほへと 漢字 0123"
 msgstr "いろはにほへと 漢字 The quick brown fox 0123"
 
-msgid "Chooses which installed fonts programs and these menus may use, style by style (the Font Settings control panel)."
-msgstr "インストールされているフォントのうち、アプリケーションとこのパネルのメニューで使うものを、太さ・スタイルごとに選びます（コントロールパネル「フォント設定」）。"
+msgid "Chooses which installed fonts programs and these menus may use, style by style (the Font Manager control panel)."
+msgstr "インストールされているフォントのうち、アプリケーションとこのパネルのメニューで使うものを、太さ・スタイルごとに選びます（コントロールパネル「フォント管理」）。"
+
+msgid "Font Manager"
+msgstr "フォント管理"
+
+msgid "Font Manager…"
+msgstr "フォント管理…"

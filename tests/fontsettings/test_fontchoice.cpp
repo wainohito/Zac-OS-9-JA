@@ -1,5 +1,5 @@
 /*
- * Font Settings' choices (shell/fontsettings/fontchoice.cpp): the faces
+ * Font Manager's choices (shell/fontsettings/fontchoice.cpp): the faces
  * installed, by family and style; the defaults before any choice; a face
  * installed later is new and off; one removed is forgotten, so it is new
  * again when it comes back; the required faces; and the Fontconfig file

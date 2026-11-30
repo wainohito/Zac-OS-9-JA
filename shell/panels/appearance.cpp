@@ -241,9 +241,9 @@ AppearancePanel::AppearancePanel() {
 		QPoint(BOX_L + ITEM_INSET, m_termFamily.rect.bottom() + PL_GROUP_MARGIN + 1 + 12));
 	m_smoothFonts.on = setting("font-smoothing") != "false";
 	m_smoothFonts.hint = "Softens the edges of all text, ZacOS's own and programs'. Off: crisp, jagged text like the 1990s'.";
-	m_addFonts = PanelButton("Font Settings…", QRect(BOX_R - ITEM_INSET - 250,
+	m_addFonts = PanelButton("Font Manager…", QRect(BOX_R - ITEM_INSET - 250,
 		m_smoothFonts.pos.y() - 4, 250, 22));
-	m_addFonts.hint = "Chooses which installed fonts programs and these menus may use, style by style (the Font Settings control panel).";
+	m_addFonts.hint = "Chooses which installed fonts programs and these menus may use, style by style (the Font Manager control panel).";
 	m_addFonts.clicked = [] { QProcess::startDetached("zacos9-fontsettings", {}); };
 	m_smoothFonts.toggled = [this](bool on) {
 		pl_setting_set("font-smoothing", on ? nullptr : "false");
@@ -1695,7 +1695,7 @@ QString AppearancePanel::recordAlertSound() {
 
 /* ZacOS 9 JA: the button is on while there are fonts to add. */
 void AppearancePanel::checkInstalledFonts() {
-	m_addFonts.enabled = true; /* opens Font Settings, always */
+	m_addFonts.enabled = true; /* opens Font Manager, always */
 }
 
 void AppearancePanel::addInstalledFonts() {

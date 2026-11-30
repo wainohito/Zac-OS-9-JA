@@ -33,7 +33,7 @@ families = re.findall(r'"([^"]+)"', body)
 choice = fontchoice_cpp.read_text()
 shipped_body = choice[choice.index("const char *const SHIPPED[]"):]
 shipped = re.findall(r'"([^"]+)"', shipped_body[:shipped_body.index("};")])
-check(families and shipped == families, "Font Settings' first choice is the Fonts folder's families, the same list")
+check(families and shipped == families, "Font Manager's first choice is the Fonts folder's families, the same list")
 accepted = re.findall(r'<patelt name="family"><string>([^<]+)</string>', conf.read_text())
 check(accepted and set(accepted) <= set(families), "the rule itself accepts only the few the desktop needs")
 

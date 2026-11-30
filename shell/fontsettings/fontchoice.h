@@ -1,7 +1,7 @@
 #pragma once
 
 /*
- * ZacOS 9 JA: which installed fonts programs may use (the Font Settings
+ * ZacOS 9 JA: which installed fonts programs may use (the Font Manager
  * control panel, zacos9-fontsettings). zacos9-fonts.conf hides every font
  * but the few the desktop can't do without; the rest are accepted face by
  * face (family and style) from ~/.config/zacos9/fonts-chosen.conf, which
