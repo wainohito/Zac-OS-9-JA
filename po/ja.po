@@ -11887,3 +11887,9 @@ msgstr "サウンドセットは「アピアランス」▸「サウンドセッ
 
 msgid "Add photos to Appearance > Wallpaper."
 msgstr "写真は「アピアランス」▸「デスクトップピクチャ」フォルダに入れると追加できます。"
+
+msgid "Sets the Terminal's typeface. Terminal windows already open change at once."
+msgstr "Terminal の書体を設定します。開いている Terminal のウインドウもすぐに変わります。"
+
+msgid "Sets how big text is in the Terminal. Terminal windows already open change at once."
+msgstr "Terminal の文字の大きさを設定します。開いている Terminal のウインドウもすぐに変わります。"

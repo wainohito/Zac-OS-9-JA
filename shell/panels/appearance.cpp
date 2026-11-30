@@ -262,7 +262,7 @@ AppearancePanel::AppearancePanel() {
 		update();
 	};
 	loadTerminalFamilies();
-	m_termFamily.hint = "Sets the Terminal's typeface. Terminal windows already open change when opened again.";
+	m_termFamily.hint = "Sets the Terminal's typeface. Terminal windows already open change at once.";
 	m_termFamily.chosen = [this](int row) {
 		m_termFamily.selected = row;
 		pl_setting_set("terminal-font-family",
@@ -279,7 +279,7 @@ AppearancePanel::AppearancePanel() {
 			m_termSize.selected = i;
 		}
 	}
-	m_termSize.hint = "Sets how big text is in the Terminal. Terminal windows already open change when opened again.";
+	m_termSize.hint = "Sets how big text is in the Terminal. Terminal windows already open change at once.";
 	m_termSize.chosen = [this](int row) {
 		m_termSize.selected = row;
 		pl_setting_set("terminal-font-size", QByteArray::number(termSizes[row]).constData());
@@ -792,8 +792,8 @@ void AppearancePanel::showTab(int tab) {
 		m_host.hintAreas.push_back({ &m_sysLatin.rect, "Sets a font of its own for Latin letters and digits in the system font. Same as the Japanese font: its own." });
 		m_host.hintAreas.push_back({ &m_sysWeight.rect, "Sets how heavy the system font is." });
 		m_host.hintAreas.push_back({ &m_sysSize.rect, "Sets how big the system font is." });
-		m_host.hintAreas.push_back({ &m_termFamily.rect, "Sets the Terminal's typeface. Terminal windows already open change when opened again." });
-		m_host.hintAreas.push_back({ &m_termSize.rect, "Sets how big text is in the Terminal. Terminal windows already open change when opened again." });
+		m_host.hintAreas.push_back({ &m_termFamily.rect, "Sets the Terminal's typeface. Terminal windows already open change at once." });
+		m_host.hintAreas.push_back({ &m_termSize.rect, "Sets how big text is in the Terminal. Terminal windows already open change at once." });
 		break;
 	case 3:
 		m_host.hintAreas.push_back({ &m_patterns.frame, "Chooses the pattern that covers the desktop." });
