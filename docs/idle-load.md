@@ -19,7 +19,7 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
 | | before | after |
 |---|---|---|
 | Finder, with its children | 8.3% of a core | 0.16% |
-| "used" after login | 614 MB | about 490 MB |
+| "used" after login | 651 MB | 441 MB (457 MB once an X11 program has run) |
 
 - **Mac disk discovery** (`shell/files/localvolumes.cpp`): `zacos9-mac-disks
   scan`, a Python process, ran every 3 seconds — 7.5% of a core, and work
@@ -42,15 +42,21 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
   hook, `zacos9-sharing-helper`): winbind, samba-ad-dc, and AppleTalk's
   papd, a2boot, timelord and macipgw, which File Sharing never uses, are
   off; atalkd runs only while Mac (AFP) sharing is on. About 20 MB.
+- **Xwayland at login** (`session/zacos9-fcitx-autostart`,
+  `session/zacos9-xim-connect`, `compositor/src/xwayland.c`): Xwayland is
+  lazy, but Fcitx connected to X11 at once for its XIM, so it started with
+  the session and stayed (12 MB anonymous, 55 MB with its files). Fcitx now
+  starts without DISPLAY; each time Xwayland is ready the compositor runs
+  `zacos9-xim-connect`, which waits up to 15 s for Fcitx on the session bus
+  and calls `org.fcitx.Fcitx.Controller1.OpenX11Connection`. An X11
+  program already open gets the input method when it appears
+  (XRegisterIMInstantiateCallback, as Wine and xterm do); later ones at
+  once. Once Fcitx has connected, Xwayland stays until logout, as before.
 - **Menu bar gauges** (`docs/menubar-right-side.md`): redrawn only when
   what they show changed.
 
 ## Left as they are, for now
 
-- **Xwayland** (12 MB anonymous, 55 MB with its files) starts with the
-  session because fcitx5's XIM frontend connects to it; without that it
-  would start with the first X11 program. X11 programs that use only XIM
-  would lose Japanese input.
 - cups-browsed (network printers found by themselves), ModemManager
   (mobile broadband), freshclam's daemon (ClamAV, a few MB): useful to
   some.
