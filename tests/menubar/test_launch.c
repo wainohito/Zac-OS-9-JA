@@ -205,9 +205,24 @@ int main(int argc, char **argv) {
 	g_free(new_link);
 	assert(contains_item(&migrated, "Bloodhound (Search)"));
 	assert(g_file_get_contents(marker, &marker_text, NULL, NULL));
-	assert(strcmp(marker_text, "7\n") == 0);
+	assert(strcmp(marker_text, "8\n") == 0);
 	g_free(marker_text);
 	puts("ok: the old Theme Installer and Bloodhound aliases are removed once");
+
+	/* ZacOS 9 JA: Scribble joins the Zac menu once, for those seeded
+	 * before (7). */
+	char scribble_desktop[800], scribble_alias[700];
+	snprintf(scribble_desktop, sizeof(scribble_desktop), "%s/zacos9-scribble.desktop", apps);
+	assert(g_file_set_contents(scribble_desktop, "[Desktop Entry]\nName=Scribble\nExec=zacos9-scribble\n", -1, NULL));
+	assert(g_file_set_contents(marker, "7\n", -1, NULL));
+	struct mb_menu with_scribble = { 0 };
+	launch_fill_logo_menu(&with_scribble, NULL, 0);
+	snprintf(scribble_alias, sizeof(scribble_alias), "%s/Scribble", items);
+	char *scribble_link = g_file_read_link(scribble_alias, NULL);
+	assert(scribble_link && strcmp(scribble_link, scribble_desktop) == 0);
+	g_free(scribble_link);
+	assert(contains_item(&with_scribble, "Scribble"));
+	puts("ok: Scribble is added to the Zac menu once");
 
 	/* ZacOS 9 JA: a Terminal alias still pointing at foot (as seeded before
 	 * 7, or named ターミナル by an earlier Japanese catalog) opens
