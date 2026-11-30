@@ -50,6 +50,7 @@ extern "C" {
 struct mbar_title {
 	const struct plat_text *text; /* text title, or */
 	const uint32_t *icon;         /* MBAR_ICON_W × MBAR_ICON_H ARGB icon title */
+	int icon_w;                   /* ZacOS 9 JA: its width if not MBAR_ICON_W (0) */
 	bool dimmed;
 	bool handle;                  /* a ribbed handle before it (right side only) */
 	/* A text title in white on a rounded square of this colour (ARGB), as

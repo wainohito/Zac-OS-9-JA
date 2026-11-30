@@ -3,7 +3,10 @@
  * menubar-network, "true"):
  *
  * - CPU: a bar per core, filled from the bottom as busy as the core was
- *   over the last second (/proc/stat), in the accent colour.
+ *   over the last second (/proc/stat), blue to 50%, yellow to 80%,
+ *   red above: 5 pixels wide
+ *   for up to 4 cores, 3 for up to 8, then 2, a pixel apart, so the gauge
+ *   grows with the cores (up to CPU_COLUMNS bars; more cores share one).
  * - Network: what came in and went out over the last second, all
  *   interfaces but loopback (/proc/net/dev), as "↓1.2M ↑34K": each figure
  *   in a field of fixed width, a digit to a column of its own (as figures
@@ -34,7 +37,10 @@ static double load_all;
 static unsigned long long rx_was, tx_was;
 static double rx_rate, tx_rate; /* bytes a second */
 static bool have_cpu, have_net;
-static uint32_t cpu_icon[MBAR_ICON_W * MBAR_ICON_H];
+#define CPU_COLUMNS 32 /* bars at most: 95 pixels */
+#define CPU_MAX_W (CPU_COLUMNS * 3 - 1)
+static uint32_t cpu_icon[CPU_MAX_W * MBAR_ICON_H];
+static int cpu_w = MBAR_ICON_W;
 
 static bool setting_on(const char *key) {
 	char v[8];
@@ -42,12 +48,26 @@ static bool setting_on(const char *key) {
 		(strcmp(v, "true") == 0 || strcmp(v, "on") == 0 || strcmp(v, "1") == 0);
 }
 
+/* Read from desktop.conf once, and again when it changes
+ * (gauges_reread_settings), not every second. */
+static int cpu_on = -1, network_on = -1;
+
+void gauges_reread_settings(void) {
+	cpu_on = network_on = -1;
+}
+
 bool gauges_cpu_shown(void) {
-	return setting_on("menubar-cpu");
+	if (cpu_on < 0) {
+		cpu_on = setting_on("menubar-cpu");
+	}
+	return cpu_on;
 }
 
 bool gauges_network_shown(void) {
-	return setting_on("menubar-network");
+	if (network_on < 0) {
+		network_on = setting_on("menubar-network");
+	}
+	return network_on;
 }
 
 bool gauges_wanted(void) {
@@ -150,35 +170,40 @@ void gauges_tick(double seconds) {
 	}
 }
 
-/* One bar per core across the icon's 20 pixels: 2 wide with a gap while
- * they fit, else 1 wide; more cores than columns share a column (the
- * busiest of them). Each bar: a grey track, filled from the bottom. */
+/* One bar per core, a pixel apart: 5 pixels wide for up to 4 cores, 3 for
+ * up to 8, else 2; more cores than CPU_COLUMNS share a bar (the busiest of
+ * them shows). Each bar: a grey track, filled from the bottom. */
+/* A bar's colour by how busy: blue to 50%, yellow to 80%, red above. */
+uint32_t gauges_cpu_color(double busy) {
+	return busy <= 0.5 ? 0xFF2F5FD0u : busy <= 0.8 ? 0xFFE8B800u : 0xFFD82828u;
+}
+
+int gauges_cpu_width(int n, int *columns, int *bar) {
+	n = n > 0 ? n : 1;
+	*columns = n > CPU_COLUMNS ? CPU_COLUMNS : n;
+	*bar = n <= 4 ? 5 : n <= 8 ? 3 : 2;
+	return *columns * (*bar + 1) - 1;
+}
+
 static void draw_cpu(void) {
-	memset(cpu_icon, 0, sizeof(cpu_icon));
 	const int n = cores > 0 ? cores : 1;
-	int columns = n, bar = 2, gap = 1;
-	if (n * 3 - 1 > MBAR_ICON_W) {
-		bar = 1;
-		gap = n * 2 - 1 <= MBAR_ICON_W ? 1 : 0;
-		if (n * (bar + gap) - gap > MBAR_ICON_W) {
-			columns = MBAR_ICON_W;
-		}
-	}
+	int columns, bar;
+	cpu_w = gauges_cpu_width(n, &columns, &bar);
+	memset(cpu_icon, 0, sizeof(cpu_icon));
 	const int top = 1, height = MBAR_ICON_H - 2;
-	const uint32_t track = 0xFFA8A8A8u, fill = pl_accent_current().shadow;
-	const int width = columns * (bar + gap) - gap;
-	const int x0 = (MBAR_ICON_W - width) / 2;
+	const uint32_t track = 0xFFA8A8A8u;
 	for (int c = 0; c < columns; c++) {
-		/* The cores this column shows, and the busiest of them. */
+		/* The cores this bar shows, and the busiest of them. */
 		const int from = c * n / columns, to = (c + 1) * n / columns;
 		double busy = 0;
 		for (int i = from; i < to && i < MAX_CORES; i++) {
 			busy = load[i] > busy ? load[i] : busy;
 		}
 		const int filled = (int)(busy * height + 0.5);
-		for (int x = x0 + c * (bar + gap); x < x0 + c * (bar + gap) + bar; x++) {
+		const uint32_t fill = gauges_cpu_color(busy);
+		for (int x = c * (bar + 1); x < c * (bar + 1) + bar; x++) {
 			for (int y = 0; y < height; y++) {
-				cpu_icon[(top + y) * MBAR_ICON_W + x] = y >= height - filled ? fill : track;
+				cpu_icon[(top + y) * cpu_w + x] = y >= height - filled ? fill : track;
 			}
 		}
 	}
@@ -232,16 +257,26 @@ static int widest(const char *const *texts, int n) {
 }
 
 static struct glyph_widths glyph_widths(void) {
+	/* Measured once: they only change with the text mode (outline or
+	 * bitmap). */
+	static struct glyph_widths cached;
+	static int cached_mode = -1;
+	const int mode = pl_text_hires() ? 1 : 0;
+	if (cached_mode == mode) {
+		return cached;
+	}
 	static const char *const digits[] = { "0", "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 	static const char *const units[] = { "B", "K", "M", "G" };
 	static const char *const point[] = { "." };
 	static const char *const arrows[] = { "↓", "↑" };
-	return (struct glyph_widths){
+	cached = (struct glyph_widths){
 		.digit = widest(digits, 10),
 		.point = widest(point, 1),
 		.unit = widest(units, 4),
 		.arrow = widest(arrows, 2),
 	};
+	cached_mode = cached.digit > 0 ? mode : -1;
+	return cached;
 }
 
 static void add_cell(struct mb_menu *m, const char *s, int x, int width) {
@@ -314,6 +349,47 @@ static bool installed(const char *program) {
 	return false;
 }
 
+/* What the titles would show now: each CPU bar's height and colour, and the
+ * network's figures. */
+static void shown_now(char *out, size_t size) {
+	*out = 0;
+	if (gauges_cpu_shown()) {
+		const int n = cores > 0 ? cores : 1;
+		int columns, bar;
+		gauges_cpu_width(n, &columns, &bar);
+		for (int c = 0; c < columns; c++) {
+			const int from = c * n / columns, to = (c + 1) * n / columns;
+			double busy = 0;
+			for (int i = from; i < to && i < MAX_CORES; i++) {
+				busy = load[i] > busy ? load[i] : busy;
+			}
+			char one[24];
+			snprintf(one, sizeof(one), "%d/%08x ", (int)(busy * (MBAR_ICON_H - 2) + 0.5),
+				gauges_cpu_color(busy));
+			strncat(out, one, size - strlen(out) - 1);
+		}
+	}
+	if (gauges_network_shown()) {
+		char down[16], up[16];
+		short_rate(rx_rate, down, sizeof(down));
+		short_rate(tx_rate, up, sizeof(up));
+		strncat(out, down, size - strlen(out) - 1);
+		strncat(out, " ", size - strlen(out) - 1);
+		strncat(out, up, size - strlen(out) - 1);
+	}
+}
+
+bool gauges_changed(void) {
+	static char was[1024];
+	char now[1024];
+	shown_now(now, sizeof(now));
+	if (strcmp(now, was) == 0) {
+		return false;
+	}
+	snprintf(was, sizeof(was), "%s", now);
+	return true;
+}
+
 int gauges_cores(void) {
 	return cores;
 }
@@ -334,6 +410,7 @@ int gauges_add(struct mb_menu *menus, int *n) {
 		struct mb_menu *m = menus_new_menu(menus, n, NULL);
 		m->id = "cpu";
 		m->icon = cpu_icon;
+		m->icon_w = cpu_w;
 		char line[96];
 		snprintf(line, sizeof(line), _("CPU: %d%% (%d cores)"), (int)(load_all * 100 + 0.5), cores);
 		menus_add_item(m, line, 0, false, ACT_NONE, NULL);

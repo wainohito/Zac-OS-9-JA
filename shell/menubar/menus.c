@@ -580,6 +580,7 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 		bar->right_titles[i] = (struct mbar_title){
 			.text = bar->right[i].title_text,
 			.icon = bar->right[i].icon,
+			.icon_w = bar->right[i].icon_w,
 			.handle = bar->right[i].handle,
 			.badge = bar->right[i].badge,
 		};
@@ -633,9 +634,14 @@ bool menus_refresh_gauges(struct mb_bar *bar, int screen_w) {
 		const int at = menus_right_index(bar, fresh[i].id);
 		free_menu(&bar->right[at]);
 		bar->right[at] = fresh[i];
-		render_menu_text(&bar->right[at]);
+		/* The title only: the menu's items are drawn when it opens, and
+		 * every menu opens on a fresh rebuild (pointer_pressed). */
+		if (bar->right[at].title) {
+			bar->right[at].title_text = text_render(bar->right[at].title, TEXT_UNLIMITED);
+		}
 		bar->right_titles[at].text = bar->right[at].title_text;
 		bar->right_titles[at].icon = bar->right[at].icon;
+		bar->right_titles[at].icon_w = bar->right[at].icon_w;
 		set_cells(&bar->right_titles[at], &bar->right[at]);
 	}
 	mbar_layout_right(bar->right_titles, bar->n_right, screen_w);

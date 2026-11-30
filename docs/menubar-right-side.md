@@ -4,12 +4,14 @@ Two gauges at the left of the menu bar's right side, each turned on in Zac
 Menu Options ▸ Menu Bar (`menubar-cpu` and `menubar-network` in
 desktop.conf, `true`; off by default). `shell/menubar/gauges.c`.
 
-- **CPU**: an icon title, a bar per core across its 20 × 15 pixels, filled
-  from the bottom as busy as the core was over the last second
-  (`/proc/stat`: everything but idle and iowait), in the accent's dark
-  shade on a grey track. 2-pixel bars with gaps while they fit, then
-  1-pixel ones; more cores than columns share one (the busiest shows).
-  Its menu: the average and each core (up to 16), then Open Pedigree….
+- **CPU**: an icon title 15 pixels high, a bar per core, filled from the
+  bottom as busy as the core was over the last second (`/proc/stat`:
+  everything but idle and iowait), on a grey track: blue up to 50%, yellow
+  up to 80%, red above (`gauges_cpu_color`). The bars are 5 pixels wide
+  for up to 4 cores, 3 for up to 8, then 2, a pixel apart, so the title
+  grows with the cores (`mbar_title.icon_w`; 4 cores 23 pixels, 8 31, 16
+  47); past 32 cores two or more share a bar (the busiest shows), and the
+  title stays 95 pixels (`gauges_cpu_width`). Its menu: the average and each core (up to 16), then Open Pedigree….
 - **Network**: `↓1.2M ↑34K`: bytes a second in and out over every
   interface but loopback (`/proc/net/dev`), always with a unit (B, K, M,
   G). The title is drawn in pieces at fixed places (`mb_menu.cells`,
@@ -21,8 +23,9 @@ desktop.conf, `true`; off by default). `shell/menubar/gauges.c`.
   then WhiteGate's Connections Now… when WhiteGate is there.
 
 By default they are at the left of the right side, before the clock. A 1-second timer reads `/proc` only while one is on
-(`arm_gauges`, again when desktop.conf changes), and only the gauges'
-titles are made again and the bar repainted (`menus_refresh_gauges`); with
+(`arm_gauges`, again when desktop.conf changes), and only when what they show
+changed (`gauges_changed`: the bars' heights and colours, the figures) are
+the gauges' titles made again and the bar repainted (`menus_refresh_gauges`); with
 a menu open the reading waits, and with bars on several screens the whole
 bar is built again. `ZACOS9_PROC_STAT` and `ZACOS9_PROC_NET_DEV` point the
 readings elsewhere for test `menubar-gauges`.

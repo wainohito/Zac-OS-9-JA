@@ -1704,6 +1704,7 @@ static void arm_clock(void) {
 
 /* The gauges read once a second, only while one is on (no wakeups otherwise). */
 static void arm_gauges(void) {
+	gauges_reread_settings(); /* at start, and when desktop.conf changed */
 	const bool on = gauges_wanted();
 	struct itimerspec its = { 0 };
 	if (on) {
@@ -1719,8 +1720,8 @@ static void arm_gauges(void) {
 /* A reading: only the gauges' titles drawn again, unless a menu is open (it
  * waits) or there are other screens' bars (built again, as for any change). */
 static void gauges_redraw(void) {
-	if (g.open_index >= 0 || !g.active) {
-		return;
+	if (g.open_index >= 0 || !g.active || !gauges_changed()) {
+		return; /* a menu open, or nothing would look different */
 	}
 	int bars = 0;
 	struct bar *b;

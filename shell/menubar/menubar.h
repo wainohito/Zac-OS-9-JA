@@ -104,6 +104,7 @@ struct mb_item {
 struct mb_menu {
 	char *title;            /* NULL for an icon title */
 	const uint32_t *icon;
+	int icon_w;             /* its width if not MBAR_ICON_W (the CPU gauge) */
 	bool handle;            /* the Application menu's ribbed handle */
 	uint32_t badge;         /* title in white on this colour (mbar_title) */
 	struct mb_item items[MAX_ITEMS];
@@ -335,6 +336,16 @@ bool gauges_wanted(void);
 /* Reads /proc again; `seconds` since the last reading. */
 void gauges_tick(double seconds);
 int gauges_cores(void);
+/* The CPU gauge's width for n cores, its bars and their width. */
+int gauges_cpu_width(int n, int *columns, int *bar);
+/* Whether the gauges would look different from when this last said so
+ * (the bars' heights and colours, the figures): if not, the bar is not
+ * redrawn that second. */
+bool gauges_changed(void);
+/* desktop.conf changed: whether each is on, read again. */
+void gauges_reread_settings(void);
+/* A CPU bar's colour (ARGB): blue to 50% busy, yellow to 80%, red above. */
+uint32_t gauges_cpu_color(double busy);
 double gauges_core_load(int core);
 void gauges_network_rates(double *in, double *out);
 /* The gauges that are on, as menus at the left of the right side; how many. */

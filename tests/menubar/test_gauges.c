@@ -63,9 +63,11 @@ int main(void) {
 
 	int n = 0;
 	write_file(conf, "accent=lavender\n");
+	gauges_reread_settings();
 	check(!gauges_wanted() && gauges_add(fake, &n) == 0 && n == 0, "off by default: nothing on the bar");
 
 	write_file(conf, "menubar-cpu=on\nmenubar-network=on\n");
+	gauges_reread_settings();
 	check(gauges_wanted() && gauges_cpu_shown() && gauges_network_shown(), "turned on in desktop.conf");
 
 	write_file(stat, "cpu  400 0 100 1500 0 0 0 0\n"
@@ -93,13 +95,25 @@ int main(void) {
 	gauges_network_rates(&in, &out);
 	check(in > 999 && in < 1001 && out > 999 && out < 1001, "bytes a second, loopback left out");
 
+	check(gauges_changed() && !gauges_changed(), "a change once, then none until the next");
 	n = 0;
 	check(gauges_add(fake, &n) == 2 && n == 2, "both gauges on the bar");
 	check(fake[0].icon != NULL && fake[0].title == NULL, "the CPU gauge is an icon");
+	check(fake[0].icon_w == 2 * 6 - 1, "two cores: two bars 5 wide, a pixel apart");
+	check(gauges_cpu_color(0.5) == gauges_cpu_color(0.1) && gauges_cpu_color(0.51) != gauges_cpu_color(0.5) &&
+		gauges_cpu_color(0.8) == gauges_cpu_color(0.6) && gauges_cpu_color(0.81) != gauges_cpu_color(0.8),
+		"blue to 50%, yellow to 80%, red above");
+	int columns, bar;
+	check(gauges_cpu_width(4, &columns, &bar) == 23 && bar == 5, "4 cores: 5-pixel bars");
+	check(gauges_cpu_width(8, &columns, &bar) == 31 && bar == 3, "8 cores: 3-pixel bars");
+	check(gauges_cpu_width(16, &columns, &bar) == 47 && bar == 2, "16 cores: 2-pixel bars");
+	check(gauges_cpu_width(64, &columns, &bar) == 95 && columns == 32,
+		"64 cores: 32 bars, two cores to a bar");
 	check(fake[1].title && strstr(fake[1].title, "1.0K"), "the network gauge's figures");
 	check(fake[0].n >= 4 && fake[1].n >= 2, "each has a menu of figures");
 
 	write_file(conf, "menubar-network=on\n");
+	gauges_reread_settings();
 	n = 0;
 	check(gauges_add(fake, &n) == 1 && fake[0].title != NULL, "one turned off: the other alone");
 
