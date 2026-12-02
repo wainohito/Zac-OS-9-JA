@@ -11907,7 +11907,7 @@ msgid "Old Dog’s emulators can be installed."
 msgstr "Old Dog のエミュレータをインストールできます。"
 
 msgid "SheepShaver (PowerPC) and Basilisk II (68k) run Mac OS in Old Dog. They are free software (GPL-2); their source is in the same release. Old Dog also needs a Macintosh ROM and a Mac OS disk of your own, in the folder Classic in your home folder."
-msgstr "SheepShaver（PowerPC）と Basilisk II（68k）は、Old Dog で Mac OS を動かすエミュレータです。フリーソフトウェア（GPL-2）で、ソースは同じリリースにあります。Old Dog を使うには、ほかに自分で用意した Macintosh の ROM と Mac OS のディスクを、ホームフォルダの「Classic」フォルダに入れる必要があります。"
+msgstr "SheepShaver（PowerPC）と Basilisk II（68k）は、Old Dog で Mac OS を動かすフリーソフトウェア（GPL-2）です。ほかに、自分で用意した ROM と Mac OS のディスクを、ホームの「Classic」フォルダに入れてください。"
 
 msgid "Old Dog’s emulators couldn’t be found."
 msgstr "Old Dog のエミュレータが見つかりませんでした。"

@@ -374,7 +374,7 @@ void UpdateWindow::checkGitHub() {
 			const QString wgHave = installedVersion("whitegate");
 			if (emulatorsOnly) {
 				if (r.emulators.url.isEmpty()) {
-					m_releaseError = tr9("the newest release has no emulator package for this computer");
+					/* No error text: showResults says it in a whole sentence. */
 				} else {
 					m_release = r;
 					m_release.packages = { r.emulators };
