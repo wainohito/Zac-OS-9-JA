@@ -143,7 +143,7 @@ void showWhatsNew(QWidget *parent, const QString &version, const QString &notes)
 int whatsnewRun() {
 	/* The autostart entry is installed for every desktop and LXQt may
 	 * ignore OnlyShowIn; never show ZacOS's notes in another session. */
-	if (!whatsnewSessionAllowed(qgetenv("XDG_CURRENT_DESKTOP"))) {
+	if (!zacosSessionAllowed(qgetenv("XDG_CURRENT_DESKTOP"))) {
 		return 0;
 	}
 	const QString installed = installedVersion(PACKAGE);
@@ -322,9 +322,14 @@ void UpdateWindow::check() {
 	m_extras.clear();
 	m_extrasError.clear();
 	m_current = installedVersion(PACKAGE);
-	if (whitegateOnly) {
-		setText(tr9("Looking for WhiteGate…"),
-			tr9("Looking for the WhiteGate firewall in the newest release of ZacOS 9 JA."));
+	if (singleOnly()) {
+		if (emulatorsOnly) {
+			setText(tr9("Looking for Old Dog’s emulators…"),
+				tr9("Looking for SheepShaver and Basilisk II in the newest release of ZacOS 9 JA."));
+		} else {
+			setText(tr9("Looking for WhiteGate…"),
+				tr9("Looking for the WhiteGate firewall in the newest release of ZacOS 9 JA."));
+		}
 		setButtons(QString(), "Cancel");
 		m_pendingChecks = 1;
 		checkGitHub();
@@ -367,7 +372,15 @@ void UpdateWindow::checkGitHub() {
 		} else {
 			const Release r = parseRelease(reply->readAll(), debArchitecture());
 			const QString wgHave = installedVersion("whitegate");
-			if (whitegateOnly) {
+			if (emulatorsOnly) {
+				if (r.emulators.url.isEmpty()) {
+					m_releaseError = tr9("the newest release has no emulator package for this computer");
+				} else {
+					m_release = r;
+					m_release.packages = { r.emulators };
+					m_release.version = r.emulatorsVersion;
+				}
+			} else if (whitegateOnly) {
 				if (r.whitegate.url.isEmpty()) {
 					m_releaseError = tr9("the newest release has no WhiteGate package for this computer");
 				} else {
@@ -524,6 +537,22 @@ void UpdateWindow::checkDone() {
 }
 
 void UpdateWindow::showResults() {
+	if (emulatorsOnly) {
+		if (m_release.valid) {
+			m_state = State::Available;
+			setText(tr9("Old Dog’s emulators can be installed."),
+				tr9("SheepShaver (PowerPC) and Basilisk II (68k) run Mac OS in Old Dog. They are free "
+				"software (GPL-2); their source is in the same release. Old Dog also needs a Macintosh "
+				"ROM and a Mac OS disk of your own, in the folder Classic in your home folder."));
+			setButtons("Install", "Later");
+		} else {
+			m_state = State::Failed;
+			setText(tr9("Old Dog’s emulators couldn’t be found."), m_releaseError.isEmpty()
+				? tr9("The newest release of ZacOS 9 JA has no emulator package.") : m_releaseError);
+			setButtons("OK", QString());
+		}
+		return;
+	}
 	if (whitegateOnly) {
 		if (m_release.valid) {
 			m_state = State::Available;
@@ -660,7 +689,8 @@ void UpdateWindow::downloadDeb() {
 		QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + "/zacos9/updates";
 	QDir().mkpath(dir);
 	m_debPath = dir + "/" + QFileInfo(QUrl(package.url).path()).fileName();
-	m_doing = whitegateOnly ? tr9("Downloading WhiteGate %1").arg(m_release.version)
+	m_doing = emulatorsOnly ? tr9("Downloading Old Dog’s emulators")
+		: whitegateOnly ? tr9("Downloading WhiteGate %1").arg(m_release.version)
 		: tr9("Downloading ZacOS 9 %1 (%2 of %3)")
 		.arg(m_release.version).arg(m_debIndex + 1).arg(m_release.packages.size());
 	QNetworkRequest req{ QUrl(package.url) };
@@ -681,14 +711,17 @@ void UpdateWindow::downloadDeb() {
 		}
 		m_reply = nullptr;
 		if (reply->error() != QNetworkReply::NoError) {
-			failed((whitegateOnly ? tr9("WhiteGate %1 couldn’t be downloaded: %2.")
+			failed((emulatorsOnly ? tr9("Old Dog’s emulators %1 couldn’t be downloaded: %2.")
+				: whitegateOnly ? tr9("WhiteGate %1 couldn’t be downloaded: %2.")
 				: tr9("ZacOS 9 %1 couldn’t be downloaded: %2.")).arg(m_release.version, reply->errorString()));
 			return;
 		}
 		const QByteArray data = reply->readAll();
 		if (!package.sha256.isEmpty() &&
 				QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex() != package.sha256.toLatin1()) {
-			failed(whitegateOnly
+			failed(emulatorsOnly
+				? tr9("The downloaded emulator package is damaged (its checksum doesn’t match). Nothing was installed.")
+				: whitegateOnly
 				? tr9("The downloaded WhiteGate package is damaged (its checksum doesn’t match). Nothing was installed.")
 				: tr9("The downloaded ZacOS 9 package is damaged (its checksum doesn’t match). Nothing was installed."));
 			return;
@@ -723,21 +756,30 @@ void UpdateWindow::installDeb() {
 				version = l.section(':', 1).trimmed();
 			}
 		}
-		if (code != 0 || pkg != (whitegateOnly ? QStringLiteral("whitegate") : PACKAGE) ||
+		/* The emulators' file name has "." where the version has "~". */
+		if (emulatorsOnly) {
+			version.replace('~', '.');
+		}
+		if (code != 0 || pkg != (emulatorsOnly ? QStringLiteral("zacos9-emulators")
+					: whitegateOnly ? QStringLiteral("whitegate") : PACKAGE) ||
 				version != m_release.version) {
-			failed(whitegateOnly
+			failed(emulatorsOnly
+				? tr9("The downloaded file isn’t Old Dog’s emulators. Nothing was installed.")
+				: whitegateOnly
 				? tr9("The downloaded file isn’t WhiteGate %1. Nothing was installed.").arg(m_release.version)
 				: tr9("The downloaded file isn’t ZacOS 9 %1. Nothing was installed.").arg(m_release.version));
 			return;
 		}
-		m_doing = whitegateOnly ? tr9("Installing WhiteGate %1").arg(m_release.version)
+		m_doing = emulatorsOnly ? tr9("Installing Old Dog’s emulators")
+			: whitegateOnly ? tr9("Installing WhiteGate %1").arg(m_release.version)
 			: tr9("Installing ZacOS 9 %1").arg(m_release.version);
 		update();
 		QStringList args{ "install-deb" };
 		args << m_debPaths;
 		run(QString(), args, [this](int code) {
 			if (code != 0) {
-				failed((whitegateOnly ? tr9("WhiteGate %1 couldn’t be installed").arg(m_release.version)
+				failed((emulatorsOnly ? tr9("Old Dog’s emulators couldn’t be installed")
+					: whitegateOnly ? tr9("WhiteGate %1 couldn’t be installed").arg(m_release.version)
 					: tr9("ZacOS 9 %1 couldn’t be installed").arg(m_release.version)) +
 					(m_procErr.isEmpty() ? QString(".") : ": " + m_procErr));
 				return;
@@ -908,6 +950,14 @@ void UpdateWindow::upgradeDebian() {
 void UpdateWindow::finished() {
 	m_state = State::Done;
 	m_progress = 1;
+	if (emulatorsOnly) {
+		m_zacosUpdated = false;
+		setText(tr9("Old Dog’s emulators are installed."),
+			tr9("Put a Macintosh ROM and a Mac OS disk of your own in the folder Classic in your "
+			"home folder, then open Old Dog."));
+		setButtons("OK", QString());
+		return;
+	}
 	if (whitegateOnly) {
 		/* Its question dialogs come from an agent the login session starts;
 		 * start it now, or apps would be blocked without a word until the

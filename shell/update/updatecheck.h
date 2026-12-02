@@ -38,6 +38,12 @@ struct Release {
 	 * WhiteGate up to date, or installs it alone (zacos9-update --whitegate). */
 	ReleasePackage whitegate;
 	QString whitegateVersion;
+	/* ZacOS 9 JA: Old Dog's emulators (zacos9-emulators_<version>_<arch>.deb),
+	 * installed alone when Old Dog finds none (zacos9-update --emulators).
+	 * The version is the file name's: GitHub turns the package version's
+	 * "~" into ".". */
+	ReleasePackage emulators;
+	QString emulatorsVersion;
 	bool valid = false;
 };
 
@@ -90,7 +96,8 @@ QString whatsnewSeenFile();
  * older; empty `installed` never shows). */
 bool whatsnewShouldShow(const QString &installed, const QString &seen);
 
-/* Whether this is a ZacOS 9 session. The autostart entry is installed
- * for every desktop, and some sessions ignore OnlyShowIn; the LXQt
- * login must not get ZacOS's What's New window. */
-bool whatsnewSessionAllowed(const QByteArray &desktop);
+/* Whether this is a ZacOS 9 session. The autostart entries and the daily
+ * check's user timer are installed for every desktop, and some sessions
+ * ignore OnlyShowIn; the LXQt or IceWM login must not get ZacOS's What's
+ * New window or its Software Update window. */
+bool zacosSessionAllowed(const QByteArray &desktop);

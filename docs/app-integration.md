@@ -42,7 +42,10 @@ works for it:
   time), so the backend warms up at start and the session starts the backend at
   login. Requests arriving during the scan wait for it; closing one cancels it
   immediately. Every request starts
-  at the location list, ignoring app-suggested Home/current folders. Desktop
+  at the location list, ignoring app-suggested Home/current folders; a
+  suggested folder outside the Macintosh view (Claws Mail's plugin folder,
+  say) opens as a location of its own, so a program can reach files the
+  view leaves out. Desktop
   folder aliases appear under their Desktop names with italic labels and
   Platinum folder icons. They may point to any directory, including mounted
   AFP or Windows/SMB shares and their subfolders; document aliases are omitted.
@@ -254,16 +257,22 @@ Steps:
   menu-widget parser.
 - The session loads `GTK_MODULES=zacos9-appmenu` while preserving other
   user modules, and propagates its settings to D-Bus-activated applications.
-  Legacy in-window menus hide only while the registrar is available, and
-  reappear if it exits. On unsupported desktops the module leaves them alone.
+  Legacy in-window menus hide only while the registrar is available and the
+  exported menu has something to show: a bar packed before its items (Claws
+  Mail builds its main window's menus as it starts, and a window can be
+  realized before they are filled) keeps its own menus until the first item
+  appears, when the module publishes it and hides the bar. The bar comes back
+  if the last item goes away. On unsupported desktops the module leaves
+  in-window menus alone.
 - Tests run under a private D-Bus session and headless compositor. They
   verify actual Galculator File/Edit/Help titles in the global-menu backend,
   activate real legacy and native GTK actions through that backend, switch
-  between two GTK windows in one process, restore menus on close, and verify
-  in-window menu fallback. A real Qt fixture verifies existing registration
-  and action forwarding. Backend tests cover live updates, checked/radio
-  actions, owner disappearance, PID mismatches, invalid paths and stale
-  activations.
+  between two GTK windows in one process, restore menus on close, verify
+  in-window menu fallback, and check that a window whose menu bar has no items
+  yet keeps it until the items arrive. A real Qt fixture verifies existing
+  registration and action forwarding. Backend tests cover live updates,
+  checked/radio actions, owner disappearance, PID mismatches, invalid paths
+  and stale activations.
 
 The new compositor, menu bar, GTK module and session environment must be
 installed together; log out/in and restart applications after updating.

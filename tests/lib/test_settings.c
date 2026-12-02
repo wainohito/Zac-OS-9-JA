@@ -83,8 +83,10 @@ int main(void) {
 	pl_setting_set("speech-kind", "modern");
 	pl_setting_set("speech-voice-modern", "slt");
 	n = pl_speech_args(argv, buf, sizeof(buf));
-	check(pl_speech_modern() && n == 6 && strcmp(argv[2], "slt") == 0,
-		"the Modern list speaks its own voice when chosen");
+	check(pl_speech_modern() && n == 8 && strcmp(argv[1], "-o") == 0 &&
+		strcmp(argv[2], "rhvoice") == 0 && strcmp(argv[3], "-y") == 0 &&
+		strcmp(argv[4], "slt") == 0 && strcmp(argv[7], "--") == 0,
+		"the Modern list speaks through the rhvoice module");
 	pl_setting_set("speech-kind", NULL);
 	n = pl_speech_args(argv, buf, sizeof(buf));
 	check(!pl_speech_modern() && strcmp(argv[2], "en-gb-x-rp") == 0,
@@ -100,6 +102,12 @@ int main(void) {
 	check(!pl_talking_alerts(), "Talking Alerts are off by default");
 	pl_setting_set("talking-alerts", "true");
 	check(pl_talking_alerts(), "and on when chosen");
+
+	/* A package build compiles a fixed path; a build-tree run points at its
+	 * own checkout through ZACOS9_SOURCE (the isolated test setup does this). */
+	setenv("ZACOS9_SOURCE", "/tmp/zacos9-source", 1);
+	check(strcmp(pl_source_dir(), "/tmp/zacos9-source") == 0,
+		"ZACOS9_SOURCE overrides the compiled source tree");
 
 	unlink(conf);
 	rmdir(sub);

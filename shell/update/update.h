@@ -103,7 +103,12 @@ private:
 	 * newest release, nothing else (the Security control panel's button). */
 public:
 	bool whitegateOnly = false;
+	/* zacos9-update --emulators: install Old Dog's emulators
+	 * (zacos9-emulators) from the newest release, nothing else; Old Dog
+	 * offers it when it finds none. */
+	bool emulatorsOnly = false;
 private:
+	bool singleOnly() const { return whitegateOnly || emulatorsOnly; }
 	void check();
 	void checkGitHub();
 	/* The release repositories of installed extras the catalog still

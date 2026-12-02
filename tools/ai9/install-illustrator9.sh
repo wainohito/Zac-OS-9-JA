@@ -1,0 +1,261 @@
+#!/bin/sh
+# Install the native Illustrator 9 workspace and bring the AI9 artwork over
+# from the user's own copy in Old Dog.  The artwork stays in the user profile;
+# nothing from Adobe is shipped with ZacOS.
+#
+# The native Inkscape-AI9 application comes from the project's release when it
+# is not already installed or built.  Its SHA-256 is checked against the
+# release metadata before the package is installed through Software's helper.
+set -eu
+
+PREFIX=${PREFIX:-}
+PROFILE=${INKSCAPE_PROFILE_DIR:-$HOME/.config/inkscape-ai9}
+AI9_SOURCE=${AI9_SOURCE:-$HOME/Classic/Adobe Illustrator 9.0}
+AI9_DISK=${AI9_DISK:-$HOME/Classic/Macintosh HD (PPC).dsk}
+BUILD=${AI9_BUILD:-$HOME/Projects/inkscape-ai9/build}
+HERE=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+TOOLS=$(dirname "$HERE")
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}/zacos9/illustrator9
+ARCH=$(dpkg --print-architecture 2>/dev/null || echo amd64)
+RELEASE_API=${AI9_RELEASE_API:-https://api.github.com/repos/chromasystemprofessional/inkscape-ai9/releases/latest}
+PACKAGE_DEB=${AI9_PACKAGE_DEB:-}
+APPSTORE_HELPER=${ZACOS9_APPSTORE_HELPER:-/usr/libexec/zacos9/zacos9-appstore-helper}
+DEB=
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'install-illustrator9: %s\n' "$*" >&2; exit 1; }
+
+absolute_path() {
+    case "$1" in
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s\n' "$(pwd)/$1" ;;
+    esac
+}
+
+install_deb() {
+    deb=$(absolute_path "$1")
+    [ -f "$deb" ] || die "there is no package at $deb"
+    [ "$(id -u)" -eq 0 ] || command -v pkexec >/dev/null 2>&1 ||
+        die "installing the Illustrator 9 package needs pkexec"
+    if [ -x "$APPSTORE_HELPER" ]; then
+        if [ "$(id -u)" -eq 0 ]; then
+            "$APPSTORE_HELPER" install-deb "$deb" ||
+                die "the Illustrator 9 package could not be installed"
+        else
+            pkexec "$APPSTORE_HELPER" install-deb "$deb" ||
+                die "installing the Illustrator 9 package was canceled or failed"
+        fi
+    else
+        if [ "$(id -u)" -eq 0 ]; then
+            /usr/bin/apt-get install -y "$deb" ||
+                die "the Illustrator 9 package could not be installed"
+        else
+            pkexec /usr/bin/apt-get install -y "$deb" ||
+                die "installing the Illustrator 9 package was canceled or failed"
+        fi
+    fi
+}
+
+download_release() {
+    command -v curl >/dev/null 2>&1 || die "curl is needed to fetch the Illustrator 9 package"
+    command -v python3 >/dev/null 2>&1 || die "python3 is needed to read the release metadata"
+    mkdir -p "$CACHE/release"
+
+    say "Looking up the latest Inkscape-AI9 release..."
+    api=$(curl -fsSL "$RELEASE_API") ||
+        die "could not read the Inkscape-AI9 release list"
+    info=$(printf '%s' "$api" | python3 -c '
+import json
+import sys
+
+arch = sys.argv[1]
+data = json.load(sys.stdin)
+deb_name = ""
+deb_url = ""
+digest = ""
+sums_url = ""
+for asset in data.get("assets", []):
+    name = asset.get("name", "")
+    if name == "SHA256SUMS":
+        sums_url = asset.get("browser_download_url", "")
+    if (name.startswith("zacos9-illustrator9_") and
+            name.endswith("_" + arch + ".deb")):
+        deb_name = name
+        deb_url = asset.get("browser_download_url", "")
+        digest = asset.get("digest", "")
+print(deb_name)
+print(deb_url)
+print(digest)
+print(sums_url)
+' "$ARCH") || die "could not read the Inkscape-AI9 release metadata"
+
+    deb_name=$(printf '%s\n' "$info" | sed -n 1p)
+    deb_url=$(printf '%s\n' "$info" | sed -n 2p)
+    digest=$(printf '%s\n' "$info" | sed -n 3p)
+    sums_url=$(printf '%s\n' "$info" | sed -n 4p)
+    [ -n "$deb_name" ] && [ -n "$deb_url" ] ||
+        die "the latest Inkscape-AI9 release has no $ARCH package"
+
+    DEB=$CACHE/release/$deb_name
+    expected=
+    case "$digest" in
+    sha256:*) expected=${digest#sha256:} ;;
+    esac
+
+    if [ -n "$expected" ] && [ -f "$DEB" ]; then
+        actual=$(sha256sum "$DEB" | awk '{print $1}')
+        [ "$actual" = "$expected" ] || rm -f "$DEB"
+    fi
+    if [ ! -f "$DEB" ]; then
+        say "Downloading $deb_name..."
+        tmp=$DEB.part
+        if ! curl -fsSL --retry 3 --connect-timeout 20 -o "$tmp" "$deb_url"; then
+            rm -f "$tmp"
+            die "could not download $deb_name"
+        fi
+        mv "$tmp" "$DEB"
+    fi
+
+    if [ -n "$expected" ]; then
+        actual=$(sha256sum "$DEB" | awk '{print $1}')
+        [ "$actual" = "$expected" ] ||
+            die "the downloaded Illustrator 9 package does not match its SHA-256"
+    else
+        [ -n "$sums_url" ] || die "the Illustrator 9 release has no checksum"
+        sums=$CACHE/release/SHA256SUMS
+        curl -fsSL -o "$sums" "$sums_url" ||
+            die "could not download the Illustrator 9 checksums"
+        line=$(grep -F "  $deb_name" "$sums" | head -n 1 || true)
+        [ -n "$line" ] || die "the release's checksum list does not name $deb_name"
+        (cd "$CACHE/release" && printf '%s\n' "$line" | sha256sum -c - >/dev/null) ||
+            die "the downloaded Illustrator 9 package does not match its SHA-256"
+    fi
+}
+
+install_release() {
+    if [ -n "$PACKAGE_DEB" ]; then
+        DEB=$(absolute_path "$PACKAGE_DEB")
+        [ -f "$DEB" ] || die "there is no package at $DEB"
+    else
+        download_release
+    fi
+    say "Installing the Illustrator 9 workspace package"
+    install_deb "$DEB"
+    [ -x /usr/lib/zacos9/illustrator9/bin/inkscape ] ||
+        die "the package installed, but /usr/lib/zacos9/illustrator9/bin/inkscape is missing"
+    PREFIX=/usr/lib/zacos9/illustrator9
+}
+
+# 1. Find the native fork, or install its release package when it is absent.
+if [ -n "$PREFIX" ] && [ -x "$PREFIX/bin/inkscape" ]; then
+    say "Using Inkscape-AI9 at $PREFIX"
+elif [ -x /usr/lib/zacos9/illustrator9/bin/inkscape ]; then
+    PREFIX=/usr/lib/zacos9/illustrator9
+    say "Using the packaged Inkscape-AI9 at $PREFIX"
+elif [ -x "$HOME/.local/opt/inkscape-ai9/bin/inkscape" ]; then
+    PREFIX=$HOME/.local/opt/inkscape-ai9
+    say "Using Inkscape-AI9 at $PREFIX"
+elif [ -d "$BUILD" ]; then
+    PREFIX=${PREFIX:-$HOME/.local/opt/inkscape-ai9}
+    say "Installing Inkscape-AI9 from $BUILD into $PREFIX"
+    cmake --install "$BUILD" --prefix "$PREFIX" >/dev/null
+    [ -x "$PREFIX/bin/inkscape" ] ||
+        die "the Inkscape-AI9 build did not install a runnable inkscape"
+else
+    # The release package gives the exact AI9 chrome.  If it cannot be
+    # installed (offline, no administrator, canceled prompt), the system
+    # Inkscape still gives the user the same profile and window rules.
+    if ( install_release ); then
+        PREFIX=/usr/lib/zacos9/illustrator9
+    elif command -v inkscape >/dev/null 2>&1; then
+        PREFIX=$HOME/.local/opt/inkscape-ai9
+        if ! mkdir -p "$PREFIX/bin" 2>/dev/null; then
+            die "cannot write the Inkscape launcher into $PREFIX"
+        fi
+        ln -sf "$(command -v inkscape)" "$PREFIX/bin/inkscape"
+        say "Inkscape-AI9 is not available; using the system Inkscape at $(command -v inkscape)"
+    else
+        die "no Inkscape-AI9 package and Inkscape is not installed"
+    fi
+fi
+
+# 2. The user's own Illustrator 9 app is the source of the artwork.
+if ! ls "$AI9_SOURCE/.rsrc/"Adobe\ Illustrator* >/dev/null 2>&1; then
+    if [ -f "$AI9_DISK" ]; then
+        say "Reading Illustrator 9 from $AI9_DISK"
+        rm -rf "$CACHE"
+        mkdir -p "$CACHE"
+        for name in "Adobe Illustrator® 9.0" "Adobe Illustrator 9.0"; do
+            rm -rf "$CACHE/app"
+            python3 "$TOOLS/mac-hfs.py" --image "$AI9_DISK" \
+                --source "$name" --destination "$CACHE/app" >/dev/null 2>&1 || true
+            if [ -d "$CACHE/app/.rsrc" ]; then
+                AI9_SOURCE="$CACHE/app"
+                break
+            fi
+        done
+        [ -d "$AI9_SOURCE/.rsrc" ] || die "Illustrator 9 was not found in $AI9_DISK"
+    else
+        die "no Illustrator 9 installation found; pass AI9_SOURCE=/path/to/Adobe Illustrator 9.0"
+    fi
+fi
+
+mkdir -p "$PROFILE"
+say "Extracting AI9 icons into $PROFILE/icons/AI9"
+python3 "$HERE/ai9-assets.py" --source "$AI9_SOURCE" --profile "$PROFILE"
+
+# 3. Profile defaults.  Never overwrite a profile the user has already tuned.
+[ -f "$PROFILE/preferences.xml" ] || cp "$HERE/preferences-template.xml" "$PROFILE/preferences.xml"
+[ -f "$PROFILE/dialogs-state-ai9.ini" ] || cp "$HERE/dialogs-state-ai9.ini" "$PROFILE/dialogs-state-ai9.ini"
+
+# 4. The package already supplies the launcher and Applications entry.  A
+#    source build gets a per-user launcher, as before.
+if [ "$PREFIX" = "/usr/lib/zacos9/illustrator9" ]; then
+    launcher=/usr/bin/illustrator9
+    entries=/usr/share/applications/illustrator9-workspace.desktop
+    say "Using the packaged launcher and Applications entry"
+else
+    mkdir -p "$HOME/.local/bin"
+    cat > "$HOME/.local/bin/illustrator9" <<'LAUNCH'
+#!/bin/sh
+export INKSCAPE_AI9=1
+export INKSCAPE_PROFILE_DIR="${INKSCAPE_PROFILE_DIR:-$HOME/.config/inkscape-ai9}"
+state="$INKSCAPE_PROFILE_DIR/dialogs-state-ai9.ini"
+target="$INKSCAPE_PROFILE_DIR/dialogs-state-ex.ini"
+if [ -f "$state" ]; then
+    rm -f "$target"
+    cp "$state" "$target"
+fi
+exec "@PREFIX@/bin/inkscape" "$@"
+LAUNCH
+    sed -i "s|@PREFIX@|$PREFIX|g" "$HOME/.local/bin/illustrator9"
+    chmod 755 "$HOME/.local/bin/illustrator9"
+
+    mkdir -p "$HOME/.local/share/applications" "$HOME/.local/share/icons"
+    if [ ! -f "$HOME/.local/share/icons/illustrator9.png" ]; then
+        cp "$HERE/illustrator9.png" "$HOME/.local/share/icons/illustrator9.png" 2>/dev/null || true
+    fi
+    cat > "$HOME/.local/share/applications/illustrator9-workspace.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Illustrator 9 Workspace
+Comment=Inkscape fork styled after Illustrator 9
+Exec=$HOME/.local/bin/illustrator9 %F
+Icon=$HOME/.local/share/icons/illustrator9.png
+Terminal=false
+Categories=Graphics;
+MimeType=application/illustrator;application/pdf;image/svg+xml;
+OnlyShowIn=ZacOS9;
+DESKTOP
+
+    launcher=$HOME/.local/bin/illustrator9
+    entries=$HOME/.local/share/applications/illustrator9-workspace.desktop
+    command -v update-desktop-database >/dev/null 2>&1 &&
+        update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+fi
+
+say "Done."
+say "  app:      $PREFIX"
+say "  launcher: $launcher"
+say "  profile:  $PROFILE"
+say "  entries:  $entries"

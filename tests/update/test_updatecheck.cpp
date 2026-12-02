@@ -32,7 +32,12 @@ static const char RELEASE[] = R"({
       "browser_download_url": "https://github.com/o/r/releases/download/v0.2.0/zacos9-session_0.2.0_amd64.deb" },
     { "name": "zacos9-greeter_0.2.0_amd64.deb",
       "digest": "sha256:2222",
-      "browser_download_url": "https://github.com/o/r/releases/download/v0.2.0/zacos9-greeter_0.2.0_amd64.deb" }
+      "browser_download_url": "https://github.com/o/r/releases/download/v0.2.0/zacos9-greeter_0.2.0_amd64.deb" },
+    { "name": "zacos9-claris-emailer_amd64.deb",
+      "browser_download_url": "https://github.com/o/r/releases/download/v0.2.0/zacos9-claris-emailer_amd64.deb" },
+    { "name": "zacos9-claris-emailer_0.1.0_amd64.deb",
+      "digest": "sha256:3333",
+      "browser_download_url": "https://github.com/o/r/releases/download/v0.2.0/zacos9-claris-emailer_0.1.0_amd64.deb" }
   ]
 })";
 
@@ -43,15 +48,18 @@ int main(int argc, char *argv[]) {
 	Release r = parseRelease(RELEASE, "amd64");
 	check(r.valid, "a release with an amd64 package is valid");
 	check(r.version == "0.2.0", "the version is the tag without its v");
-	check(r.packages.size() == 3, "the release keeps zacos9, session and greeter for amd64");
-	check(r.packages.size() == 3 &&
+	check(r.packages.size() == 4,
+		"the release keeps zacos9, session, greeter and the Claris Emailer package for amd64");
+	check(r.packages.size() == 4 &&
 		r.packages[0].name == "zacos9_0.2.0_amd64.deb" &&
 		r.packages[1].name == "zacos9-session_0.2.0_amd64.deb" &&
-		r.packages[2].name == "zacos9-greeter_0.2.0_amd64.deb",
-		"the metapackage comes first, then the packages it needs");
-	check(r.packages.size() == 3 && r.packages[0].sha256 == "abcdef0123" &&
-		r.packages[1].sha256 == "1111" && r.packages[2].sha256 == "2222",
-		"each digest is kept, lower case, without sha256:");
+		r.packages[2].name == "zacos9-greeter_0.2.0_amd64.deb" &&
+		r.packages[3].name == "zacos9-claris-emailer_0.1.0_amd64.deb",
+		"the metapackage comes first, then the packages it needs, then Claris Emailer");
+	check(r.packages.size() == 4 && r.packages[0].sha256 == "abcdef0123" &&
+		r.packages[1].sha256 == "1111" && r.packages[2].sha256 == "2222" &&
+		r.packages[3].sha256 == "3333",
+		"each digest is kept, lower case, without sha256:, and the stable alias is skipped");
 	check(r.name == "ZacOS 9 0.2.0" && r.notes == "Global menus.", "title and notes are kept");
 	check(r.whitegate.url.isEmpty() && r.whitegateVersion.isEmpty(), "no WhiteGate package: none kept");
 
@@ -68,6 +76,19 @@ int main(int argc, char *argv[]) {
 		{"name":"zacos9_0.3.0_amd64.deb","browser_download_url":"https://example.com/zacos9_0.3.0_amd64.deb"},
 		{"name":"whitegate_0.1.1_amd64.deb","browser_download_url":"http://example.com/whitegate_0.1.1_amd64.deb"}]})",
 		"amd64").whitegate.url.isEmpty(), "WhiteGate only over https");
+
+	/* ZacOS 9 JA: Old Dog's emulators, attached apart from the set too; the
+	 * file name's version has "." for the package version's "~". */
+	Release emu = parseRelease(R"({"tag_name":"v0.3.0","assets":[
+		{"name":"zacos9-emulators_0.git20260830.892eeb7.source.tar.gz","browser_download_url":"https://example.com/src.tar.gz"},
+		{"name":"zacos9_0.3.0_amd64.deb","browser_download_url":"https://example.com/zacos9_0.3.0_amd64.deb"},
+		{"name":"zacos9-emulators_0.git20260830.892eeb7_amd64.deb","digest":"sha256:DEF",
+		 "browser_download_url":"https://example.com/zacos9-emulators_0.git20260830.892eeb7_amd64.deb"}]})", "amd64");
+	check(emu.valid && emu.packages.size() == 1, "the emulators aren't one of the release's set");
+	check(emu.emulators.name == "zacos9-emulators_0.git20260830.892eeb7_amd64.deb" &&
+		emu.emulatorsVersion == "0.git20260830.892eeb7" && emu.emulators.sha256 == "def",
+		"the emulators' package is kept, not their source, with its version and digest");
+	check(wg.emulators.url.isEmpty(), "no emulator package: none kept");
 
 	Release old = parseRelease(R"({"tag_name":"v1.0.0","assets":[
 		{"name":"zacos9_1.0.0_amd64.deb","browser_download_url":"https://example.com/zacos9_1.0.0_amd64.deb"}]})",
@@ -137,10 +158,10 @@ int main(int argc, char *argv[]) {
 	check(!whatsnewShouldShow("1.6.3", "1.7.0"), "an older install than seen doesn't show");
 	check(!whatsnewShouldShow("", ""), "nothing installed never shows");
 	check(whatsnewNotesFile("1.7.0").endsWith("/1.7.0.txt"), "the notes file is named for the version");
-	check(whatsnewSessionAllowed("ZacOS9"), "a ZacOS 9 session shows the notes");
-	check(whatsnewSessionAllowed("ZacOS9:GNOME"), "a colon-separated desktop list finds ZacOS 9");
-	check(!whatsnewSessionAllowed("LXQt"), "an LXQt session does not show ZacOS notes");
-	check(!whatsnewSessionAllowed(""), "an unidentified session does not show them");
+	check(zacosSessionAllowed("ZacOS9"), "a ZacOS 9 session shows the notes");
+	check(zacosSessionAllowed("ZacOS9:GNOME"), "a colon-separated desktop list finds ZacOS 9");
+	check(!zacosSessionAllowed("LXQt"), "an LXQt session does not show ZacOS notes");
+	check(!zacosSessionAllowed(""), "an unidentified session does not show them");
 
 	QTextStream(stdout) << (fails ? "FAILED\n" : "all passed\n");
 	return fails ? 1 : 0;

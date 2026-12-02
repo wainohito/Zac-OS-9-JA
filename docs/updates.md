@@ -6,7 +6,9 @@ an installed ZacOS 9 current. It covers three things in one window:
 - **New ZacOS 9 releases.** These are GitHub releases of
   `wainohito/Zac-OS-9-JA` (ZacOS 9 JA; upstream uses
   `chromasystemprofessional/Zac-OS-9`) with the `zacos9_VERSION_ARCH.deb`
-  attached, so an update never replaces the Japanese fork with upstream.
+  attached, plus the session, greeter and Claris Emailer packages when the
+  release has them, so an update never replaces the Japanese fork with
+  upstream.
 - **Debian's own updates.** These are security fixes, Firefox and anything
   else apt knows about, including third-party apt sources such as VS Code's.
 - **New versions of ZacOS Extras.** Extras you installed from Software's
@@ -21,9 +23,9 @@ an installed ZacOS 9 current. It covers three things in one window:
    - It asks GitHub's API for the latest release
      (`/repos/OWNER/REPO/releases/latest`). It reads the tag (`v0.2.0` means
      version `0.2.0`) and takes the packages for this machine's
-     architecture: `zacos9`, and `zacos9-session` and `zacos9-greeter` when
-     the release has them. The installed `zacos9` is compared with it using
-     `dpkg --compare-versions`.
+     architecture: `zacos9`, `zacos9-session`, `zacos9-greeter` and
+     `zacos9-claris-emailer` when the release has them. The installed
+     `zacos9` is compared with it using `dpkg --compare-versions`.
    - A repository with no releases yet (GitHub answers 404) counts as up to
      date.
    - It asks each installed extra's release repository once, and compares
@@ -42,8 +44,8 @@ an installed ZacOS 9 current. It covers three things in one window:
      - that the `zacos9` package's `Package` is `zacos9` and its `Version`
        is the release's.
    - It installs them together with the helper's `install-deb`, so the
-     `zacos9` metapackage and the `zacos9-session` and `zacos9-greeter`
-     packages it needs arrive in one apt transaction. This does not wait
+     `zacos9` metapackage, `zacos9-session`, `zacos9-greeter` and the
+     Claris Emailer edition arrive in one apt transaction. This does not wait
      for the signed repository to catch up with a new release. Each updated
      extra's `.deb` is downloaded the same way (checksum and package/version
      checked) and installed with `install-deb`; the extra's program is then
@@ -88,6 +90,21 @@ Settings for tests and forks:
 - `ZACOS9_WHATSNEW_DIR` sets where `--whatsnew` looks for `<version>.txt`
   notes, for tests.
 
+## One package alone (ZacOS 9 JA)
+
+Two packages are attached to a ZacOS 9 JA release apart from the set and
+installed only when asked for, through the same check, download, checksum
+and `zacos9-appstore-helper install-deb` steps:
+
+- `zacos9-update --whitegate`: the WhiteGate firewall
+  (`whitegate_VERSION_ARCH.deb`), from the Security control panel. An
+  installed WhiteGate is also brought up to date with the set.
+- `zacos9-update --emulators`: Old Dog's emulators
+  (`zacos9-emulators_VERSION_ARCH.deb`, with its GPL-2 source beside it in
+  the release). `zacos9-classic` runs it when it finds neither SheepShaver
+  nor Basilisk II. The file name has "." where the package version has
+  "~", and the downloaded package's version is compared that way.
+
 ## Updating from the installer
 
 The installer on a ZacOS 9 ISO can also update a computer that already has
@@ -117,7 +134,8 @@ that predates Software Update.
   version needs packages the old system lacks. In that case it says to
   connect and try again.
 - **The packages on the medium.** `scripts/build-iso.sh` copies the
-  packages into the ISO's `zacos9/` folder (`config/includes.binary`).
+  packages, including `zacos9-claris-emailer`, into the ISO's `zacos9/`
+  folder (`config/includes.binary`).
 - **Trying the window out.** `ZACOS9_INSTALL_HELPER=/path/to/script` runs
   that script directly, in place of `pkexec zacos9-install`.
 
@@ -177,7 +195,10 @@ a single monolith built from that release's split packages, with their files
 and maintainer scripts and no dependency on `zacos9-session` or
 `zacos9-greeter`. It carries the fixed updater, so an old updater can install
 it with no repository. The emulator package and its source are also attached
-for direct download; Software Update ignores them.
+for direct download; Software Update ignores them. The monolith breaks and
+replaces the split session and greeter up to and including its own version,
+so a computer that already installed that version from the signed repository
+converts to the monolith instead of failing on files both packages own.
 
 A computer that skips one transition release never installs it, and the old
 updater always fetches the latest release. Until pre-1.18.30 updaters are no
@@ -188,25 +209,27 @@ opt-out for when those updaters are gone.
 The script builds the monolith from the split packages of the same version:
 
 ```sh
-scripts/build-transition-package.py --version 1.18.33 \
-    --base-version 1.18.33 --debs build/packages --output build/transition
+scripts/build-transition-package.py --version 1.18.35 \
+    --base-version 1.18.35 --debs build/packages --output build/transition
 ```
 
 It publishes the monolith, `SHA256SUMS`, and the `zacos9-emulators` package
-and its source tarball in that GitHub release. Do not attach `zacos9-session`
-or `zacos9-greeter` there: the fixed updater downloads the whole set, which
-would conflict with the monolith. The updater selects only `zacos9_`,
-`zacos9-session_` and `zacos9-greeter_` assets, so it ignores the emulator
-files. Publish the split packages to the signed repository instead.
+and its source tarball in that GitHub release. The monolith breaks and
+replaces the split session and greeter up to and including its own version.
+Do not attach `zacos9-session` or `zacos9-greeter` there: the fixed updater
+downloads the whole set, which would conflict with the monolith. The updater
+selects only `zacos9_`, `zacos9-session_` and `zacos9-greeter_` assets, so it
+ignores the emulator files. Publish the split packages to the signed
+repository instead.
 
-The release tag is the version without the leading `v` (`1.18.33`), so the
+The release tag is the version without the leading `v` (`1.18.35`), so the
 normal `v*` tag workflow does not build split packages over the transition.
 The source tree stays split.
 
 When a release returns to the split GitHub layout, its split packages must
 carry `Breaks`/`Replaces: zacos9 (<< that version)` to take the files back
-from the last monolith. The current 1.18.33 split packages use
-`<< 1.18.33`, so a repository install can replace the 1.18.32 monolith.
+from the last monolith. The 1.18.35 split packages use `<< 1.18.35`, so a
+repository install can replace the 1.18.34 monolith.
 
 ## Tests
 

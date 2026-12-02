@@ -60,7 +60,10 @@ appropriately licensed interfaces and tools.
 ## Existing foundations
 
 - [Classic launcher](../shell/classic/zacos9-classic): starts SheepShaver with
-  an 800x600 guest display, shared home directory and SDL/Xwayland output.
+  an 800x600 guest display, the Classic folder as the Mac's "Unix" volume
+  and SDL/Xwayland output. Basilisk II runs in a bubblewrap sandbox;
+  SheepShaver needs its low-memory permission, so it runs unsandboxed unless
+  `vm.mmap_min_addr` is 0.
 - [Finder](../shell/finder/finder.cpp): recognizes Classic application metadata
   and starts Classic with `--open`; document association is still to come.
 - [Emulator build](../emulation/build-emulators.sh): pins a macemu revision
@@ -243,7 +246,10 @@ the guest and appeared in the captured frame. An isolated headless
 `zacos9-wm` trial showed the Calculator, SheepShaver and exported SimpleText
 windows with real ZacOS title bars; **Show Exported Windows** raised the
 exported window. **Show Classic Desktop** hides exported windows and activates
-the emulator through foreign-toplevel activation. One re-shown window appeared
+the emulator through foreign-toplevel activation. A new session also brings
+the emulator's window in front as soon as it appears, so Old Dog starts on the
+Mac rather than behind the controller; Show Exported Windows brings the
+controller back. One re-shown window appeared
 as a collapsed bottom tab, so restoring it with focus remains to fix. **Close
 in Classic** sends the guest close-box click; SimpleText's unsaved-document
 prompt appeared in the desktop and Cancel kept the document, so the close path
@@ -331,8 +337,9 @@ pass before a Debian release. No ISO rebuild is required for iteration.
   limits against hardware measurements before release.
 - Use private per-user runtime endpoints and peer/session checks. Never
   accept guest-provided shell commands or arbitrary host executable paths.
-- Keep clipboard and additional file access opt-in. The existing shared-home
-  behavior must be documented, not described as a sandbox.
+- Keep clipboard and additional file access opt-in. The Mac's Unix volume
+  exposes the Classic folder, not the whole home; keep it that way when
+  adding access.
 - On helper timeout, suspend seamless controls and offer desktop recovery.
   On emulator exit, remove stale windows and report the failure without
   automatically restarting writable disks.

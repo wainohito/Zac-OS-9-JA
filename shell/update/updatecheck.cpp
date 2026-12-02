@@ -47,13 +47,19 @@ Release parseRelease(const QByteArray &json, const QString &arch) {
 	const QString suffix = "_" + arch + ".deb";
 	/* The metapackage first, then the packages it needs. A release before
 	 * the 1.18.28 split has only the first. */
-	static const char *const prefixes[] = { "zacos9_", "zacos9-session_", "zacos9-greeter_" };
+	static const char *const prefixes[] = { "zacos9_", "zacos9-session_",
+		"zacos9-greeter_", "zacos9-claris-emailer_" };
 	bool have_main = false;
 	for (const char *prefix : prefixes) {
 		for (const QJsonValue &v : o.value("assets").toArray()) {
 			const QJsonObject a = v.toObject();
 			const QString name = a.value("name").toString();
-			if (!name.startsWith(prefix) || !name.endsWith(suffix)) {
+			/* The release also carries a stable alias for the Claris
+			 * Emailer setup download; the updater wants the versioned
+			 * package, not that alias. */
+			const QString stable = QString::fromLatin1(prefix) + arch + ".deb";
+			if (!name.startsWith(prefix) || !name.endsWith(suffix) ||
+					name == stable) {
 				continue;
 			}
 			const QString url = a.value("browser_download_url").toString();
@@ -88,6 +94,22 @@ Release parseRelease(const QByteArray &json, const QString &arch) {
 			r.whitegate.sha256 = digest.mid(7).toLower();
 		}
 		r.whitegateVersion = name.section('_', 1, 1);
+		break;
+	}
+	for (const QJsonValue &v : o.value("assets").toArray()) {
+		const QJsonObject a = v.toObject();
+		const QString name = a.value("name").toString();
+		const QString url = a.value("browser_download_url").toString();
+		if (!name.startsWith("zacos9-emulators_") || !name.endsWith(suffix) || !url.startsWith("https://")) {
+			continue;
+		}
+		r.emulators.name = name;
+		r.emulators.url = url;
+		const QString digest = a.value("digest").toString();
+		if (digest.startsWith("sha256:")) {
+			r.emulators.sha256 = digest.mid(7).toLower();
+		}
+		r.emulatorsVersion = name.section('_', 1, 1);
 		break;
 	}
 	if (have_main) {
@@ -198,7 +220,7 @@ bool whatsnewShouldShow(const QString &installed, const QString &seen) {
 	return versionNewer(installed, seen);
 }
 
-bool whatsnewSessionAllowed(const QByteArray &desktop) {
+bool zacosSessionAllowed(const QByteArray &desktop) {
 	return desktop.split(':').contains(QByteArrayLiteral("ZacOS9"));
 }
 

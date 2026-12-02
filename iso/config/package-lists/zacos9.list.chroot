@@ -1,6 +1,7 @@
 # ZacOS 9 (built by scripts/build-debs.sh, in config/packages.chroot)
 zacos9
 zacos9-emulators
+zacos9-claris-emailer
 
 # Login: greetd with a text greeter; live sessions log straight in.
 # seatd gives the login window's compositor a seat: it runs as _greetd,
@@ -30,6 +31,9 @@ user-setup
 locales
 console-setup
 keyboard-configuration
+# Network time: keeps the clock right after a battery has run flat, so HTTPS
+# and apt use valid certificates. Enabled by its package on installation.
+systemd-timesyncd
 # Japanese (and Chinese/Korean) UI text: lib/text.c asks Fontconfig for a
 # covering face, and Qt programs use the same font.
 fonts-noto-cjk

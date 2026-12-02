@@ -17,7 +17,20 @@ This page is what's true now and what's next. What changed and when is in
   package is built from the pinned macemu commit; the release workflow now
   publishes it beside the desktop packages, so a Debian install can install
   it instead of building the emulators from a source checkout
-  ([emulation/README.md](emulation/README.md)).
+  ([emulation/README.md](emulation/README.md)). Basilisk II runs in a
+  bubblewrap sandbox by default: the Classic folder is the Mac's Unix volume,
+  the rest of the home is hidden, and the guest has no network or GPU unless
+  asked for. SheepShaver runs without it on a normal system, because it needs
+  `CAP_SYS_RAWIO` for the Mac's low memory, which the sandbox cannot keep.
+- **Releases carry their own inventory.** Every release publishes a
+  CycloneDX SBOM beside the packages and `SHA256SUMS` signed with the archive
+  key, so a download can be checked before it is installed
+  ([Security hardening](docs/security.md)).
+- **The Debian packages build reproducibly.** Two builds of the same tree in
+  different directories produce identical `.deb` hashes, including the
+  debug-symbol packages; the `zacos9-emulators` package and its GPL source
+  tarball are reproducible too. CI checks both weekly and on release tags
+  ([Security hardening](docs/security.md)).
 - **Removable media is built**: data and audio CDs/DVDs, blank discs, PC and
   USB floppy drives, Iomega Zip/Jaz, generic and Mac disk images,
   single-data-track CUE/BIN images, one eject path, and VLC AutoPlay
@@ -100,6 +113,33 @@ This page is what's true now and what's next. What changed and when is in
   browser installed from its own GitHub releases as an ordinary application,
   with a **Browse the Web** alias on the Desktop, so it opens from there or
   from Applications rather than The Collar.
+- **ZacCard** is offered in Software's Extras: a HyperCard 1.x/2.x stack
+  editor built in ZacOS Extras (`zaccard-v0.4.1`), with stacks opened from
+  the Sniffer by content type and new stacks from File > New Stack. It
+  paints, adds buttons and fields, edits text and scripts, prints and saves.
+  The Extras list now comes from `extras.json` in that repository, fetched
+  when the page opens and cached for offline use. That list is authoritative,
+  so extras can be added or removed with a package release and one row,
+  rather than a ZacOS release. The Illustrator 9 workspace is no longer an
+  Extras item; Classic Applications installs it itself.
+- **Native Classic app workspaces** set up Illustrator 9 in Inkscape-AI9,
+  Photoshop 6 in GIMP 3, and Claris Emailer 2.0 in Claws Mail from the user's
+  own Adobe or Claris installation, through the generic Classic Applications
+  catalog, registry and bridge
+  ([Classic applications](docs/classic-apps.md),
+  [Illustrator 9](docs/illustrator9.md), [Photoshop 6](docs/photoshop6.md),
+  [Claris Emailer](docs/claris-emailer.md)).
+  The Inkscape-AI9 fork is published with its source and package at
+  [inkscape-ai9](https://github.com/chromasystemprofessional/inkscape-ai9);
+  the Classic Applications prompt installs the workspace automatically.
+  Claris Emailer also has a Claws Mail fork for its menu bar, Folder menu,
+  Setup menu with a Signatures manager, Mail, File, Edit and Window menus,
+  scheduled sending of queued mail, a Connection Status window, Mercury
+  splash, About artwork and Address Book card view with group cards
+  (`zacos9-claris-emailer`, built from `tools/claris-emailer/fork`); the
+  release workflow publishes it with the tagged release assets, it is part
+  of the regular ISO and Software Update package sets, and Classic
+  Applications offers it at login when the 2.0 folder is detected.
 - **The System Folder** works the way Mac OS 7 to 9's did, item by item:
   [`docs/system-folder.md`](docs/system-folder.md) has every item, what
   ZacOS has for it, and the order. All six items are done.
@@ -176,14 +216,13 @@ book and tutorial are in, and Bark Recorder and Neighbourhood are translated
 ([Languages](docs/i18n.md)). The remaining product-named apps and a native
 review are next.
 
-**Japanese (display and input pilot)**: `lib/text.c` falls back through
-Fontconfig to Noto Sans CJK, `wrapText()` breaks Japanese without spaces,
-and `po/ja.po` translates the Mouse panel, every control panel's name and
-title, and the Mouse desktop entry. Input works through Fcitx 5 and Mozc:
+**Japanese**: `po/ja.po` is complete at 975 strings in the Japanese
+edition of Mac OS 9's wording and reviewed by a native speaker; `Name[ja]`
+is in 58 desktop entries and the help book is under `share/zacos9/help/ja/`.
+`lib/text.c` falls back through Fontconfig to Noto Sans CJK, `wrapText()`
+breaks Japanese without spaces, and input works through Fcitx 5 and Mozc:
 the compositor relays input-method-v2 to text-input-v3, and a login item
-starts Fcitx only in a Japanese session. The catalog is still small; a
-native speaker's review and the other panels are next
-([Languages](docs/i18n.md)).
+starts Fcitx only in a Japanese session ([Languages](docs/i18n.md)).
 
 **Arabic**: `po/ar.po` is complete at 818 strings, including the Finder,
 menu bar, application names, installer and Setup Assistant; `Name[ar]` is in

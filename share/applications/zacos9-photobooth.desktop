@@ -5,6 +5,7 @@ Name[ja]=フォトブース
 Name[ar]=Photo Booth
 Name[fr_CA]=Photo Booth
 Name[fr_FR]=Photo Booth
+Name[ja]=フォトブース
 Comment=Take photos with the built-in camera or a connected webcam
 Exec=zacos9-photobooth
 Terminal=false

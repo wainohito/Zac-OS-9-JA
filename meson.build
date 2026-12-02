@@ -1,5 +1,5 @@
 project('zacos9', 'c',
-  version: '1.18.35+ja11',
+  version: '1.18.45+ja1',
   license: 'GPL-3.0-or-later',
   meson_version: '>=1.0.0',
   default_options: ['c_std=c11', 'cpp_std=c++17', 'warning_level=2', 'werror=false'],
@@ -20,6 +20,9 @@ add_test_setup('isolated',
     # No live desktop state: with a theme installed, window text renders
     # in the theme's faces, so metric assertions need the built-ins.
     'XDG_CONFIG_HOME': meson.project_build_root() / 'test-home',
+    # Tests run from the build tree: find the checkout's assets even when a
+    # package build compiled in a fixed installed path instead.
+    'ZACOS9_SOURCE': meson.project_source_root(),
     # No host disks: otherwise a developer's USB drive makes the Finder
     # offer to erase it over the test window.
     'ZACOS9_DISK_HELPER': '',
@@ -67,20 +70,52 @@ test('packaging', find_program('python3'),
 test('privacy', find_program('python3'),
   args: [files('tests/privacy/test_no_tracking.py'), meson.project_source_root()])
 
+# The privileged helpers under system/ are shell scripts. ShellCheck's
+# warnings are errors here; the Python helpers are out of scope. The Ubuntu
+# package build installs shellcheck from debian/control's Build-Depends.
+test('system-shellcheck', find_program('python3'),
+  args: [files('tests/system/test_shellcheck.py'), meson.project_source_root()])
+
 # One version everywhere: the changelog, Meson, PROJECT_STATUS, the README's
 # "New in" section and a What's New note for every release since 1.18.19.
 test('release-truth', find_program('python3'),
   args: [files('tests/release/test_release_truth.py'),
     meson.project_version(), meson.project_source_root()])
 
+# The release SBOM: CycloneDX, packages plus the emulators' GPL source,
+# and deterministic output for a given SOURCE_DATE_EPOCH.
+test('sbom', find_program('python3'),
+  args: [files('tests/release/test_sbom.py'), meson.project_source_root()])
+
 # The Mac OS 9 theme extractor (theming step 3).
 test('theme-extractor', find_program('python3'),
   args: [files('tests/tools/test_extract_macos9.py'),
     meson.project_source_root() / 'tools' / 'extract-macos9-theme.py'])
 
+# Claris Emailer's artwork into a Claws Mail profile (Classic Applications).
+test('claris-emailer-assets', find_program('python3'),
+  args: [files('tests/tools/test_claris_emailer_assets.py'),
+    meson.project_source_root() / 'tools' / 'claris-emailer' / 'claris-emailer-assets.py'])
+
+# The Claws Mail fork's patch series (Classic Applications).
+test('claris-emailer-fork', find_program('python3'),
+  args: [files('tests/tools/test_claris_emailer_fork.py'),
+    meson.project_source_root()])
+
+# Classic Applications catalog: Claris Emailer 1.x/2.x version detection.
+test('classic-apps', find_program('python3'),
+  args: [files('tests/tools/test_classic_apps.py'),
+    meson.project_source_root()])
+
 # The HFS/HFS+ reader behind the Theme Installer's System Folder copy.
 test('mac-hfs', find_program('python3'),
   args: [files('tests/tools/test_mac_hfs.py'),
+    meson.project_source_root() / 'tools' / 'mac-hfs.py'])
+
+# The same reader on truncated and corrupted images: a clean error or a
+# valid listing, never a traceback or a hang.
+test('mac-hfs-malformed', find_program('python3'),
+  args: [files('tests/tools/test_mac_hfs_malformed.py'),
     meson.project_source_root() / 'tools' / 'mac-hfs.py'])
 
 # The extractor the Theme Installer runs, and its decoder modules.
@@ -96,6 +131,77 @@ install_data(
   'tools/macfont.py',
   'tools/pngwrite.py',
   install_dir: get_option('datadir') / 'zacos9' / 'tools')
+
+install_data(
+  'tools/ai9/ai9-assets.py',
+  'tools/ai9/preferences-template.xml',
+  'tools/ai9/dialogs-state-ai9.ini',
+  'tools/ai9/illustrator9.png',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'ai9')
+
+install_data('share/zacos9/classic-apps.json',
+  install_dir: get_option('datadir') / 'zacos9')
+
+install_data('tools/classic/classic-apps.py',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'classic',
+  install_mode: 'rwxr-xr-x')
+
+install_data('tools/ai9/install-illustrator9.sh',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'ai9',
+  install_mode: 'rwxr-xr-x')
+
+install_data(
+  'tools/photoshop6/ps6-assets.py',
+  'tools/photoshop6/gimprc-template',
+  'tools/photoshop6/sessionrc-template',
+  'tools/photoshop6/toolrc-template',
+  'tools/photoshop6/shortcutsrc-template',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'photoshop6')
+
+install_data(
+  'tools/photoshop6/themes/Photoshop6/gimp-light.css',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'photoshop6' / 'themes' / 'Photoshop6')
+
+install_data('tools/photoshop6/install-photoshop6.sh',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'photoshop6',
+  install_mode: 'rwxr-xr-x')
+
+install_data('tools/claris-emailer/install-claris-emailer.sh',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'claris-emailer',
+  install_mode: 'rwxr-xr-x')
+
+install_data('tools/claris-emailer/claris-emailer-assets.py',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'claris-emailer',
+  install_mode: 'rwxr-xr-x')
+
+install_data('tools/claris-emailer/fork/build-claris-emailer.sh',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'claris-emailer' / 'fork',
+  install_mode: 'rwxr-xr-x')
+
+install_data(
+  'tools/claris-emailer/fork/README.md',
+  'tools/claris-emailer/fork/series',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'claris-emailer' / 'fork')
+
+install_data(
+  'tools/claris-emailer/fork/patches/0001-claris-emailer-branding-and-menus.patch',
+  'tools/claris-emailer/fork/patches/0002-claris-emailer-folder-menu.patch',
+  'tools/claris-emailer/fork/patches/0003-claris-emailer-splash.patch',
+  'tools/claris-emailer/fork/patches/0004-claris-emailer-card-address-book.patch',
+  'tools/claris-emailer/fork/patches/0005-claris-emailer-setup-menu.patch',
+  'tools/claris-emailer/fork/patches/0006-claris-emailer-about-artwork.patch',
+  'tools/claris-emailer/fork/patches/0007-claris-emailer-address-book-groups.patch',
+  'tools/claris-emailer/fork/patches/0008-claris-emailer-mail-menu.patch',
+  'tools/claris-emailer/fork/patches/0009-claris-emailer-file-edit-menus.patch',
+  'tools/claris-emailer/fork/patches/0010-claris-emailer-signatures-manager.patch',
+  'tools/claris-emailer/fork/patches/0011-claris-emailer-window-menu.patch',
+  'tools/claris-emailer/fork/patches/0012-claris-emailer-schedules-send.patch',
+  'tools/claris-emailer/fork/patches/0013-claris-emailer-connection-status.patch',
+  'tools/claris-emailer/fork/patches/0014-claris-emailer-card-attributes.patch',
+  'tools/claris-emailer/fork/patches/0015-claris-emailer-folder-list.patch',
+  'tools/claris-emailer/fork/patches/0016-claris-emailer-browser-menu.patch',
+  'tools/claris-emailer/fork/patches/0017-claris-emailer-run-script.patch',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'claris-emailer' / 'fork' / 'patches')
 
 # Mac OS 9 icon decoder (theming, phase A).
 test('macicons', find_program('python3'),

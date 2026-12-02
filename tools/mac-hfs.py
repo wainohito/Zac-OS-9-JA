@@ -113,8 +113,12 @@ class _Volume:
 			count = _u16(node, 10)
 			if count > (node_size - 14) // 2:
 				raise MacVolumeError("invalid B-tree record count")
+			table = node_size - 2 * count
 			for index in range(count):
-				yield node, _u16(node, node_size - 2 * (index + 1))
+				offset = _u16(node, node_size - 2 * (index + 1))
+				if offset < 14 or offset >= table:
+					raise MacVolumeError("invalid B-tree record offset")
+				yield node, offset
 			node_number = _u32(node, 0)
 
 	def _folder(self, parent, name):
@@ -140,9 +144,14 @@ class _Volume:
 
 	def copy_tree(self, source, destination, merge=False):
 		root = self.find_folder(source)
-		self._copy_folder(root, destination, merge)
+		self._copy_folder(root, destination, merge, set())
 
-	def _copy_folder(self, folder_id, destination, merge):
+	def _copy_folder(self, folder_id, destination, merge, seen):
+		if folder_id in seen:
+			raise MacVolumeError("folder loop in the catalog")
+		if len(seen) >= 100:
+			raise MacVolumeError("folder nesting is too deep")
+		seen.add(folder_id)
 		os.makedirs(destination, exist_ok=True)
 		for entry in sorted(self.children.get(folder_id, []),
 				key=lambda item: item["name"].casefold()):
@@ -151,7 +160,7 @@ class _Volume:
 				continue
 			target = os.path.join(destination, name)
 			if entry["folder"]:
-				self._copy_folder(entry["id"], target, merge)
+				self._copy_folder(entry["id"], target, merge, seen)
 				continue
 			if not merge or not os.path.exists(target):
 				with open(target, "wb") as stream:
@@ -162,6 +171,7 @@ class _Volume:
 				os.makedirs(forks, exist_ok=True)
 				with open(os.path.join(forks, name), "wb") as stream:
 					stream.write(resource)
+		seen.remove(folder_id)
 
 
 class HFSVolume(_Volume):
@@ -222,17 +232,19 @@ class HFSVolume(_Volume):
 		if self.extents:
 			node_size = _u16(self.extents, 32)
 			first_leaf = _u32(self.extents, 24)
-			if node_size >= 512 and node_size % 2:
+			if node_size >= 512 and not node_size % 2:
 				for node, offset in self._btree_records(self.extents, node_size, first_leaf):
 					length = node[offset]
-					if length < 8 or offset + 1 + length > node_size:
+					# HFS extents keys are seven bytes: fork type, file ID
+					# and the first logical block in the overflow fork.
+					if length < 7 or offset + 1 + length > node_size:
 						continue
 					file_id = _u32(node, offset + 2)
 					record = offset + 1 + length
 					if record & 1:
 						record += 1
-					self.overflows.setdefault((node[offset + 1], file_id), []).extend(
-						_extents16(node, record, 3))
+					self.overflows.setdefault((node[offset + 1], file_id), []).append(
+						(_u16(node, offset + 6), _extents16(node, record, 3)))
 
 	def fork(self, entry, resource):
 		if resource:
@@ -244,9 +256,10 @@ class HFSVolume(_Volume):
 			size = entry["data_size"]
 			kind = 0
 		extra = self.overflows.get((kind, entry["id"]), [])
-		if extra:
-			extents.extend(extra)
-			extents.sort(key=lambda extent: extent[0])
+		# The catalog holds the first extents; the overflow records follow
+		# in logical-block order, which need not match physical order.
+		for _start, more in sorted(extra):
+			extents.extend(more)
 		return self._fork(extents, size)
 
 
@@ -313,7 +326,7 @@ class HFSPlusVolume(_Volume):
 		if self.extents:
 			node_size = _u16(self.extents, 32)
 			first_leaf = _u32(self.extents, 24)
-			if node_size >= 512 and node_size % 2:
+			if node_size >= 512 and not node_size % 2:
 				for node, offset in self._btree_records(self.extents, node_size, first_leaf):
 					length = _u16(node, offset)
 					if length < 10 or offset + 2 + length > node_size:
@@ -322,8 +335,8 @@ class HFSPlusVolume(_Volume):
 					record = offset + 2 + length
 					if record & 1:
 						record += 1
-					self.overflows.setdefault((node[offset + 2], file_id), []).extend(
-						_extents(node, record, 8))
+					self.overflows.setdefault((node[offset + 2], file_id), []).append(
+						(_u32(node, offset + 8), _extents(node, record, 8)))
 
 	def fork(self, entry, resource):
 		if resource:
@@ -335,9 +348,10 @@ class HFSPlusVolume(_Volume):
 			size = entry["data_size"]
 			kind = 0
 		extra = self.overflows.get((kind, entry["id"]), [])
-		if extra:
-			extents.extend(extra)
-			extents.sort(key=lambda extent: extent[0])
+		# As for HFS: append overflow extents by their key's logical block,
+		# not by where they happen to sit on the volume.
+		for _start, more in sorted(extra):
+			extents.extend(more)
 		return self._fork(extents, size)
 
 
@@ -392,6 +406,9 @@ def open_volume(path):
 					return volume
 			raise MacVolumeError("no HFS volume in the partition map")
 		raise MacVolumeError("not an HFS or HFS+ volume")
+	except (IndexError, UnicodeDecodeError, struct.error) as error:
+		stream.close()
+		raise MacVolumeError("invalid disk image: " + str(error)) from error
 	except Exception:
 		stream.close()
 		raise

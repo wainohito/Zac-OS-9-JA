@@ -5,6 +5,7 @@ Name[ja]=プロッタ
 Name[ar]=Plotter
 Name[fr_CA]=Plotter
 Name[fr_FR]=Plotter
+Name[ja]=プロッタ
 Comment=Draw the graph of a function
 Exec=zacos9-plotter
 Categories=Education;Math;

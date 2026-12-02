@@ -1,3 +1,120 @@
+zacos9 (1.18.45) trixie; urgency=medium
+
+  * Claris Emailer 2.0 edition: Claws Mail with Emailer's menus, Folder and
+    Setup windows, Mercury splash, card-file Address Book with group cards,
+    About artwork, Signatures manager, scheduled queued-mail sending,
+    Connection Status and a branded Easy Setup wizard.  It ships with ZacOS
+    and Software Update, and Classic Applications offers it when Claris
+    Emailer 2.0 is installed in Old Dog.
+
+ -- Adam Lawson <adamjlawson@gmail.com>  Tue, 01 Dec 2026 17:01:43 -0500
+
+zacos9 (1.18.44) trixie; urgency=medium
+
+  * ZacOS 9 1.18.44 fixes three everyday problems. Claws Mail and other
+    programs can reach folders outside the Macintosh view, so Load Plugins
+    finds its plugins again. Software Update and the Mac disk password
+    dialog stay out of LXQt and IceWM sessions. Old Dog comes to the front
+    when it starts instead of hiding behind the Classic Windows controller.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 01 Dec 2026 10:09:43 -0500
+
+zacos9 (1.18.43) trixie; urgency=medium
+
+  * ZacOS 9 1.18.43 keeps Neural and Modern voices on their own voices.
+    Neural downloads now come from a Piper voice revision the bundled
+    synthesizer can read, and a broken install can be repaired with Download.
+    Modern voices speak through the RHVoice module. The speech wrapper also
+    keeps apostrophes and other shell characters as text, handles every
+    English locale as UTF-8, and applies the chosen rate.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 01 Dec 2026 05:25:51 -0500
+
+zacos9 (1.18.42) trixie; urgency=medium
+
+  * Software's Extras now come from the ZacOS-Extras catalog, so extras can
+    be added or removed without a new ZacOS release. ZacCard, a HyperCard
+    stack editor, is offered there. The Illustrator 9 workspace is no
+    longer listed in Extras because Classic Applications installs it. The
+    GitHub release is a transition monolith built from this
+    release's split packages for computers whose updater is older than
+    1.18.30.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 30 Nov 2026 20:51:05 -0500
+
+zacos9 (1.18.41) trixie; urgency=medium
+
+  * ZacOS 9 1.18.41 fixes setting up the Photoshop 6 workspace when the
+    Illustrator 9 package is installed. The workspace now writes its
+    launcher to ~/.local/bin instead of the read-only Illustrator 9 package
+    folder, so Classic Applications completes the setup instead of reporting
+    "Permission denied". An unwritable PREFIX now falls back to ~/.local as
+    well.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 30 Nov 2026 17:06:32 -0500
+
+zacos9 (1.18.40) trixie; urgency=medium
+
+  * ZacOS 9 1.18.40 makes the Illustrator 9 workspace set itself up from
+    Classic Applications. It downloads and verifies the zacos9-illustrator9
+    package, installs it through Software, and falls back to the system
+    Inkscape if that is not possible. The AI9 icons, cursors and palettes
+    still come from your own Illustrator 9 in Old Dog.
+
+  * Outline text is available with ui-text=outline: kana, kanji and Latin
+    share an outline face at every scale, while the bitmap letters remain
+    the default. Large HFS files whose data or resource forks continue in
+    extents overflow records now copy correctly. Transition monoliths also
+    replace split packages at the same version, so a repository install can
+    convert cleanly.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 30 Nov 2026 15:46:24 -0500
+
+zacos9 (1.18.39) trixie; urgency=medium
+
+  * Hardware: the GeForce 9400M (MCP79/MCP7A) uses legacy DRM, so wlroots'
+    atomic commits cannot leave nouveau's display worker spinning and use
+    a third of the CPU (issue #234). The login window gets the same fix.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 30 Nov 2026 17:52:00 -0500
+
+zacos9 (1.18.38) trixie; urgency=medium
+
+  * Software: Extras offers Illustrator 9 Workspace, the published
+    Inkscape-AI9 fork, and starts its setup after installing the package.
+  * Classic Applications: Set Up installs zacos9-illustrator9 when it is
+    missing and keeps the offer until the user's own AI9 artwork is in the
+    profile.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 30 Nov 2026 17:17:00 -0500
+
+zacos9 (1.18.37) trixie; urgency=medium
+
+  * Finder: Applications > Utilities shows the system tools installed since
+    the system, and Applications recognises the automatic components of
+    metapackages and transitional packages. Synaptic, terminals, task
+    managers, Midnight Commander, LibreOffice and KeePassXC are reachable
+    again (issue #231).
+  * Classic: SheepShaver needs its low-memory permission, which the sandbox
+    cannot pass on, so a normal launch runs it without the bubblewrap
+    sandbox; Old Dog starts again instead of stopping before the Mac boots.
+    Basilisk II keeps the sandbox (issue #232).
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Sun, 29 Nov 2026 18:35:24 -0500
+
+zacos9 (1.18.36) trixie; urgency=medium
+
+  * Native Classic app workspaces: Illustrator 9 opens in the Inkscape-AI9
+    workspace, and Photoshop 6 opens in the GIMP Photoshop 6 workspace. The
+    new Classic Applications bridge finds both in Old Dog and sets up
+    either one from your own Adobe installation, including the AI9 palettes
+    and the Photoshop 6 splash, icons, grey theme and toolbox. This release
+    also completes the Japanese catalog and help, hardens the HFS and APFS
+    readers, sandboxes the Classic emulator, makes the packages
+    reproducible, and adds the emulator package and its source plus signed
+    SBOM checksums to the release assets.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Sun, 29 Nov 2026 08:59:41 -0500
 zacos9 (1.18.35+ja11) trixie; urgency=high
 
   * セキュリティ：ファイル共有のヘルパー（root で動く）が、AFP の設定を

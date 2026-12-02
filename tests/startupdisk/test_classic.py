@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as d:
     conf = home / ".config" / "zacos9" / "classic.conf"
     conf.parent.mkdir(parents=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith(("XDG_", "ZACOS9_"))}
-    env.update(HOME=str(home), ZACOS9_EMULATORS=str(emulators))
+    env.update(HOME=str(home), ZACOS9_EMULATORS=str(emulators), ZACOS9_CLASSIC_SANDBOX="no")
 
     def run(*args, env=env):
         r = subprocess.run([launcher, *args], env=env, capture_output=True, text=True, timeout=30)
@@ -85,11 +85,27 @@ with tempfile.TemporaryDirectory() as d:
     # just that it is missing.
     empty = root / "no-emulators"
     empty.mkdir()
-    result = subprocess.run([launcher], env={**env, "ZACOS9_EMULATORS": str(empty)},
+    result = subprocess.run([launcher], env={**env, "ZACOS9_EMULATORS": str(empty),
+                                             "ZACOS9_EMULATOR_INSTALLER": ""},
                             capture_output=True, text=True, timeout=30)
     check(result.returncode == 2 and "ZacOS 9 ISO" in result.stderr and
           "emulation/build-emulators.sh" in result.stderr,
           "a missing emulator points at the ISO or a source build")
+    # ZacOS 9 JA: with Software Update there, it is asked to install them.
+    installer = root / "fake-update"
+    installer.write_text("#!/bin/sh\necho \"installer $*\"\n")
+    installer.chmod(0o755)
+    result = subprocess.run([launcher], env={**env, "ZACOS9_EMULATORS": str(empty),
+                                             "ZACOS9_EMULATOR_INSTALLER": str(installer)},
+                            capture_output=True, text=True, timeout=30)
+    check(result.returncode == 0 and result.stdout.strip() == "installer --emulators",
+          "a missing emulator opens Software Update to install them")
+    # Only for running a Mac: --check still just reports.
+    result = subprocess.run([launcher, "--check"], env={**env, "ZACOS9_EMULATORS": str(empty),
+                                                        "ZACOS9_EMULATOR_INSTALLER": str(installer)},
+                            capture_output=True, text=True, timeout=30)
+    check(result.returncode == 2 and "installer" not in result.stdout,
+          "--check doesn't install anything")
 
     # A standalone build-emulators.sh writes here, and the installed desktop
     # finds it without ZACOS9_EMULATORS.

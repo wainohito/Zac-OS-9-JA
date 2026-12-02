@@ -11893,3 +11893,48 @@ msgstr "Terminal の書体を設定します。開いている Terminal のウ�
 
 msgid "Sets how big text is in the Terminal. Terminal windows already open change at once."
 msgstr "Terminal の文字の大きさを設定します。開いている Terminal のウインドウもすぐに変わります。"
+
+msgid "Looking for Old Dog’s emulators…"
+msgstr "Old Dog のエミュレータを探しています…"
+
+msgid "Looking for SheepShaver and Basilisk II in the newest release of ZacOS 9 JA."
+msgstr "ZacOS 9 JA の最新のリリースで、SheepShaver と Basilisk II を探しています。"
+
+msgid "the newest release has no emulator package for this computer"
+msgstr "最新のリリースに、このコンピュータ用のエミュレータのパッケージがありません"
+
+msgid "Old Dog’s emulators can be installed."
+msgstr "Old Dog のエミュレータをインストールできます。"
+
+msgid "SheepShaver (PowerPC) and Basilisk II (68k) run Mac OS in Old Dog. They are free software (GPL-2); their source is in the same release. Old Dog also needs a Macintosh ROM and a Mac OS disk of your own, in the folder Classic in your home folder."
+msgstr "SheepShaver（PowerPC）と Basilisk II（68k）は、Old Dog で Mac OS を動かすエミュレータです。フリーソフトウェア（GPL-2）で、ソースは同じリリースにあります。Old Dog を使うには、ほかに自分で用意した Macintosh の ROM と Mac OS のディスクを、ホームフォルダの「Classic」フォルダに入れる必要があります。"
+
+msgid "Old Dog’s emulators couldn’t be found."
+msgstr "Old Dog のエミュレータが見つかりませんでした。"
+
+msgid "The newest release of ZacOS 9 JA has no emulator package."
+msgstr "ZacOS 9 JA の最新のリリースに、エミュレータのパッケージがありません。"
+
+msgid "Downloading Old Dog’s emulators"
+msgstr "Old Dog のエミュレータをダウンロード中"
+
+msgid "Old Dog’s emulators %1 couldn’t be downloaded: %2."
+msgstr "Old Dog のエミュレータ %1 をダウンロードできませんでした：%2。"
+
+msgid "The downloaded emulator package is damaged (its checksum doesn’t match). Nothing was installed."
+msgstr "ダウンロードしたエミュレータのパッケージが壊れています（チェックサムが一致しません）。何もインストールしていません。"
+
+msgid "The downloaded file isn’t Old Dog’s emulators. Nothing was installed."
+msgstr "ダウンロードしたファイルは Old Dog のエミュレータではありません。何もインストールしていません。"
+
+msgid "Installing Old Dog’s emulators"
+msgstr "Old Dog のエミュレータをインストール中"
+
+msgid "Old Dog’s emulators couldn’t be installed"
+msgstr "Old Dog のエミュレータをインストールできませんでした"
+
+msgid "Old Dog’s emulators are installed."
+msgstr "Old Dog のエミュレータをインストールしました。"
+
+msgid "Put a Macintosh ROM and a Mac OS disk of your own in the folder Classic in your home folder, then open Old Dog."
+msgstr "自分で用意した Macintosh の ROM と Mac OS のディスクを、ホームフォルダの「Classic」フォルダに入れてから、Old Dog を開いてください。"
