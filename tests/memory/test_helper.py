@@ -173,7 +173,7 @@ with tempfile.TemporaryDirectory() as d:
     proc_files()
     code, _, err, calls = run("ramdisk", "512", "save")
     conf = (root / "etc/zacos9/memory.conf").read_text()
-    check(code == 0 and "size=512M,uid=1234,gid=1234,mode=0700" in calls and
+    check(code == 0 and "size=512M,uid=1234,gid=1234,mode=0700,nosuid,nodev" in calls and
           "ramdisk=on" in conf and "ramdisk-mb=512" in conf and "ramdisk-save=yes" in conf and
           "ramdisk-owner=1234" in conf, f"ramdisk 512 save mounts it for its owner and keeps the setting {err}")
     code, _, err, _ = run("ramdisk", "9000", "save")

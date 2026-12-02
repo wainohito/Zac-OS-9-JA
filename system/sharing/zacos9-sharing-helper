@@ -114,12 +114,11 @@ write_afp_conf() {
 	# on the folder, and a shared folder's (its volume's root) would clash
 	# in the home volume around it. So home volumes hide the shared folders
 	# in them, which Macs mount as volumes of their own.
-	home_veto=/.*/
-	each_share | while IFS="$tab" read -r sname spath; do
+	# No temporary file: one with a guessable name in /tmp, written as root,
+	# would follow a link someone put there and overwrite its target.
+	home_veto="/.*/$(each_share | while IFS="$tab" read -r sname spath; do
 		case $spath in /home/*/*) printf '%s/' "$(basename "$spath")" ;; esac
-	done >/tmp/zacos9-veto.$$
-	home_veto="$home_veto$(cat /tmp/zacos9-veto.$$)"
-	rm -f /tmp/zacos9-veto.$$
+	done)"
 	keep_original /etc/netatalk/afp.conf
 	cat >/etc/netatalk/afp.conf <<EOF
 ; Written by ZacOS 9's File Sharing control panel from $conf;
@@ -510,14 +509,28 @@ status() {
 	fi
 }
 
+# Through a pidfd, opened before the check: if the session ends and its number
+# goes to another process in between, the signal goes nowhere instead of to
+# that process.
 disconnect() {
 	pid=$1
 	case $pid in *[!0-9]* | "") die "Not a process number: $pid" ;; esac
-	comm=$(ps -o comm= -p "$pid" 2>/dev/null || true)
-	case $comm in
-	afpd | smbd) kill "$pid" ;;
-	*) die "Process $pid isn't a file sharing session." ;;
-	esac
+	python3 -I - "$pid" <<'EOF' || exit 1
+import os, signal, sys
+pid = int(sys.argv[1])
+try:
+    fd = os.pidfd_open(pid)
+    with open(f"/proc/{pid}/comm") as f:
+        comm = f.read().strip()
+except OSError:
+    comm = ""
+if comm not in ("afpd", "smbd"):
+    sys.exit(f"Process {pid} isn't a file sharing session.")
+try:
+    signal.pidfd_send_signal(fd, signal.SIGTERM)
+except ProcessLookupError:
+    pass  # it ended on its own
+EOF
 }
 
 case ${1:-} in

@@ -72,6 +72,35 @@ ZacOS 9 is a desktop, not a sandbox. **Limited accounts and Puppy Mode are
 not security boundaries**; they keep a desktop tidy. Do not rely on them to
 contain hostile code.
 
+## Privileged helpers
+
+The desktop's programs run the helpers in `system/` as root through
+`pkexec`. The polkit rules let an administrator at the computer (local,
+active, in the `sudo` group) run most of them **without a password**, so any
+code running in that person's desktop session can run them too. That makes
+each helper's own checks the only boundary. A helper, new or changed, must:
+
+- trust nothing from its caller: check every argument against a fixed list
+  or a strict pattern, and end option lists with `--` before user input;
+- never build a shell command or `eval` from its input;
+- make temporary files with `mktemp` (or not at all), never a fixed or
+  guessable name in `/tmp` such as `/tmp/name.$$`; the test
+  `helpers-temporary-files` checks this;
+- open the files and devices it is given with `O_NOFOLLOW`, and act on what
+  it opened (a file descriptor, a pidfd) rather than on a name or a process
+  number checked earlier;
+- mount what it mounts with `nosuid,nodev` unless the purpose needs otherwise;
+- ask for a password (`auth_admin`) for anything that can erase a disk or
+  install software from an arbitrary file, as `disks`, `mac-mount` and
+  `appstore install-deb` do.
+
+Old Dog's SheepShaver is given one capability, `cap_sys_rawio`, so that it
+can map the Mac's low-memory globals at address 0 for an Old World ROM
+(`debian/zacos9-session.postinst`). That is narrower than lowering
+`vm.mmap_min_addr` for the whole system, but a bug in the emulator could use
+it. The capability belongs to the packaged emulator alone, and each update
+gives it again.
+
 ## Coordinated disclosure
 
 This is a volunteer project, so response times are best effort. We aim to
