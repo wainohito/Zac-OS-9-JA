@@ -51,7 +51,7 @@ int main(void) {
 	if (!mkdtemp(dir)) {
 		return 1;
 	}
-	char stat[256], net[256], conf[256], conf_dir[256];
+	char stat[256], net[256], conf[512], conf_dir[256];
 	snprintf(stat, sizeof(stat), "%s/stat", dir);
 	snprintf(net, sizeof(net), "%s/dev", dir);
 	snprintf(conf_dir, sizeof(conf_dir), "%s/zacos9", dir);

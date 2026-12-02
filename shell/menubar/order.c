@@ -121,7 +121,7 @@ void menus_save_order(const struct mb_bar *bar) {
 			}
 		}
 		memmove(now[at + 1], now[at], sizeof(now[0]) * (size_t)(n - at));
-		snprintf(now[at], sizeof(now[0]), "%s", was[i]);
+		memcpy(now[at], was[i], sizeof(now[0]));
 		n++;
 	}
 	char order[ORDER_MAX * 16 + ORDER_MAX] = "";

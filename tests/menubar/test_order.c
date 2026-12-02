@@ -19,7 +19,7 @@ static void check(bool ok, const char *what) {
 	fails += !ok;
 }
 
-static char conf[256];
+static char conf[512];
 
 static void write_conf(const char *text) {
 	FILE *f = fopen(conf, "w");
