@@ -212,7 +212,7 @@ ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動き
 
 ### A. インストール用 ISO から入れる（おすすめ）
 
-ISO が付いているリリース（現在は [1.18.35+ja10](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.35%2Bja10)）から
+ISO が付いているリリース（現在は [1.18.45+ja1](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.45%2Bja1)）から
 `zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
 公式インストーラ（netinst）に ZacOS 9 JA とファイアウォール WhiteGate を載せたもので、
 Debian 本体と Web ブラウザ（Firefox と Chromium。デスクトップにエイリアスが
