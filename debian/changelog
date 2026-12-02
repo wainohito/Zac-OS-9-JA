@@ -15,6 +15,8 @@ zacos9 (1.18.45+ja1) trixie; urgency=medium
     添付する。
   * リリースに Claris Emailer 版のパッケージ（zacos9-claris-emailer）を
     添付し、アップデートで一緒に入れる。
+  * リリースとインストール用 ISO に WhiteGate 0.1.4 を添付。最初の起動の
+    ときに NetworkManager の接続確認をたずねていたのを直す。
   * CI のコンパイラ警告 4 件をなくす。CI のアクションを Node.js 24 版に。
 
  -- wainohito <340108597+wainohito@users.noreply.github.com>  Thu, 03 Dec 2026 03:14:12 +0900
