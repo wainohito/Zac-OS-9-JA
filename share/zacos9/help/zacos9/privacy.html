@@ -13,6 +13,7 @@ search index, clipboard, themes and screen captures stay on your computer.
 ZacOS does not upload them or keep a copy.</p>
 <h2>When ZacOS uses the network</h2>
 <ul>
+<li><b>The connectivity check</b>: when you join a network, and now and then after that, NetworkManager (part of the system) sends a small request to a Debian server (network-test.debian.org) to see whether the Internet can be reached. A connection with no way out then isn't used for Internet traffic, and TCP/IP can show how a connection is doing. Nothing about you is sent.</li>
 <li><b>The virus check</b> (ClamAV), only once it is turned on in the Security control panel, downloads ClamAV's virus definitions from where they are published (database.clamav.net). It never sends the files it scans or what it found.</li>
 <li><b>Software Update</b> asks GitHub for the newest release, and downloads
 it only when you choose to update. It sends no information about your
