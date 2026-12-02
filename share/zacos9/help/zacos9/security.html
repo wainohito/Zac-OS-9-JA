@@ -24,6 +24,7 @@
 <li><b>Record only (nothing blocked)</b>: nothing is stopped, only recorded. Use the computer as usual for a while, then choose "Start protecting…" to make the rules from the record.</li>
 </ul>
 <p>Before anyone logs in, or on a console without a desktop, there is no one to ask, so only what is allowed connects. The basic connections the system needs (Software Update, apt, DNS, DHCP) are allowed from the start.</p>
+<p>One of them is the <b>connectivity check</b>: when you join a network, and now and then after that, NetworkManager (the system service that sets up the network) sends a small request to <code>network-test.debian.org</code>, a Debian server, to see whether the Internet can really be reached. That way a connection with no way out isn't used for Internet traffic, and the TCP/IP control panel can say when a connection has no Internet or wants you to sign in. Only this request is sent, with nothing about you. If WhiteGate asks about it, it's fine to allow it.</p>
 <p>Turning off <b>Protect this computer with WhiteGate</b> stops it: nothing is checked or recorded. Turning it off needs an administrator's password.</p>
 
 <h2>The WhiteGate window</h2>
