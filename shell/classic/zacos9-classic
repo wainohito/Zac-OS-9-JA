@@ -277,11 +277,16 @@ start_window_viewer() {
 # ZacOS 9 JA: the emulators are a package of their own, not in every
 # installation. With neither, Software Update offers to install them from
 # the newest ZacOS 9 JA release (zacos9-update --emulators), before the
-# Classic folder is looked at. ZACOS9_EMULATOR_INSTALLER names another
-# program (the tests' stand-in), or none when empty.
+# Classic folder is looked at. --check says so with exit status 3, for
+# the Sniffer to open it (Finder::launchClassic). ZACOS9_EMULATOR_INSTALLER
+# names another program (the tests' stand-in), or none when empty.
 installer=${ZACOS9_EMULATOR_INSTALLER-zacos9-update}
-if ! $check && [ -n "$installer" ] && command -v "$installer" >/dev/null 2>&1 &&
+if [ -n "$installer" ] && command -v "$installer" >/dev/null 2>&1 &&
 		! program_path SheepShaver >/dev/null 2>&1 && ! program_path BasiliskII >/dev/null 2>&1; then
+	if $check; then
+		echo "Old Dog's emulators aren't installed." >&2
+		exit 3
+	fi
 	exec "$installer" --emulators
 fi
 

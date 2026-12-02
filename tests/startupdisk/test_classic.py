@@ -104,8 +104,8 @@ with tempfile.TemporaryDirectory() as d:
     result = subprocess.run([launcher, "--check"], env={**env, "ZACOS9_EMULATORS": str(empty),
                                                         "ZACOS9_EMULATOR_INSTALLER": str(installer)},
                             capture_output=True, text=True, timeout=30)
-    check(result.returncode == 2 and "installer" not in result.stdout,
-          "--check doesn't install anything")
+    check(result.returncode == 3 and "installer" not in result.stdout,
+          "--check doesn't install anything, and says so with status 3")
 
     # A standalone build-emulators.sh writes here, and the installed desktop
     # finds it without ZACOS9_EMULATORS.

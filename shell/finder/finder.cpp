@@ -1419,7 +1419,14 @@ void Finder::launchClassic(const QStringList &disks, const QString &openPath) {
 		[check, timeout, args, cookie](int code, QProcess::ExitStatus status) {
 			timeout->stop();
 			platinumCancelLaunch(cookie);
-			if (status != QProcess::NormalExit || code != 0) {
+			if (status == QProcess::NormalExit && code == 3) {
+				/* ZacOS 9 JA: no emulator installed (zacos9-classic --check):
+				 * Software Update offers to install them from the newest
+				 * release. */
+				if (!platinumStartApplication(siblingProgram("zacos9-update"), { "--emulators" })) {
+					Alert::ask(QString::fromUtf8(check->readAllStandardError()).trimmed(), "OK", QString());
+				}
+			} else if (status != QProcess::NormalExit || code != 0) {
 				QString why = QString::fromUtf8(check->readAllStandardError()).trimmed();
 				if (why.isEmpty()) {
 					why = check->property("launchTimedOut").toBool()

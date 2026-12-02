@@ -156,7 +156,7 @@ Web search, and the local network — are listed with exactly what they send in
 ## Get ZacOS 9
 
 > **ZacOS 9 JA:** download `zacos9-ja-…-netinst-amd64.iso` from the latest
-> release that has one (now [1.18.35+ja7](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.35%2Bja7)):
+> release that has one (now [1.18.35+ja10](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.35%2Bja10)):
 > Debian 13's netinst installer with ZacOS 9 JA and the WhiteGate firewall on
 > it, in Japanese with Japan's mirror, installing ZacOS 9 JA in "Select and
 > install software" (it needs a network connection). Not every release has an

@@ -1,0 +1,5 @@
+ZacOS 9 JA 1.18.45+ja1 は、本家の ZacOS 9 1.18.45 を土台にした版です。Claris Emailer 2.0 版のメールソフト（Claws Mail）、Old Dog の Classic アプリと組み合わせて使う作業環境（Illustrator 9、Photoshop 6、Claris Emailer）、ソフトウェアの Extras の新しい一覧（HyperCard のスタックを編集する ZacCard など）が加わりました。
+
+Old Dog のエミュレータ（SheepShaver と Basilisk II）は、必要な人だけが入れる形になりました。エミュレータがないときに Old Dog を開くと、ソフトウェア・アップデートからインストールできます。
+
+ほかに、2009 年の iMac（GeForce 9400M）で何もしていなくても CPU を使い続ける問題、アプリケーションフォルダに出てこないアプリ、スピーチのニューラル音声などが直っています。

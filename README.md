@@ -24,7 +24,7 @@ English: [README.en.md](README.en.md)（原文）
 ## ZacOS 9 JA について
 
 **ZacOS 9 JA** は、[ZacOS 9](https://github.com/chromasystemprofessional/Zac-OS-9)
-のリリース 1.18.35（2026 年 11 月）をもとに、日本語で使う人向けに改変した
+のリリース 1.18.45（2026 年 12 月）をもとに、日本語で使う人向けに改変した
 **独立したフォーク**です。ZacOS 9 プロジェクトとは関係がなく、公式版ではありません。
 ここでの変更に関する問題は、上流ではなくこのリポジトリに報告してください。
 

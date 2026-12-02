@@ -1,3 +1,24 @@
+zacos9 (1.18.45+ja1) trixie; urgency=medium
+
+  * 本家の ZacOS 9 1.18.45 を取り込む（1.18.36〜1.18.45 の変更は、下の
+    それぞれの版にある）。Claris Emailer 2.0 版の Claws Mail、Old Dog の
+    Classic アプリの作業環境（Illustrator 9、Photoshop 6、Claris Emailer）、
+    ソフトウェアの Extras を ZacOS-Extras の一覧から読む（HyperCard の
+    スタックを編集する ZacCard など）、2009 年の iMac（GeForce 9400M）で
+    アイドル時の CPU が高い問題、アプリケーションフォルダに出ない
+    アプリ、スピーチのニューラル音声など。文字は JA の既定のまま
+    アウトライン（ui-text=bitmap でビットマップ）。
+  * Old Dog のエミュレータを選んで入れられるようにする：エミュレータが
+    ないとき、Old Dog はソフトウェア・アップデートを開き、ZacOS 9 JA の
+    最新のリリースから zacos9-emulators を入れる（zacos9-update
+    --emulators）。リリースにエミュレータのパッケージとソース（GPL-2）を
+    添付する。
+  * リリースに Claris Emailer 版のパッケージ（zacos9-claris-emailer）を
+    添付し、アップデートで一緒に入れる。
+  * CI のコンパイラ警告 4 件をなくす。CI のアクションを Node.js 24 版に。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Thu, 03 Dec 2026 03:14:12 +0900
+
 zacos9 (1.18.45) trixie; urgency=medium
 
   * Claris Emailer 2.0 edition: Claws Mail with Emailer's menus, Folder and
