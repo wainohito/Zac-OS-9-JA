@@ -1,3 +1,18 @@
+zacos9 (1.18.45+ja2) trixie; urgency=medium
+
+  * 本家の main（17dd29ed）を取り込む：アプリケーションのファイルを開く・
+    保存するダイアログ（ポータル）が Mac OS 9 の Standard File ダイアログ
+    に。Adobe Reader の PostScript を PDF に変換して印刷する。共有と
+    アプリストアのヘルパーで引数を root の確認より先に確かめる。
+  * Standard File ダイアログを日本語に：QObject::tr() を tr9() にし、
+    ポータルでメッセージカタログを読み込み、新しい 21 個の文字列を訳す。
+    場所のポップアップの「Home」を Sniffer と同じ「ホーム」に。
+  * リリースに WhiteGate 0.1.8 を添付（アップデートで一緒に入る）。
+    どのアプリか分からない外向きの接続は、たずねずに止めて記録に残す。
+    英語の画面。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Sat, 05 Dec 2026 05:31:21 +0900
+
 zacos9 (1.18.45+ja1) trixie; urgency=medium
 
   * 本家の ZacOS 9 1.18.45 を取り込む（1.18.36〜1.18.45 の変更は、下の
