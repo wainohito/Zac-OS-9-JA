@@ -134,7 +134,7 @@ static void output_frame(struct wl_listener *listener, void *data) {
 	struct wlr_scene_output *scene_output = wlr_scene_get_scene_output(
 			output->server->scene, output->wlr_output);
 
-	/* ZacOS 9 JA: nothing new to show, no frame. wlr_scene_output_commit()
+	/* Nothing new to show, no frame. wlr_scene_output_commit()
 	 * makes this check itself, but the frame here is built by hand (for
 	 * Zoom and gamma) and was drawn and committed on every frame event even
 	 * when nothing had changed: 60 times a second on real screens, and on

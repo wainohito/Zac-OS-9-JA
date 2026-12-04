@@ -408,7 +408,7 @@ void Desktop::reload() {
 	update();
 }
 
-/* ZacOS 9 JA: when the desktop is not the size its icons were placed on,
+/* When the desktop is not the size its icons were placed on,
  * each remembered place keeps its distance from the nearer edge: icons in
  * the right half move with the right edge, those in the bottom half (the
  * Trash) with the bottom, as Mac OS 9 kept the disks and the Trash in their

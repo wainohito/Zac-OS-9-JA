@@ -712,7 +712,7 @@ static void xwayland_ready(struct wl_listener *listener, void *data) {
 	}
 	xwayland_started = true;
 
-	/* ZacOS 9 JA: Fcitx starts without DISPLAY, so that its XIM doesn't
+	/* Fcitx starts without DISPLAY, so that its XIM doesn't
 	 * start Xwayland and keep it running all session; ask it to connect
 	 * now (zacos9-xim-connect). In the background, the shell reaped here:
 	 * one-off children are not reaped otherwise. */

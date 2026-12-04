@@ -17,8 +17,8 @@ extern "C" {
 #define MBAR_BASELINE 13
 #define MBAR_TITLE_GAP 15      /* clear pixels between adjacent titles' ink */
 #define MBAR_HILITE_PAD 10     /* highlight extends this far past the ink */
-#define MBAR_COMPACT_PAD 4     /* ZacOS 9 JA: ...for a badge or small icon on the right */
-#define MBAR_COMPACT_GAP 9     /* ZacOS 9 JA: clear pixels beside one (2 pads + 1) */
+#define MBAR_COMPACT_PAD 4     /* ...for a badge or small icon on the right */
+#define MBAR_COMPACT_GAP 9     /* clear pixels beside one (2 pads + 1) */
 #define MBAR_FIRST_TEXT_X 43   /* ink of the first text title */
 #define MBAR_ICON_X 13         /* left-hand icon title cell (estimate) */
 #define MBAR_ICON_Y 2          /* 1 px clear of the bar's top and bottom shading */

@@ -2,7 +2,7 @@ wayland_server = dependency('wayland-server')
 wayland_protos = dependency('wayland-protocols')
 wlroots = dependency('wlroots-0.18')
 libinput = dependency('libinput') # tablet.c: a tablet's handedness
-# output.c: whether a frame has damage to draw (ZacOS 9 JA).
+# output.c: whether a frame has damage to draw.
 pixman = dependency('pixman-1')
 xkbcommon = dependency('xkbcommon')
 xcb_icccm = dependency('xcb-icccm').partial_dependency(compile_args: true, includes: true)

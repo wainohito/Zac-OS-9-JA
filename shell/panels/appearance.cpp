@@ -1,14 +1,15 @@
 #include "appearance.h"
 #include "installedfonts.h"
 #include <cmath>
-#include <QFontDatabase>
-#include <QFontMetricsF>
-#include <QFontInfo>
-#include <QVBoxLayout>
-#include <QListWidget>
-#include <QLabel>
-#include <QDialogButtonBox>
 #include <QDialog>
+#include <QDialogButtonBox>
+#include <QFontDatabase>
+#include <QFontInfo>
+#include <QFontMetricsF>
+#include <QLabel>
+#include <QListWidget>
+#include <QVBoxLayout>
+#include <fontconfig/fontconfig.h>
 #include "tr.h"
 #include "process.h"
 
@@ -19,7 +20,6 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 #include <QFileDialog>
-#include <fontconfig/fontconfig.h>
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QProcess>
@@ -580,7 +580,7 @@ static QStringList monospacedFamilies() {
 	return families;
 }
 
-/* ZacOS 9 JA: fontconfig calls a font monospaced or dual-width only when
+/* Fontconfig calls a font monospaced or dual-width only when
  * every glyph has one width or two; Japanese terminal fonts (VL Gothic, Noto
  * Sans Mono CJK JP) carry a few glyphs of other widths and get neither, so
  * none of them was offered. Measured instead, as the Terminal lays text out:

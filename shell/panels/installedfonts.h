@@ -5,7 +5,7 @@
 #include <QStringList>
 
 /*
- * ZacOS 9 JA: fonts installed with apt that programs don't see yet.
+ * Fonts installed with apt that programs don't see yet.
  * zacos9-fonts.conf hides every font but ZacOS's own families, and the
  * Sniffer accepts the ones dropped into the Fonts folder (fonts-own.conf);
  * Appearance > Fonts can accept these too, by family, in

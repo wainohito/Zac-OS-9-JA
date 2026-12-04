@@ -20,6 +20,8 @@
  * the arrangement of the Mac OS 9 panel.
  */
 #include "services.h"
+#include "i18n.h"
+#include "tr.h"
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDialog>
@@ -1271,8 +1273,8 @@ private:
 			if (c == 1 || c == 3) {
 				return "Connected, but no Internet here. Only for nearby computers? See Options…";
 			}
-			/* ZacOS 9 JA: whole sentences, translated before the name and
-			 * address go in (pieces put together found no translation). */
+			/* Whole sentences, translated before the name and address go
+			 * in (pieces put together found no translation). */
 			const QString ip = m_live.ip4.isEmpty() ? QString() : m_live.ip4[0].section('/', 0, 0);
 			if (d.wifi()) {
 				return ip.isEmpty() ? tr9("Connected to “%1”.").arg(d.connection)

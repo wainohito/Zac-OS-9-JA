@@ -1,5 +1,5 @@
 #!/bin/sh
-# ZacOS 9 JA: the kernel's reserve of free pages (vm.min_free_kbytes) back to
+# zacos9-memory-reserve: the kernel's reserve of free pages (vm.min_free_kbytes) back to
 # its own size for this much memory. With transparent huge pages on (Debian:
 # always), khugepaged raises it so that huge pages can be found: 66 MB on an
 # 8 GB machine instead of 11 MB. The low and high marks follow it, and

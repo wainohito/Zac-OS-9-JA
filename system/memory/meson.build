@@ -13,7 +13,7 @@ install_data('zacos9-journald.conf',
   install_dir: get_option('prefix') / 'lib' / 'systemd' / 'journald.conf.d')
 install_data('zacos9-ramdisk.service',
   install_dir: get_option('prefix') / 'lib' / 'systemd' / 'system')
-# ZacOS 9 JA: the kernel's free-page reserve, not raised for huge pages.
+# The kernel's free-page reserve, not raised for huge pages.
 install_data('zacos9-memory-reserve',
   install_dir: get_option('libexecdir') / 'zacos9', install_mode: 'rwxr-xr-x')
 install_data('zacos9-memory-reserve.service',

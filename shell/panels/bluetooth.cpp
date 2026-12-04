@@ -14,6 +14,7 @@
  * pactl, as the Sound panel does. While the panel is open it is BlueZ's
  * pairing agent. See docs/bluetooth.md.
  */
+#include "i18n.h"
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDBusArgument>
