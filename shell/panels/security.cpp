@@ -385,7 +385,7 @@ private:
 	 * zacos9-av-helper enable, as the virus check uses. Inspectan works
 	 * without ClamAV (its reports say so), so `then` runs either way. */
 	void withClamAV(std::function<void()> then) {
-		if ((avInstalled() && avUpdatesOn()) || m_avRun) {
+		if ((avInstalled() && avUpdatesDaily()) || m_avRun) {
 			then();
 			return;
 		}

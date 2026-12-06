@@ -21,6 +21,10 @@ bool avInstalled();
 /* The definitions are kept up to date: Debian's daily timer, or the
  * freshclam daemon an older ZacOS 9 JA turned on (zacos9-av-helper). */
 bool avUpdatesOn();
+/* ...and the ZacOS way only: the daily timer, freshclam's daemon off.
+ * Debian's package turns both on when apt installs ClamAV itself (as a
+ * package Inspectan recommends), so that isn't enough by itself. */
+bool avUpdatesDaily();
 /* The virus definitions (main and daily) are on the disk; clamscan
  * refuses to start without them, as it does while freshclam fetches the
  * first ones after installing. ZACOS9_CLAMAV_DB overrides the folder. */

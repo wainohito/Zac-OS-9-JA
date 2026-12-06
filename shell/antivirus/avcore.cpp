@@ -25,9 +25,15 @@ bool avInstalled() {
 	return !QStandardPaths::findExecutable("clamscan").isEmpty();
 }
 
+static const char DAILY_LINK[] = "/etc/systemd/system/timers.target.wants/clamav-freshclam-once.timer";
+static const char DAEMON_LINK[] = "/etc/systemd/system/multi-user.target.wants/clamav-freshclam.service";
+
 bool avUpdatesOn() {
-	return QFileInfo::exists("/etc/systemd/system/timers.target.wants/clamav-freshclam-once.timer") ||
-		QFileInfo::exists("/etc/systemd/system/multi-user.target.wants/clamav-freshclam.service");
+	return QFileInfo::exists(DAILY_LINK) || QFileInfo::exists(DAEMON_LINK);
+}
+
+bool avUpdatesDaily() {
+	return QFileInfo::exists(DAILY_LINK) && !QFileInfo::exists(DAEMON_LINK);
 }
 
 static QString definitionsFolder() {
