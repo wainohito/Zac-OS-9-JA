@@ -188,6 +188,16 @@ install_data('tools/photoshop6/install-photoshop6.sh',
   install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'photoshop6',
   install_mode: 'rwxr-xr-x')
 
+install_data(
+  'tools/hypercard2/extract_hypercard2.py',
+  'tools/hypercard2/hc2_assets.py',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'hypercard2',
+  install_mode: 'rwxr-xr-x')
+
+install_data('tools/hypercard2/install-hypercard2.sh',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'hypercard2',
+  install_mode: 'rwxr-xr-x')
+
 install_data('tools/claris-emailer/install-claris-emailer.sh',
   install_dir: get_option('datadir') / 'zacos9' / 'tools' / 'claris-emailer',
   install_mode: 'rwxr-xr-x')
