@@ -517,6 +517,23 @@ int main(int argc, char **argv) {
 	/* One of ZacOS 9's own that it files in Utilities (Disk Setup). */
 	writeEntry(appsDir, "zacos9-diskthing.desktop", entry("A ZacOS Disk Tool", "/bin/true",
 		"Categories=System;Utility;X-ZacOS9-Utility;\nOnlyShowIn=ZacOS9;\n"));
+	/* ZacOS 9 JA: one of its own that it files in Applications, beside
+	 * WhiteGate (the Virus Check). */
+	writeEntry(appsDir, "zacos9-virusthing.desktop", entry("A ZacOS Virus Check", "/bin/true",
+		"Categories=System;Security;X-ZacOS9-Application;\nOnlyShowIn=ZacOS9;\n"));
+	/* A security application installed since the system (Inspectan says
+	 * System;Security;), whose Icon= the theme doesn't have: ZacOS 9 JA
+	 * ships one for it. And a settings tool that also says Security. */
+	writeEntry(appsDir, "secapp.desktop", entry("Security App", "/bin/true",
+		"Categories=System;Security;\nIcon=no-such-theme-icon\n"));
+	{
+		QImage red(32, 32, QImage::Format_ARGB32);
+		red.fill(qRgb(0xC0, 0x20, 0x20));
+		QDir().mkpath(dataDirs + "/zacos9/app-icons/secapp");
+		check(red.save(dataDirs + "/zacos9/app-icons/secapp/32.png"), "a shipped application icon is written");
+	}
+	writeEntry(appsDir, "secsettings.desktop", entry("Security Settings", "/bin/true",
+		"Categories=Settings;Security;\n"));
 	/* Disk Setup's entry names no Icon=: its icon is in the built-in set. */
 	writeEntry(appsDir, "zacos9-disksetup.desktop", entry("Disk Setup", "/bin/true",
 		"Categories=System;Utility;X-ZacOS9-Utility;\nOnlyShowIn=ZacOS9;\n"));
@@ -811,6 +828,21 @@ int main(int argc, char **argv) {
 			diskSetup->icon32.size() == PL_ICON_LARGE * PL_ICON_LARGE &&
 			std::equal(diskSetup->icon32.begin(), diskSetup->icon32.end(), diskSetupIcon),
 		"Disk Setup shows its built-in icon");
+	check(apps.contains("A ZacOS Virus Check") &&
+			!namesIn(vfsPathFor("applications/utilities")).contains("A ZacOS Virus Check"),
+		"ZacOS 9 JA's own security application (the Virus Check) is in Applications");
+	check(!appTrashQueue("zacos9-virusthing.desktop", &trashError) && !trashError.isEmpty(),
+		"ZacOS 9 JA's own application cannot be queued for uninstall");
+	check(apps.contains("Security App") &&
+			!namesIn(vfsPathFor("applications/utilities")).contains("Security App"),
+		"a security application the user installed is in Applications, as WhiteGate is");
+	check(!apps.contains("Security Settings") &&
+			namesIn(vfsPathFor("applications/utilities")).contains("Security Settings"),
+		"a settings tool that also says Security stays in Utilities");
+	const AppEntry *secApp = appById("secapp.desktop");
+	check(secApp && secApp->icon32.size() == 32 * 32 &&
+			(secApp->icon32[16 * 32 + 16] & 0xFFFFFF) == 0xC02020,
+		"an application whose themed icon is missing gets the icon ZacOS 9 JA ships for it");
 	check(apps.contains("Notepad Plus"), "a Windows program installed through Wine is shown");
 	check(!apps.contains("Uninstall Notepad Plus"), "its Wine uninstaller is not shown");
 	const int markWatch = vfsOnChange([] {});

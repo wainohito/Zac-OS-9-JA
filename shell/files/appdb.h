@@ -49,6 +49,11 @@ struct AppEntry {
 	 * another application category (ChatGPT says
 	 * "Utility;Development;", so it is an application). */
 	bool inUtilities = false;
+	/* One of ZacOS 9's own programs that it files in Applications itself,
+	 * beside the applications the user installed (the Virus Check,
+	 * marked X-ZacOS9-Application): the security applications sit
+	 * together there with WhiteGate. */
+	bool zacosApplication = false;
 	/* False for the system's baseline and for an automatic dependency,
 	 * unless it belongs to a source package the user installed (the
 	 * automatic component of a metapackage or transitional package). */

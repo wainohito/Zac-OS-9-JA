@@ -8,6 +8,13 @@ install_data('pam.d/zacos9-lock', install_dir: get_option('sysconfdir') / 'pam.d
 install_data('pam.d/zacos9-screenshare', install_dir: get_option('sysconfdir') / 'pam.d')
 # The Help Center's books (zacos9-help).
 install_subdir('zacos9/help', install_dir: get_option('datadir') / 'zacos9')
+# ZacOS 9 JA: icons for applications whose own the icon theme doesn't have
+# (Inspectan names the generic security-high); see resolveShippedIcon() in
+# shell/files/appdb.cpp. Made by tools/icons/make_security_icons.py.
+foreach size : [16, 22, 24, 32, 48, 64, 128, 256]
+  install_data('zacos9/app-icons/inspectan/@0@.png'.format(size),
+    install_dir: get_option('datadir') / 'zacos9' / 'app-icons' / 'inspectan')
+endforeach
 # xkb variants Debian has symbols for but leaves out of its rules XML
 # (br(abnt2)); the Keyboard panel reads this after the system's list.
 install_data('zacos9/xkb/rules/zacos9.xml',

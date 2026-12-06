@@ -148,6 +148,37 @@ void resolveIcon(GAppInfo *info, AppEntry *entry) {
 	}
 }
 
+/* ZacOS 9 JA: an icon of its own for an application whose Icon= the
+ * theme doesn't have (Inspectan names the generic "security-high"):
+ * <data dir>/zacos9/app-icons/<desktop id without .desktop>/<size>.png.
+ * The application's own icon, once it has one, still comes first. */
+void resolveShippedIcon(AppEntry *entry) {
+	if (!entry->icon32.empty() || !qobject_cast<QGuiApplication *>(QCoreApplication::instance())) {
+		return;
+	}
+	QString name = entry->id;
+	if (name.endsWith(QLatin1String(".desktop"))) {
+		name.chop(8);
+	}
+	if (name.isEmpty() || name.contains('/')) {
+		return;
+	}
+	const QString dir = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+		"zacos9/app-icons/" + name, QStandardPaths::LocateDirectory);
+	if (dir.isEmpty()) {
+		return;
+	}
+	QIcon icon;
+	for (const QFileInfo &png : QDir(dir).entryInfoList({ "*.png" }, QDir::Files)) {
+		icon.addFile(png.filePath());
+	}
+	if (icon.isNull()) {
+		return;
+	}
+	entry->icon32 = toArgb(icon.pixmap(32, 32), 32);
+	entry->icon16 = toArgb(icon.pixmap(16, 16), 16);
+}
+
 /* ZacOS 9's own programs name no Icon=: theirs is in the built-in set,
  * the same art the Zac menu and Control Panels draw. Only a themed icon
  * already found takes precedence. */
@@ -543,7 +574,12 @@ bool namesAnotherApplicationCategory(const QStringList &categories) {
 			return true;
 		}
 	}
-	return false;
+	/* A security application (Inspectan says "System;Security;") is
+	 * one the person opens and looks at, as WhiteGate is: it goes in
+	 * Applications. A settings tool that also says Security (a screen
+	 * saver's locking) is still a utility. */
+	return categories.contains(QLatin1String("Security"), Qt::CaseInsensitive) &&
+		!categories.contains(QLatin1String("Settings"), Qt::CaseInsensitive);
 }
 
 /* Append " (stem)" to the names that more than one entry shares, so each
@@ -672,11 +708,13 @@ void load() {
 		}
 		/* ZacOS 9's own programs are reached from the Zac menu and
 		 * Control Panels, except the ones it files in Utilities (Disk
-		 * Setup). */
+		 * Setup) or in Applications (the Virus Check). */
 		if (id.startsWith(QLatin1String("zacos9-"))) {
 			const char *cats = G_IS_DESKTOP_APP_INFO(info)
 				? g_desktop_app_info_get_categories(G_DESKTOP_APP_INFO(info)) : nullptr;
-			if (!fromUtf8(cats).split(';').contains(QLatin1String("X-ZacOS9-Utility"))) {
+			const QStringList filed = fromUtf8(cats).split(';');
+			if (!filed.contains(QLatin1String("X-ZacOS9-Utility")) &&
+					!filed.contains(QLatin1String("X-ZacOS9-Application"))) {
 				continue;
 			}
 		}
@@ -734,9 +772,11 @@ void load() {
 			 * still one the user can run (a desktop environment's
 			 * terminal, for one), so automatic status does not hide
 			 * it here. */
+			entry.zacosApplication = entry.id.startsWith(QLatin1String("zacos9-")) &&
+				entry.categories.contains(QLatin1String("X-ZacOS9-Application"), Qt::CaseInsensitive);
 			entry.inUtilities =
 				entry.categories.contains(QLatin1String("X-ZacOS9-Utility"), Qt::CaseInsensitive) ||
-				(!baseline &&
+				(!baseline && !entry.zacosApplication &&
 					(entry.systemUtility ||
 						entry.categories.contains(QLatin1String("Utility"), Qt::CaseInsensitive)) &&
 					!namesAnotherApplicationCategory(entry.categories));
@@ -744,6 +784,7 @@ void load() {
 			resolveOrigin(desktop, &entry);
 		}
 		resolveIcon(info, &entry);
+		resolveShippedIcon(&entry);
 		resolveBuiltinIcon(&entry);
 		apps.push_back(std::move(entry));
 	}

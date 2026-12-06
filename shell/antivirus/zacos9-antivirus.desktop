@@ -5,6 +5,11 @@ Name[ja]=ウイルス検査
 Comment=Scans files for viruses with ClamAV, and keeps the ones it finds in a quarantine
 Comment[ja]=ClamAV でファイルのウイルスを調べ、見つかったものを隔離します
 Exec=/usr/bin/zacos9-antivirus --scan
-Icon=security-high
-NoDisplay=true
+Icon=zacos9-antivirus
+Terminal=false
+# ZacOS 9 JA: in the Applications folder beside WhiteGate and Inspectan
+# (X-ZacOS9-Application, shell/files/appdb.cpp).
+Categories=System;Security;X-ZacOS9-Application;
+Keywords=virus;antivirus;clamav;malware;security;
+Keywords[ja]=ウイルス;ウイルス対策;セキュリティ;
 OnlyShowIn=ZacOS9;

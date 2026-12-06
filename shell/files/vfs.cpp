@@ -599,7 +599,7 @@ void generateApps(const VNode &parent) {
 		 * system tool is reached from Control Panels instead. */
 		const bool utilities = parent.id == QLatin1String("applications/utilities");
 		const bool shown = utilities ? app.inUtilities
-			: (app.userInstalled && !app.inUtilities);
+			: ((app.userInstalled || app.zacosApplication) && !app.inUtilities);
 		if (!shown ||
 				!matchesCategories(app, parent) ||
 				std::any_of(queued.begin(), queued.end(),
