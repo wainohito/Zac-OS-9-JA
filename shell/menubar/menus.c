@@ -528,9 +528,10 @@ void menus_rebuild(struct mb_bar *bar, int screen_w) {
 		new_menu(bar->right, &bar->n_right, held)->id = "sticky";
 	}
 
-	static const char *const added_ids[] = { "keyboard", "input", "whitegate" };
-	void (*const adders[])(struct mb_menu *, int *) = { kbmenu_add, imemenu_add, wgmenu_add };
-	for (int k = 0; k < 3; k++) {
+	static const char *const added_ids[] = { "keyboard", "input", "whitegate", "inspectan" };
+	void (*const adders[])(struct mb_menu *, int *) = { kbmenu_add, imemenu_add, wgmenu_add,
+		inspmenu_add };
+	for (int k = 0; k < 4; k++) {
 		const int before = bar->n_right;
 		adders[k](bar->right, &bar->n_right);
 		for (int i = before; i < bar->n_right; i++) {
@@ -613,7 +614,7 @@ bool menus_refresh_gauges(struct mb_bar *bar, int screen_w) {
 	if (bar->n_gauges == 0) {
 		return false;
 	}
-	struct mb_menu fresh[8];
+	struct mb_menu fresh[MAX_RIGHT];
 	int n = 0;
 	if (gauges_add(fresh, &n) != bar->n_gauges) {
 		for (int i = 0; i < n; i++) {

@@ -22,6 +22,7 @@ menubar_exe = executable('zacos9-menubar',
   'kbmenu.c',
   'imemenu.c',
   'wgmenu.c',
+  'inspmenu.c',
   'gauges.c',
   'appicon.c',
   'hints.c',
@@ -120,6 +121,15 @@ test('gtk-appmenu', find_program('dbus-run-session'),
 test('menubar-order',
   executable('test-menubar-order', '../../tests/menubar/test_order.c', 'order.c',
     dependencies: [platinum_dep],
+    build_by_default: false,
+  ),
+)
+
+# ZacOS 9 JA: Inspectan's menu: the agent's state read, the shield, the items.
+test('menubar-inspectan',
+  executable('test-menubar-inspectan', '../../tests/menubar/test_inspmenu.c', 'inspmenu.c',
+    'gauges.c',
+    dependencies: [platinum_dep, gio],
     build_by_default: false,
   ),
 )

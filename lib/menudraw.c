@@ -127,17 +127,25 @@ static void icon_columns(const uint32_t *icon, int w, int *first, int *last) {
 	}
 }
 
-static int title_width(const struct mbar_title *t) {
-	if (t->n_cells > 0) {
-		return t->cells_w;
-	}
-	if (t->icon && t->compact) {
+/* The icon's columns that take room: those that show, when compact. */
+static int icon_room(const struct mbar_title *t) {
+	if (t->compact) {
 		int first, last;
 		icon_columns(t->icon, icon_width(t), &first, &last);
 		return last - first + 1;
 	}
+	return icon_width(t);
+}
+
+static int title_width(const struct mbar_title *t) {
+	if (t->icon && t->n_cells > 0) {
+		return icon_room(t) + MBAR_ICON_CELL_GAP + t->cells_w;
+	}
+	if (t->n_cells > 0) {
+		return t->cells_w;
+	}
 	if (t->icon) {
-		return icon_width(t);
+		return icon_room(t);
 	}
 	const int w = ink_width(t->text);
 	if (t->badge) {
@@ -278,6 +286,11 @@ void mbar_paint_titles_themed(struct pl_canvas *c, const struct mbar_title *titl
 		if (t->icon) {
 			/* Blended: the logo's edge is soft. */
 			pl_image_blend(c, t->ink_l - t->icon_off, MBAR_ICON_Y, t->icon, icon_width(t), MBAR_ICON_H, false);
+			const int cells_l = t->ink_l + icon_room(t) + MBAR_ICON_CELL_GAP;
+			for (int k = 0; k < t->n_cells; k++) {
+				pl_text(c, t->cells[k], cells_l + t->cell_x[k], MBAR_BASELINE,
+					hi ? selected : t->dimmed ? dimmed : text);
+			}
 		} else if (t->badge) {
 			/* A rounded square (its corner pixels left out), the text white
 			 * and centred in it. */

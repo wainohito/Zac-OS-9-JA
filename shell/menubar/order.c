@@ -40,13 +40,13 @@ static int order_place(char ids[ORDER_MAX][16], int n, const char *id) {
 void menus_order_right(struct mb_menu *menus, int n) {
 	char ids[ORDER_MAX][16];
 	const int n_ids = read_order(ids);
-	if (n_ids == 0 || n > 8) {
+	if (n_ids == 0 || n > MAX_RIGHT) {
 		return;
 	}
 	/* A named title ranks by its place in the list; one not named, just
 	 * after the named one before it (so a new one keeps its default
 	 * neighbour). The Application menu (no id) stays where it is: last. */
-	double rank[8];
+	double rank[MAX_RIGHT];
 	double previous = -1;
 	int movable = 0;
 	for (int i = 0; i < n && menus[i].id; i++) {

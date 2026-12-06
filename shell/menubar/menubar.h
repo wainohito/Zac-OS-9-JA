@@ -10,6 +10,9 @@
 #define MAX_ITEMS 48
 #define FINDER_APP_ID "zacos9-finder"
 #define MAX_TITLES 12
+/* The right side: two gauges, the clock, Sticky Keys, the keyboard, the input
+ * method, WhiteGate, Inspectan and the Application menu, with room to spare. */
+#define MAX_RIGHT 10
 
 struct zwlr_foreign_toplevel_handle_v1;
 struct zwlr_foreign_toplevel_manager_v1;
@@ -127,11 +130,11 @@ struct mb_bar {
 	int n_left;
 	/* the gauges (CPU, network), clock (no menu), Sticky Keys (no menu),
 	 * keyboard, input method, WhiteGate, Application menu */
-	struct mb_menu right[8];
+	struct mb_menu right[MAX_RIGHT];
 	int n_right;
 	int n_gauges;                      /* how many gauges are on the bar */
 	bool has_clock;
-	struct mbar_title left_titles[MAX_TITLES], right_titles[8];
+	struct mbar_title left_titles[MAX_TITLES], right_titles[MAX_RIGHT];
 };
 
 /* ZacOS 9 JA: the order of the right side's titles, desktop.conf
@@ -353,6 +356,9 @@ int gauges_add(struct mb_menu *menus, int *n);
 /* Only the gauges redrawn, from the last reading; false if the bar must be
  * built again instead (one was turned on or off). */
 bool menus_refresh_gauges(struct mb_bar *bar, int screen_w);
+/* ZacOS 9 JA: 0..100 as "48%" in cells from x, in fixed columns as wide as
+ * "100%"; that width, or 0 with no text to measure. */
+int gauges_percent_cells(struct mb_menu *m, int x, int percent);
 
 /* ---- WhiteGate's menu (wgmenu.c, ZacOS 9 JA) ------------------------------- */
 
@@ -360,6 +366,27 @@ bool menus_refresh_gauges(struct mb_bar *bar, int screen_w);
 void wgmenu_init(void);
 /* Adds the shield and its menu while whitegated runs. */
 void wgmenu_add(struct mb_menu *menus, int *n);
+
+/* ---- Inspectan's menu (inspmenu.c, ZacOS 9 JA) ----------------------------- */
+
+/* What inspectan-agent says about its scan (its JSON, read). */
+struct insp_status {
+	char phase[16];     /* "running", "ok", "problems", "error" */
+	double percent;     /* 0..100 */
+	long long elapsed_ms;
+	int problems;
+	bool first;         /* the first check, which records the system */
+	char label[128];    /* the step, in the agent's words */
+};
+bool inspmenu_parse(const char *json, struct insp_status *out);
+/* Watches inspectan-agent on the session bus. */
+void inspmenu_init(void);
+/* The agent's JSON came (its Changed signal, GetStatus); also for tests. */
+void inspmenu_status(const char *json);
+/* The agent exited. */
+void inspmenu_gone(void);
+/* Adds the shield, the percentage and its menu while a scan is shown. */
+void inspmenu_add(struct mb_menu *menus, int *n);
 
 /* hints.c: Hint Bubbles over the menu bar's menus. */
 #define HINT_TAIL_W 12 /* the tail's length */

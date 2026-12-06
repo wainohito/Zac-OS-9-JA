@@ -46,6 +46,7 @@ extern "C" {
 #define MENU_SWATCH_ADVANCE 15 /* text moves right by this much */
 
 #define MBAR_CELLS 12
+#define MBAR_ICON_CELL_GAP 3   /* ZacOS 9 JA: between an icon and cells beside it */
 
 struct mbar_title {
 	const struct plat_text *text; /* text title, or */
@@ -67,7 +68,8 @@ struct mbar_title {
 	/* A title in pieces, each at its own place (the network gauge's arrows
 	 * and figures, which stay put as the figures change): piece i's ink
 	 * starts cell_x[i] from the title's left, and the title is cells_w
-	 * wide. Drawn instead of text when n_cells > 0. */
+	 * wide. Drawn instead of text when n_cells > 0; with an icon, after it
+	 * (ZacOS 9 JA: Inspectan's shield and its percentage). */
 	const struct plat_text *cells[MBAR_CELLS];
 	int cell_x[MBAR_CELLS];
 	int n_cells, cells_w;

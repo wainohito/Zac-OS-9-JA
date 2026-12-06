@@ -151,3 +151,4 @@ shell/wininstall/wininstall.cpp
 shell/terminal/main.cpp
 shell/terminal/terminalwindow.cpp
 shell/menubar/wgmenu.c
+shell/menubar/inspmenu.c

@@ -240,7 +240,7 @@ static void short_rate(double bytes, char *out, size_t size) {
 #define ARROW_GAP 3  /* between an arrow and its field */
 
 struct glyph_widths {
-	int digit, point, unit, arrow;
+	int digit, point, unit, arrow, percent;
 };
 
 static int ink_w(const struct plat_text *t) {
@@ -271,11 +271,13 @@ static struct glyph_widths glyph_widths(void) {
 	static const char *const units[] = { "B", "K", "M", "G" };
 	static const char *const point[] = { "." };
 	static const char *const arrows[] = { "↓", "↑" };
+	static const char *const percent[] = { "%" };
 	cached = (struct glyph_widths){
 		.digit = widest(digits, 10),
 		.point = widest(point, 1),
 		.unit = widest(units, 4),
 		.arrow = widest(arrows, 2),
+		.percent = widest(percent, 1),
 	};
 	cached_mode = cached.digit > 0 ? mode : -1;
 	return cached;
@@ -324,6 +326,30 @@ static void network_cells(struct mb_menu *m, const char *down, const char *up) {
 	x += w.arrow + ARROW_GAP;
 	add_field(m, up, x, &w);
 	m->cells_w = x + field_w(&w);
+}
+
+/* ZacOS 9 JA: a percentage in fixed columns, for Inspectan's title: a
+ * field as wide as "100%", the figure laid in from its right edge, each
+ * digit in a column as wide as the widest digit, so the sign never moves
+ * and the title keeps its width as the figure grows. The field starts x
+ * from the title's left; its width, or 0 when there is no text. */
+int gauges_percent_cells(struct mb_menu *m, int x, int percent) {
+	const struct glyph_widths w = glyph_widths();
+	if (w.digit <= 0) {
+		return 0;
+	}
+	percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
+	char figure[8];
+	snprintf(figure, sizeof(figure), "%d", percent);
+	const int width = 3 * (w.digit + CELL_GAP) + w.percent;
+	int right = x + width - w.percent;
+	add_cell(m, "%", right, w.percent);
+	for (int i = (int)strlen(figure) - 1; i >= 0; i--) {
+		right -= CELL_GAP + w.digit;
+		const char s[2] = { figure[i], 0 };
+		add_cell(m, s, right, w.digit);
+	}
+	return width;
 }
 
 /* 1.2 MB/s in the menu. */

@@ -34,6 +34,33 @@ with bars on several screens the whole bar is built again.
 `ZACOS9_PROC_STAT` and `ZACOS9_PROC_NET_DEV` point the readings elsewhere
 for test `menubar-gauges`.
 
+## Inspectan's check (ZacOS 9 JA)
+
+While inspectan-agent runs a check (Inspectan, tamper detection, packaged
+apart), the menu bar shows it beside WhiteGate's shield instead of the
+agent's own window: `shell/menubar/inspmenu.c`. The agent owns
+`org.inspectan.Agent1` on the session bus while it runs; when the name
+appears the menu bar calls `Attach` (the agent then draws nothing of its
+own), reads `GetStatus` and each `Changed` signal, a JSON object (`phase`,
+`percent`, `elapsed_ms`, `problems`, `init`, `label`), and the title goes
+when the name does.
+
+- **Checking**: a navy shield, 11 by 13 pixels as WhiteGate's, with a
+  white track filled from the bottom as far as the check has gone (as the
+  CPU gauge's bars), and the percentage beside it in fixed columns as the
+  network gauge's figures (`gauges_percent_cells`: a field as wide as
+  `100%`), so the title keeps its width. A title can have an icon and cells
+  together (`mbar_title`, `MBAR_ICON_CELL_GAP`). Its menu: how far, the
+  agent's step, the time so far, Open Inspectan… and Stop Checking
+  (`inspectan-agent open`, `inspectan-agent cancel`).
+- **Done**: green with a white tick, red with a white mark when problems
+  were found, grey when the check couldn't finish; the menu says so with
+  the time taken. It stays until the agent exits (the time the user chose
+  to see OK, or while it opens Inspectan's window for the problems).
+
+The title is made again only when the percentage or the result changes.
+Test `menubar-inspectan`.
+
 ## The right side's order
 
 With the gauges on, the right side holds more, and what sits next to the
@@ -49,7 +76,7 @@ menu is moved only once its menu has opened.
 
 The order is kept in desktop.conf as `menubar-order`, the titles' ids
 (`mb_menu.id`: `cpu`, `network`, `clock`, `sticky`, `keyboard`, `input`, and in
-ZacOS 9 JA `whitegate`, its shield), comma separated (`shell/menubar/order.c`). `menus_rebuild` puts the titles
+ZacOS 9 JA `whitegate`, its shield, and `inspectan`), comma separated (`shell/menubar/order.c`). `menus_rebuild` puts the titles
 in that order; one not named stays just after the one it followed when
 built. Saving keeps the places of titles not on the bar just then (a gauge
 turned off), after the title they followed. Test `menubar-order`.

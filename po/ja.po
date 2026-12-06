@@ -12065,3 +12065,30 @@ msgstr "WhiteGate がインストールされていません。オンにする�
 
 msgid "The quick brown fox jumps over the lazy dog 0123"
 msgstr "The quick brown fox いろはにほへと 漢字 0123"
+
+msgid "Inspectan: First check, %d%% done"
+msgstr "Inspectan：初回検査中 %d%%"
+
+msgid "Inspectan: Checking, %d%% done"
+msgstr "Inspectan：検査中 %d%%"
+
+msgid "Time so far: %s"
+msgstr "経過時間：%s"
+
+msgid "Inspectan: No problems found"
+msgstr "Inspectan：問題は見つかりませんでした"
+
+msgid "Inspectan: Problems found (%d)"
+msgstr "Inspectan：問題が見つかりました（%d 件）"
+
+msgid "Inspectan: The check couldn't finish"
+msgstr "Inspectan：検査を完了できませんでした"
+
+msgid "Time taken: %s"
+msgstr "所要時間：%s"
+
+msgid "Open Inspectan…"
+msgstr "Inspectan を開く…"
+
+msgid "Stop Checking"
+msgstr "検査を中止"

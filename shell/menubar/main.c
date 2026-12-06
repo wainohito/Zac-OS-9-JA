@@ -1763,6 +1763,7 @@ int main(void) {
 		appmenu_init();
 		imemenu_init(); /* on appmenu's GLib context */
 		wgmenu_init();
+		inspmenu_init();
 	}
 	/* The Pack (the Application palette) comes back if it was left open. */
 	char pack_open[16];
