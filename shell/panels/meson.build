@@ -287,3 +287,9 @@ test('sound-output',
   args: files('../../tests/panels/pactl-fixture.py'),
   timeout: 60,
 )
+
+# ZacOS 9 JA: after an install from the ISO, the first login asks whether
+# to use tamper detection (zacos9-controlpanel security --offer-tamper;
+# without the installer's /var/lib/zacos9/offer-tamper it quits at once).
+install_data('zacos9-tamper-offer.desktop',
+  install_dir: get_option('sysconfdir') / 'xdg' / 'autostart')

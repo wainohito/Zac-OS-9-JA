@@ -23,6 +23,18 @@
 
 namespace tamper {
 
+/* ZacOS 9 JA: after an install from the ISO (its installer leaves this
+ * file; INSPECTAN_OFFER_MARKER overrides it), the first login asks
+ * whether to use tamper detection. */
+QString offerMarker();
+/* Whether to ask: after an ISO install, not asked before (desktop.conf
+ * tamper-offered), and Inspectan not installed yet. */
+bool shouldOffer(bool markerExists, bool asked, bool inspectanInstalled);
+/* Asks it, once (zacos9-controlpanel security --offer-tamper, from the
+ * autostart entry zacos9-tamper-offer.desktop); true for "Use It". In
+ * security.cpp, beside the panel that then turns it on. */
+bool askToUseTamper();
+
 /* inspectan-agent, which starts scans and shows their progress. */
 bool installed();
 /* Inspectan's window (inspectan-gui), which the Settings… button opens. */

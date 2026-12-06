@@ -56,7 +56,9 @@ ZacOS 9 JA は**日本語での表示を最優先**にしています。その�
   「フォント設定…」からも開けます。
 - **ファイアウォール WhiteGate とウイルス対策**：通信を許可した相手だけに絞る
   WhiteGate を標準で入れ、コントロールパネル「セキュリティ」から ClamAV による
-  ダウンロードの自動検査・スキャン・隔離を使えます。
+  ダウンロードの自動検査・スキャン・隔離を使えます。改ざん検知 Inspectan は、
+  パッケージ管理の外で変わったプログラムやシステムのファイルを定期的に調べます
+  （ISO から入れたときは、最初のログインで使うかを聞きます）。
 - **フォント管理**：プログラムに見せるフォントを、通常・等幅に分けて太さごとに
   選べます。CJK の地域版や使わない太さを一覧から外せます。
 - **スクリブルで Markdown**：テキストエディタのスクリブルで、.md を書いて
@@ -212,7 +214,7 @@ ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動き
 
 ### A. インストール用 ISO から入れる（おすすめ）
 
-ISO が付いているリリース（現在は [1.18.45+ja2](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.45%2Bja2)）から
+ISO が付いているリリース（現在は [1.18.46+ja2](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.46%2Bja2)）から
 `zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
 公式インストーラ（netinst）に ZacOS 9 JA とファイアウォール WhiteGate を載せたもので、
 Debian 本体と Web ブラウザ（Firefox と Chromium。デスクトップにエイリアスが
@@ -254,12 +256,13 @@ ISO の作り方は `scripts/build-netinst-ja.sh` と `iso-netinst/` にあり�
 `zacos9-greeter_…_amd64.deb` の 3 つと、ファイアウォールの `whitegate_…_amd64.deb` を
 入れます（WhiteGate はインストールするとすぐに保護を始めます。SSH や共有は
 初めは許可していないので、ZacOS ヘルプの「セキュリティと WhiteGate」を参照してください）。
+改ざん検知の Inspectan は、コントロールパネル「セキュリティ」でオンにしたときに入ります。
 
 ```sh
 sudo apt install curl
 mkdir zacos9-ja && cd zacos9-ja
 curl -s https://api.github.com/repos/wainohito/Zac-OS-9-JA/releases/latest \
-  | grep -o 'https://[^"]*_amd64\.deb' | xargs -n1 curl -LO
+  | grep -o 'https://[^"]*_amd64\.deb' | grep -v inspectan | xargs -n1 curl -LO
 sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb ./zacos9-greeter_*_amd64.deb ./whitegate_*_amd64.deb
 sudo reboot
 ```

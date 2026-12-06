@@ -41,6 +41,10 @@ fi
 in-target /usr/libexec/zacos9/zacos9-quiet-services --installing ||
 	note "the unused services could not be turned off"
 rm -f /target/etc/apt/sources.list.d/zacos9-ja-install.list
+# The first login asks whether to use tamper detection (Inspectan, and
+# ClamAV for it), once: zacos9-tamper-offer.desktop looks for this file.
+mkdir -p /target/var/lib/zacos9 && touch /target/var/lib/zacos9/offer-tamper ||
+	note "the tamper detection question could not be set up"
 rm -rf /target/var/lib/zacos9-ja
 in-target apt-get -q update >/dev/null 2>&1 || true
 

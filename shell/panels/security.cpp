@@ -21,7 +21,9 @@
 #include <functional>
 #include <memory>
 
+#include "alert.h"
 #include "avcore.h"
+#include "settings.h"
 #include "tamper.h"
 
 static const char WG_SERVICE[] = "org.whitegate.Daemon1";
@@ -115,20 +117,23 @@ public:
 		m_quarantine.hint = "Shows the files the virus check moved aside, to put back or delete.";
 		m_quarantine.clicked = [] { QProcess::startDetached("zacos9-antivirus", { "--quarantine" }); };
 		m_update = PanelButton("Update Now", QRect(W - M - IN - 4 - 96, by, 96, PL_BUTTON_H));
-		m_update.hint = "Fetches new virus definitions now. They are also kept up to date by themselves.";
+		m_update.hint = "Fetches new virus definitions now. They are also fetched once a day by themselves.";
 		m_update.clicked = [this] { updateDefinitions(); };
 		for (PanelButton *b : { &m_scan, &m_quarantine, &m_update }) {
 			m_hintRects.push_back({ &b->rect, b->hint });
 		}
-		/* The tamper check (Inspectan). Turning it on the first time
-		 * installs Inspectan (zacos9-update --inspectan); then it checks
-		 * on a schedule, a systemd user timer it shares with Inspectan's
-		 * own window. */
+		/* The tamper check (Inspectan). Turning it on installs Inspectan
+		 * when it isn't there (zacos9-update --inspectan) and ClamAV, which
+		 * it scans with, with its definitions (zacos9-av-helper enable);
+		 * then it checks on a schedule, a systemd user timer it shares
+		 * with Inspectan's own window. After an install from the ISO, the
+		 * first login asks (askToUseTamper, below). */
 		const int t = g3 + 1 + PL_GROUP_MARGIN_TOP;
 		m_tamper = PanelCheckbox("Use tamper detection", QPoint(x, t));
 		m_tamper.hint = "Inspectan checks the programs and system files on a schedule (every week at first; "
-			"change it in Settings…) and reports what changed outside of package management. The first "
-			"time, Inspectan is installed from the newest release of ZacOS 9 JA.";
+			"change it in Settings…) and reports what changed outside of package management. Turning it on "
+			"installs Inspectan and ClamAV, which it scans files with (about 300 MB; the definitions are "
+			"updated once a day).";
 		m_tamper.toggled = [this](bool on) { setTamper(on); };
 		m_checks.push_back(&m_tamper);
 		/* Two lines: when it checks, then how the last check went. */
@@ -145,6 +150,15 @@ public:
 		m_inUpdate.clicked = [this] { runInspectanUpdate(false); };
 		for (PanelButton *b : { &m_inScan, &m_inSettings, &m_inUpdate }) {
 			m_hintRects.push_back({ &b->rect, b->hint });
+		}
+		/* The first login's question was answered "Use It": turn it on,
+		 * with this panel showing how it goes. */
+		if (QCoreApplication::arguments().contains("--offer-tamper")) {
+			QTimer::singleShot(0, this, [this] {
+				m_tamper.on = true;
+				setTamper(true);
+				update();
+			});
 		}
 		m_notes = { "Turning protection off needs an administrator.",
 			"Over SSH: sudo whitegatectl (allow, pause, answer)." };
@@ -175,7 +189,7 @@ protected:
 		m_update.paint(c);
 		panelText(c, m_avStatus, M + IN, m_avStatusY, PL_FONT_VIEWS, GRAY(0x5), W - 2 * M - 2 * IN - 8);
 		const bool have = tamper::installed();
-		const bool busy = m_inRun || m_schedRun;
+		const bool busy = m_inRun || m_schedRun || m_inClamAV;
 		m_inScan.enabled = have && !busy && !(m_inState.valid && m_inState.running);
 		m_inSettings.enabled = tamper::windowInstalled();
 		m_inUpdate.enabled = have && !busy;
@@ -223,6 +237,7 @@ private:
 	QString m_inResult; /* how the last of those went, for a while */
 	QProcess *m_inRun = nullptr;  /* zacos9-update --inspectan */
 	bool m_schedRun = false;      /* systemctl --user, turning the timer on or off */
+	bool m_inClamAV = false; /* ClamAV being installed for Inspectan */
 	tamper::Status m_inState;     /* Inspectan's service's last answer */
 	QLocalSocket *m_inAsk = nullptr;
 	std::vector<std::function<void()>> m_inThen; /* waiting for its answer */
@@ -295,7 +310,11 @@ private:
 		m_avResult.clear();
 		if (!on) {
 			avSetDownloadScan(false); /* the watch quits by itself */
-			runHelper("disable", [](int, const QString &) {});
+			/* Tamper detection scans with ClamAV too: its definitions
+			 * stay up to date while that is on. */
+			if (!tamper::scheduleOn()) {
+				runHelper("disable", [](int, const QString &) {});
+			}
 			return;
 		}
 		m_avDoing = avInstalled() ? tr9("Turning it on…")
@@ -351,7 +370,41 @@ private:
 			runInspectanUpdate(true);
 			return;
 		}
-		applySchedule(on);
+		if (on) {
+			withClamAV([this] { applySchedule(true); });
+			return;
+		}
+		applySchedule(false);
+		/* Nothing uses ClamAV's definitions now: their updates stop. */
+		if (!avDownloadScanOn() && avUpdatesOn() && !m_avRun) {
+			runHelper("disable", [](int, const QString &) {});
+		}
+	}
+
+	/* ClamAV and up-to-date definitions for Inspectan, then `then`:
+	 * zacos9-av-helper enable, as the virus check uses. Inspectan works
+	 * without ClamAV (its reports say so), so `then` runs either way. */
+	void withClamAV(std::function<void()> then) {
+		if ((avInstalled() && avUpdatesOn()) || m_avRun) {
+			then();
+			return;
+		}
+		m_inClamAV = true;
+		m_inDoing = avInstalled() ? tr9("Fetching the virus definitions…")
+			: tr9("Installing ClamAV… (about 300 MB)");
+		m_avDoing = m_inDoing;
+		runHelper("enable", [this, then](int code, const QString &why) {
+			m_inClamAV = false;
+			m_inDoing.clear();
+			if (code != 0) {
+				m_avResult = code == 126 || code == 127
+					? tr9("Installing ClamAV needs an administrator.")
+					: tr9("Couldn’t install ClamAV: %1").arg(why);
+			}
+			then();
+		});
+		refreshVirus();
+		refreshTamper();
 	}
 
 	/* zacos9-update --inspectan: its own window asks, downloads, checks
@@ -369,7 +422,7 @@ private:
 			m_inDoing.clear();
 			if (turnOn) {
 				if (tamper::installed()) {
-					applySchedule(true);
+					withClamAV([this] { applySchedule(true); });
 				} else {
 					tamperResult(tr9("Inspectan wasn’t installed."));
 				}
@@ -510,7 +563,7 @@ private:
 
 	void refreshTamper() {
 		const bool have = tamper::installed();
-		const bool busy = m_inRun || m_schedRun;
+		const bool busy = m_inRun || m_schedRun || m_inClamAV;
 		if (!busy) {
 			m_tamper.on = have && tamper::scheduleOn();
 		}
@@ -558,7 +611,10 @@ private:
 		} else if (!avInstalled()) {
 			m_avStatus = tr9("Turning the check on installs ClamAV.");
 		} else if (!avDefinitionsReady()) {
-			m_avStatus = tr9("Downloading the definitions… (a few minutes)");
+			/* Off with ClamAV there (installed for Inspectan) and no
+			 * definitions yet: the daily timer fetches them once online. */
+			m_avStatus = m_virus.on ? tr9("Downloading the definitions… (a few minutes)")
+				: tr9("Off. No definitions yet.");
 		} else if (m_virus.on) {
 			m_avStatus = tr9("On. Definitions of %1.").arg(of);
 		} else {
@@ -606,3 +662,31 @@ private:
 };
 
 PANEL("security", N_("Security"), false, SecurityPanel);
+
+bool tamper::askToUseTamper() {
+	if (!qEnvironmentVariable("XDG_CURRENT_DESKTOP").split(':').contains("ZacOS9")) {
+		return false;
+	}
+	char v[8];
+	const bool asked = pl_setting("tamper-offered", v, sizeof(v));
+	if (!tamper::shouldOffer(QFileInfo::exists(tamper::offerMarker()), asked, tamper::installed())) {
+		return false;
+	}
+	/* Recorded before asking: a session closed with the question open
+	 * doesn't ask again at every login. */
+	pl_setting_set("tamper-offered", "yes");
+	const QString message = tr9(
+		"Use tamper detection?\n\n"
+		"Tamper detection (Inspectan) records the programs and system files, checks them again on a "
+		"schedule (every Monday at noon at first), and tells you what changed outside of package management.\n\n"
+		"It is best to start now. The first check records how this computer is, and every later check "
+		"compares against that record. A computer just installed hasn’t been touched by anyone yet, so "
+		"its record is the one to trust most.\n\n"
+		"Starting installs these (an administrator’s password may be needed; it takes a few minutes):\n"
+		"- Inspectan, from the newest release of ZacOS 9 JA\n"
+		"- ClamAV and its virus definitions (about 300 MB), which Inspectan scans files with. The "
+		"definitions are updated once a day from database.clamav.net.\n\n"
+		"You can also turn it on later in the Security control panel.");
+	Alert alert(message, tr9("Use It"), tr9("Later"), QString(), 400);
+	return alert.exec() == QDialog::Accepted;
+}

@@ -8,10 +8,22 @@
  */
 #include "controlpanel.h"
 
+#include <QFileInfo>
+#include <cstring>
+
+#include "tamper.h"
+
 int main(int argc, char *argv[]) {
 	/* zacos9-wm draws every frame; Qt must not add its own. */
 	qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
 	const QString which = argc > 1 ? QString::fromUtf8(argv[1]) : QString("mouse");
+	/* ZacOS 9 JA: the first login's tamper detection question runs at
+	 * every login (an autostart entry); without the ISO's marker it is
+	 * gone before Qt starts. */
+	const bool offerTamper = which == "security" && argc > 2 && strcmp(argv[2], "--offer-tamper") == 0;
+	if (offerTamper && !QFileInfo::exists(tamper::offerMarker())) {
+		return 0;
+	}
 	QApplication app(argc, argv);
 	zacos9_i18n_init();
 	zacos9_i18n_labels(1);
@@ -33,8 +45,12 @@ int main(int argc, char *argv[]) {
 		panel = mouse;
 	}
 	QApplication::setApplicationName(tr9(panel->title));
-	if (panel->alerts) {
+	if (panel->alerts || offerTamper) {
 		platinumShellInit();
+	}
+	/* "Later", or not asked: no window. */
+	if (offerTamper && !tamper::askToUseTamper()) {
+		return 0;
 	}
 	const std::unique_ptr<QWidget> window = panel->make();
 	window->show();

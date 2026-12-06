@@ -1,6 +1,7 @@
 etc/grub.d/09_zacos9
 etc/grub.d/31_zacos9_haiku
 etc/xdg/autostart/zacos9-classic-bridge.desktop
+etc/xdg/autostart/zacos9-tamper-offer.desktop
 etc/xdg/autostart/zacos9-whatsnew.desktop
 usr/bin/zacos9-ai9setup
 usr/bin/zacos9-classic-bridge
@@ -124,6 +125,7 @@ usr/share/zacos9/whatsnew/1.18.35+ja11.txt
 usr/share/zacos9/whatsnew/1.18.45+ja1.txt
 usr/share/zacos9/whatsnew/1.18.45+ja2.txt
 usr/share/zacos9/whatsnew/1.18.46+ja1.txt
+usr/share/zacos9/whatsnew/1.18.46+ja2.txt
 usr/share/zacos9/whatsnew/1.18.46.txt
 usr/share/zacos9/whatsnew/1.18.4.txt
 usr/share/zacos9/whatsnew/1.18.5.txt

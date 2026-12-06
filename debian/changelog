@@ -1,3 +1,23 @@
+zacos9 (1.18.46+ja2) trixie; urgency=medium
+
+  * コントロールパネル「セキュリティ」の rootkit の枠を改ざん検知に：
+    「改ざん検知を使う」で Inspectan の定期検査（最初は毎週月曜日 12:00）を
+    オンにする。Inspectan が入っていなければ JA のリリースから入れ
+    （zacos9-update --inspectan）、検査に使う ClamAV と定義も入れる。
+    スキャン、設定…、更新… のボタン。
+  * メニューバー：Inspectan の検査中は盾と進み具合を表示する。
+  * アプリケーションフォルダ：ウイルス検査と Inspectan を WhiteGate と並べる
+    （盾のアイコン）。
+  * ISO から入れたあとの最初のログインで、改ざん検知を使うかを一度だけ聞く
+    （なぜいま始めるのがよいか、Inspectan と ClamAV が入ることの説明つき）。
+  * ClamAV の定義の更新は、常駐する freshclam ではなく Debian の 1 日 1 回の
+    タイマーで行う（ClamAV で常に動いているものはなくなる）。改ざん検知が
+    オンのあいだは、ウイルス対策をオフにしても定義の更新を続ける。
+  * ソフトウェア・アップデート：入っている Inspectan も一緒に新しくする。
+    単独で入れる窓に「毎日確認する」を出さない。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Mon, 07 Dec 2026 04:57:01 +0900
+
 zacos9 (1.18.46+ja1) trixie; urgency=medium
 
   * 本家の ZacOS 9 1.18.46 を取り込む：Copland のリリースアート（起動時の

@@ -11624,8 +11624,8 @@ msgstr "応答がありません"
 msgid "Update Now"
 msgstr "更新を確認"
 
-msgid "Fetches new virus definitions now. They are also kept up to date by themselves."
-msgstr "新しいウイルスの定義を今すぐ取得します。定義はふだんも自動で更新されます。"
+msgid "Fetches new virus definitions now. They are also fetched once a day by themselves."
+msgstr "新しいウイルスの定義を今すぐ取得します。定義はふだんも 1 日に 1 回、自動で取得されます。"
 
 msgid "Quarantine…"
 msgstr "隔離ファイル…"
@@ -12091,8 +12091,8 @@ msgstr "改ざん検知"
 msgid "Use tamper detection"
 msgstr "改ざん検知を使う"
 
-msgid "Inspectan checks the programs and system files on a schedule (every week at first; change it in Settings…) and reports what changed outside of package management. The first time, Inspectan is installed from the newest release of ZacOS 9 JA."
-msgstr "Inspectan が、決まった日時に（最初は毎週。「設定…」で変えられます）プログラムやシステムのファイルを検査し、パッケージ管理の外で変わったものを知らせます。初めてのときは、ZacOS 9 JA の最新のリリースから Inspectan をインストールします。"
+msgid "Inspectan checks the programs and system files on a schedule (every week at first; change it in Settings…) and reports what changed outside of package management. Turning it on installs Inspectan and ClamAV, which it scans files with (about 300 MB; the definitions are updated once a day)."
+msgstr "Inspectan が、決まった日時に（最初は毎週。「設定…」で変えられます）プログラムやシステムのファイルを検査し、パッケージ管理の外で変わったものを知らせます。オンにすると、Inspectan と、ファイルの検査に使う ClamAV をインストールします（約 300 MB。定義は 1 日に 1 回更新されます）。"
 
 msgid "Checks this computer now. The menu bar shows how far it has got."
 msgstr "いますぐこのコンピュータを検査します。進み具合はメニューバーに表示されます。"
@@ -12111,6 +12111,24 @@ msgstr "Inspectan をインストールしています…"
 
 msgid "Inspectan wasn’t installed."
 msgstr "Inspectan はインストールされませんでした。"
+
+msgid "Fetching the virus definitions…"
+msgstr "ウイルスの定義を取得中…"
+
+msgid "Installing ClamAV needs an administrator."
+msgstr "ClamAV のインストールには管理者の権限が必要です。"
+
+msgid "Couldn’t install ClamAV: %1"
+msgstr "ClamAV をインストールできませんでした：%1"
+
+msgid "Off. No definitions yet."
+msgstr "オフ。定義はまだありません。"
+
+msgid "Use It"
+msgstr "使う"
+
+msgid "Use tamper detection?\n\nTamper detection (Inspectan) records the programs and system files, checks them again on a schedule (every Monday at noon at first), and tells you what changed outside of package management.\n\nIt is best to start now. The first check records how this computer is, and every later check compares against that record. A computer just installed hasn’t been touched by anyone yet, so its record is the one to trust most.\n\nStarting installs these (an administrator’s password may be needed; it takes a few minutes):\n- Inspectan, from the newest release of ZacOS 9 JA\n- ClamAV and its virus definitions (about 300 MB), which Inspectan scans files with. The definitions are updated once a day from database.clamav.net.\n\nYou can also turn it on later in the Security control panel."
+msgstr "改ざん検知を使いますか？\n\n改ざん検知（Inspectan）は、プログラムやシステムのファイルの状態を記録しておき、決まった日時（最初は毎週月曜日の 12 時）に調べ直して、パッケージ管理の外で変わったものを知らせます。\n\nいま使い始めるのがおすすめです。最初の検査で記録した状態が、これからの検査の比べる基準になります。インストールしたばかりのコンピュータは、まだ誰も手を加えていないので、基準として一番信頼できます。\n\n使い始めると、次のものをインストールします（管理者のパスワードが必要なことがあります。数分かかります）。\n・Inspectan：ZacOS 9 JA の最新のリリースから\n・ClamAV とウイルスの定義（約 300 MB）：Inspectan がファイルのウイルス検査に使います。定義は 1 日に 1 回、database.clamav.net から更新されます。\n\nあとからでも、コントロールパネル「セキュリティ」でオンにできます。"
 
 msgid "Software Update couldn’t be opened."
 msgstr "ソフトウェア・アップデートを開けませんでした。"

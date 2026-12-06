@@ -25,6 +25,11 @@ bool avInstalled() {
 	return !QStandardPaths::findExecutable("clamscan").isEmpty();
 }
 
+bool avUpdatesOn() {
+	return QFileInfo::exists("/etc/systemd/system/timers.target.wants/clamav-freshclam-once.timer") ||
+		QFileInfo::exists("/etc/systemd/system/multi-user.target.wants/clamav-freshclam.service");
+}
+
 static QString definitionsFolder() {
 	const QByteArray env = qgetenv("ZACOS9_CLAMAV_DB");
 	return env.isEmpty() ? QStringLiteral("/var/lib/clamav") : QString::fromLocal8Bit(env);

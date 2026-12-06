@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Tamper Detection Question
+Name[ja]=改ざん検知の確認
+Comment=After installing ZacOS 9 JA from its ISO, asks once whether to use tamper detection
+Comment[ja]=ISO から ZacOS 9 JA を入れたあとの最初のログインで、改ざん検知を使うかを一度だけ聞きます
+Exec=/usr/bin/zacos9-controlpanel security --offer-tamper
+OnlyShowIn=ZacOS9;
+NoDisplay=true

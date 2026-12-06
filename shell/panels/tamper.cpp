@@ -22,6 +22,15 @@ static QString agentPath() {
 	return found.isEmpty() ? QStringLiteral("/usr/bin/inspectan-agent") : found;
 }
 
+QString offerMarker() {
+	const QString env = qEnvironmentVariable("INSPECTAN_OFFER_MARKER");
+	return env.isEmpty() ? QStringLiteral("/var/lib/zacos9/offer-tamper") : env;
+}
+
+bool shouldOffer(bool markerExists, bool asked, bool inspectanInstalled) {
+	return markerExists && !asked && !inspectanInstalled;
+}
+
 bool installed() {
 	return !QStandardPaths::findExecutable("inspectan-agent").isEmpty();
 }

@@ -51,14 +51,15 @@ static std::vector<std::unique_ptr<Text>> wrap(const QString &message, int width
 }
 
 Alert::Alert(const QString &message, const QString &okLabel, const QString &cancelLabel,
-		const QString &otherLabel) {
+		const QString &otherLabel, int textWidth) {
 	setWindowTitle(" "); /* stripes all the way across */
 	m_message = message;
-	m_lines = wrap(message, TEXT_W);
+	m_textW = textWidth > 0 ? textWidth : TEXT_W;
+	m_lines = wrap(message, m_textW);
 
 	const int textBottom = MARGIN + static_cast<int>(m_lines.size()) * LINE_H;
 	const int contentBottom = std::max(MARGIN + PL_ICON_LARGE, textBottom);
-	const int W = TEXT_X + TEXT_W + MARGIN;
+	const int W = TEXT_X + m_textW + MARGIN;
 	const int H = contentBottom + 16 + PL_BUTTON_H + MARGIN;
 	setFixedSize(W, H);
 
@@ -129,7 +130,7 @@ void Alert::paintEvent(QPaintEvent *) {
 		int ink_x = TEXT_X;
 		if (line->t && line->t->rtl) {
 			const int ink = line->t->ink_l < 0 ? 0 : line->t->ink_r - line->t->ink_l + 1;
-			ink_x = TEXT_X + TEXT_W - ink + 1;
+			ink_x = TEXT_X + m_textW - ink + 1;
 		}
 		pl_text(c, line->t, ink_x, baseline, C_BLACK);
 		baseline += LINE_H;

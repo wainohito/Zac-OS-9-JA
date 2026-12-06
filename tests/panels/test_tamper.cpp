@@ -88,5 +88,13 @@ int main(int argc, char **argv) {
 		st.lastScanMs == 1796551263686LL, "a status reply");
 	check(!parseStatus(R"({"type":"error","message":"x"})").valid, "an error isn't a status");
 	check(!parseStatus("not json").valid, "nor is garbage");
+
+	/* The first login's question, once, only after an ISO install. */
+	check(shouldOffer(true, false, false), "asked after an install from the ISO");
+	check(!shouldOffer(false, false, false), "not after an update (no marker)");
+	check(!shouldOffer(true, true, false), "only once");
+	check(!shouldOffer(true, false, true), "not once Inspectan is there");
+	qputenv("INSPECTAN_OFFER_MARKER", "/tmp/x-marker");
+	check(offerMarker() == "/tmp/x-marker", "the marker can be moved for tests");
 	return fails ? 1 : 0;
 }

@@ -15,8 +15,9 @@
 class Alert : public QDialog {
 public:
 	/* An optional third button (such as "Don't Save") sits at the left. */
+	/* textWidth: the message's width; 0 is the usual 280. */
 	Alert(const QString &message, const QString &okLabel, const QString &cancelLabel,
-		const QString &otherLabel = QString());
+		const QString &otherLabel = QString(), int textWidth = 0);
 
 	/* Shows the alert modally; true if the default button was chosen. */
 	static bool ask(const QString &message, const QString &ok = "OK",
@@ -50,4 +51,5 @@ private:
 	int m_tracking = -1;           /* button held down */
 	bool m_inside = false;
 	QString m_message;             /* for Talking Alerts */
+	int m_textW;
 };
