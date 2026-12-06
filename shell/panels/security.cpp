@@ -576,7 +576,7 @@ private:
 		} else if (!m_inResult.isEmpty()) {
 			m_inStatus = m_inResult;
 		} else if (!have) {
-			m_inStatus = tr9("Turning this on installs Inspectan.");
+			m_inStatus = tr9("Turning this on installs Inspectan and ClamAV.");
 		} else {
 			m_inStatus = m_tamper.on ? tr9("Checks %1.").arg(scheduleText(tamper::schedule()))
 				: tr9("Off: no checks on a schedule.");

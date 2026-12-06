@@ -12148,8 +12148,8 @@ msgstr "毎月 %1 日 %2"
 msgid "every day at %1"
 msgstr "毎日 %1"
 
-msgid "Turning this on installs Inspectan."
-msgstr "オンにすると Inspectan をインストールします。"
+msgid "Turning this on installs Inspectan and ClamAV."
+msgstr "オンにすると Inspectan と ClamAV をインストールします。"
 
 msgid "Checking this computer…"
 msgstr "このコンピュータを検査しています…"
