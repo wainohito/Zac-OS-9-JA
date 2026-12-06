@@ -1,7 +1,7 @@
 """The fonts programs see in a ZacOS session (share/fontconfig/zacos9-fonts.conf):
-the few the desktop draws with, then (ZacOS 9 JA) the faces chosen in Font
-Settings, whose first choice is the Fonts folder's families (fontMacFamilies()
-in shell/files/fonts.cpp, SHIPPED in shell/fontsettings/fontchoice.cpp);
+the few the desktop draws with, then the faces chosen in Font Manager, whose
+first choice is the Fonts folder's families (fontMacFamilies() in
+shell/files/fonts.cpp, SHIPPED in shell/fontsettings/fontchoice.cpp);
 through it fontconfig lists only those and the user's own fonts, which
 zacos9/fonts-own.conf accepts by file; Helvetica, Arial and serif find their
 stand-ins. Runs fc-list and fc-match against this computer's fonts.

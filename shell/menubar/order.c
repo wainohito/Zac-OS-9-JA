@@ -1,4 +1,4 @@
-/* ZacOS 9 JA: the order of the menu bar's right-side titles. The user
+/* The order of the menu bar's right-side titles. The user
  * drags them (main.c: Option-drag a title with a menu, or just drag the
  * clock or Sticky Keys); desktop.conf menubar-order keeps their ids,
  * comma separated, and menus_rebuild puts them in that order. The

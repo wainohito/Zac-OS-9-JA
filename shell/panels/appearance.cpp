@@ -1,14 +1,8 @@
 #include "appearance.h"
-#include "installedfonts.h"
 #include <cmath>
-#include <QDialog>
-#include <QDialogButtonBox>
 #include <QFontDatabase>
 #include <QFontInfo>
 #include <QFontMetricsF>
-#include <QLabel>
-#include <QListWidget>
-#include <QVBoxLayout>
 #include <fontconfig/fontconfig.h>
 #include "tr.h"
 #include "process.h"
@@ -824,7 +818,6 @@ void AppearancePanel::showTab(int tab) {
 		loadFontFamilies();
 		loadTerminalFamilies();
 		loadSystemFamilies();
-		checkInstalledFonts();
 	}
 	const auto lists = visibleLists();
 	m_focus = lists.empty() ? nullptr : lists.front();
@@ -917,8 +910,7 @@ void AppearancePanel::paintDesktopTab(pl_canvas *c) {
 		pl_vline(c, px0 - 1, py0 - 1, py0 + size, GRAY(0x8));
 		pl_hline(c, px0, px0 + size, py0 + size, C_WHITE);
 		pl_vline(c, px0 + size, py0, py0 + size, C_WHITE);
-		desktopPatternFill(c, std::max(0, m_patterns.state.selected), px0, py0, px0 + size - 1,
-			py0 + size - 1);
+		desktopPatternPreview(c, std::max(0, m_patterns.state.selected), px0, py0, size, size);
 	}
 	const int wx0 = MID + 20 + 158, wy0 = ITEM_TOP + 1;
 	const QStringList modes{ "fit", "fill", "stretch", "center", "tile" };
@@ -1291,7 +1283,7 @@ static void paintThemeCard(pl_canvas *c, int x, int y, int index, bool selected)
 	if (values.value("background") == "wallpaper" && wall >= 0) {
 		desktopWallpaperFill(c, wall, mode, bx0, by0, bx1, by1);
 	} else if (pat >= 0) {
-		desktopPatternFill(c, pat, bx0, by0, bx1, by1);
+		desktopPatternPreview(c, pat, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1);
 	} else if (wall >= 0) {
 		desktopWallpaperFill(c, wall, mode, bx0, by0, bx1, by1);
 	} else {
@@ -1709,64 +1701,4 @@ QString AppearancePanel::recordAlertSound() {
 /* ZacOS 9 JA: the button is on while there are fonts to add. */
 void AppearancePanel::checkInstalledFonts() {
 	m_addFonts.enabled = true; /* opens Font Manager, always */
-}
-
-void AppearancePanel::addInstalledFonts() {
-	const QList<InstalledFont> fonts = unregisteredInstalledFonts();
-	if (fonts.isEmpty()) {
-		QMessageBox::information(this, tr9("Add Installed Fonts"),
-			tr9("All the fonts installed with apt can already be used."));
-		checkInstalledFonts();
-		update();
-		return;
-	}
-	/* Each font with a checkbox, all on: some (Chinese and Korean faces
-	 * that came with a Japanese package, say) may not be wanted. */
-	QDialog ask(this);
-	ask.setWindowTitle(tr9("Add Installed Fonts"));
-	auto *layout = new QVBoxLayout(&ask);
-	auto *text = new QLabel(tr9("Let programs and the system font use these fonts installed with apt?"), &ask);
-	text->setWordWrap(true);
-	layout->addWidget(text);
-	auto *list = new QListWidget(&ask);
-	for (const InstalledFont &f : fonts) {
-		auto *item = new QListWidgetItem(f.package.isEmpty() ? f.family
-			: QString("%1 (%2)").arg(f.family, f.package), list);
-		item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-		item->setCheckState(Qt::Checked);
-	}
-	list->setMinimumSize(400, std::min(320, 8 + 24 * static_cast<int>(fonts.size())));
-	layout->addWidget(list);
-	auto *buttons = new QDialogButtonBox(&ask);
-	QPushButton *add = buttons->addButton(tr9("Add"), QDialogButtonBox::AcceptRole);
-	buttons->addButton(tr9("Cancel"), QDialogButtonBox::RejectRole);
-	add->setDefault(true);
-	QObject::connect(buttons, &QDialogButtonBox::accepted, &ask, &QDialog::accept);
-	QObject::connect(buttons, &QDialogButtonBox::rejected, &ask, &QDialog::reject);
-	layout->addWidget(buttons);
-	if (ask.exec() != QDialog::Accepted) {
-		return;
-	}
-	QList<InstalledFont> chosen;
-	for (int i = 0; i < list->count(); i++) {
-		if (list->item(i)->checkState() == Qt::Checked) {
-			chosen << fonts[i];
-		}
-	}
-	if (chosen.isEmpty()) {
-		return;
-	}
-	QString error;
-	if (!registerInstalledFonts(chosen, &error)) {
-		QMessageBox::warning(this, tr9("Add Installed Fonts"),
-			tr9("The fonts couldn’t be added: %1").arg(error));
-		return;
-	}
-	loadFontFamilies();
-	loadTerminalFamilies();
-	loadSystemFamilies();
-	checkInstalledFonts();
-	update();
-	QMessageBox::information(this, tr9("Add Installed Fonts"),
-		tr9("The fonts were added. They are in the font menus here now, and programs opened from now on can use them."));
 }

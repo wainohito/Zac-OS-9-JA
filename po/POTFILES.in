@@ -1,3 +1,6 @@
+shell/antivirus/avcore.cpp
+shell/antivirus/avwindows.cpp
+shell/antivirus/main.cpp
 shell/appinstall/appinstall.cpp
 shell/appinstall/main.cpp
 shell/barkrecorder/barkrecorder.cpp
@@ -62,6 +65,7 @@ shell/keytags/keytagswindow.cpp
 shell/keytags/main.cpp
 shell/menubar/appmenu.c
 shell/menubar/hints.c
+shell/menubar/gauges.c
 shell/menubar/imemenu.c
 shell/menubar/launch.c
 shell/menubar/main.c
@@ -79,6 +83,8 @@ shell/notepad/main.cpp
 shell/notepad/notepadwindow.cpp
 shell/pack/packwindow.cpp
 shell/panels/accessibility.cpp
+shell/fontsettings/fontsettings.cpp
+shell/fontsettings/main.cpp
 shell/panels/appearance.cpp
 shell/panels/collarpanel.cpp
 shell/panels/collarpanel_main.cpp
@@ -100,6 +106,7 @@ shell/panels/monitors.cpp
 shell/panels/mouse.cpp
 shell/panels/screensaver.cpp
 shell/panels/screensharing.cpp
+shell/panels/security.cpp
 shell/panels/sound.cpp
 shell/panels/speech.cpp
 shell/panels/startupdisk.cpp

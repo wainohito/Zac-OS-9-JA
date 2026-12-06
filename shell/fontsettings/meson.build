@@ -1,4 +1,4 @@
-# ZacOS 9 JA: the Font Settings control panel, and at login the
+# The Font Manager control panel, and at login the
 # Fontconfig file of the fonts chosen there (zacos9-fontsettings --update).
 fontsettings_fontconfig = dependency('fontconfig')
 executable('zacos9-fontsettings',

@@ -12022,3 +12022,46 @@ msgstr "“%1”は取り出せるディスクではありません。"
 #: shell/fileportal/standardfiledialog.cpp
 msgid "Save this document as:"
 msgstr "書類の保存名："
+
+msgid "Ask the first time an app connects"
+msgstr "初めて通信するアプリは確認する"
+
+msgid "Checking WhiteGate %1 on its GitHub page before it is downloaded."
+msgstr "ダウンロードする前に、GitHub のページで WhiteGate %1 を確かめています。"
+
+msgid "WhiteGate %1 has no package for this computer (%2)"
+msgstr "WhiteGate %1 には、このコンピュータ用のパッケージがありません（%2）"
+
+msgid "WhiteGate’s release doesn’t list %1"
+msgstr "WhiteGate のリリースに %1 がありません"
+
+msgid ""
+"WhiteGate’s release lists a different checksum for %1 than this version of "
+"ZacOS 9 expects"
+msgstr "WhiteGate のリリースにある %1 のチェックサムが、この版の ZacOS 9 が知っているものと違います"
+
+msgid ""
+"WhiteGate is a firewall: the first time an app connects, it asks you. It is "
+"downloaded from github.com/wainohito/whitegate, and installed only if its "
+"checksum matches."
+msgstr "WhiteGate はファイアウォールです。アプリが初めて通信するときに確認します。github.com/wainohito/whitegate からダウンロードし、チェックサムが一致したときだけインストールします。"
+
+msgid "WhiteGate can’t be installed."
+msgstr "WhiteGate をインストールできません。"
+
+msgid ""
+"The downloaded WhiteGate package doesn’t match its checksum. Nothing was "
+"installed."
+msgstr "ダウンロードした WhiteGate のパッケージがチェックサムと一致しません。何もインストールしていません。"
+
+msgid "WhiteGate wasn’t installed."
+msgstr "WhiteGate はインストールされませんでした。"
+
+msgid "Checks every new connection: only the apps you allowed may use the network, and nothing from outside reaches a service you didn't open. If WhiteGate isn't installed, turning this on installs it (an administrator's password is needed)."
+msgstr "新しい通信をすべて確認します。許可したアプリだけがネットワークを使え、外からは自分で開けたサービスにしか接続できません。WhiteGate が入っていなければ、オンにするとインストールします（管理者のパスワードが必要です）。"
+
+msgid "WhiteGate isn't installed. Turning protection on installs it."
+msgstr "WhiteGate がインストールされていません。オンにするとインストールします。"
+
+msgid "The quick brown fox jumps over the lazy dog 0123"
+msgstr "The quick brown fox いろはにほへと 漢字 0123"

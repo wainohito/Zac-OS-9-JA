@@ -1,7 +1,7 @@
-# The virus check (ZacOS 9 JA)
+# The virus check
 
 ClamAV, turned on in the Security control panel (`shell/panels/security.cpp`,
-the Virus Check group). ZacOS 9 JA only; nothing is installed until it is
+the Virus Check group). Nothing is installed until it is
 turned on.
 
 ## Parts

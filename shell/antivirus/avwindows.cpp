@@ -19,6 +19,7 @@
 #include "alert.h"
 #include "avcore.h"
 #include "platinumshell.h"
+#include "process.h"
 #include "tr.h"
 
 static QString when(const QDateTime &t) {
@@ -325,7 +326,7 @@ void ScanWindow::stop() {
 void ScanWindow::closeEvent(QCloseEvent *e) {
 	stop();
 	if (m_scan) {
-		m_scan->waitForFinished(2000);
+		waitForProcess(m_scan, 2000); /* not waitForFinished(): process.h */
 	}
 	e->accept();
 }

@@ -106,7 +106,8 @@ int main(int argc, char **argv) {
 	check(choice.seen.contains("DejaVu Sans Mono\tBold"), "the rest is remembered");
 
 	check(requiredFace("Noto Sans CJK JP", "Regular") && requiredFace("Noto Sans CJK JP", "Bold") &&
-		!requiredFace("Noto Sans CJK JP", "Thin") && requiredFace("DejaVu Sans", "Book"),
-		"the system font's Regular and Bold, and DejaVu Sans, are required");
+		!requiredFace("Noto Sans CJK JP", "Thin") && requiredFace("DejaVu Sans", "Book") &&
+		requiredFace("Noto Sans Arabic", "Regular") && !requiredFace("Noto Serif CJK JP", "Regular"),
+		"the system font's Regular and Bold, DejaVu Sans and Noto Sans Arabic are required");
 	return fails ? 1 : 0;
 }

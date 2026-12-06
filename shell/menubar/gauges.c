@@ -1,4 +1,4 @@
-/* ZacOS 9 JA: activity gauges at the left of the menu bar's right side,
+/* Activity gauges at the left of the menu bar's right side,
  * each turned on in Zac Menu Options (desktop.conf menubar-cpu and
  * menubar-network, "true"):
  *
@@ -12,9 +12,11 @@
  *   in a field of fixed width, a digit to a column of its own (as figures
  *   in a monospaced font), so the arrows and the units stay put.
  *
- * Each is a menu: the figures, then Pedigree or WhiteGate's live
- * connections. They are read once a second (main.c's gauge timer, only
+ * Each is a menu: the figures, then Pedigree, or for the network
+ * WhiteGate's live connections when it is installed, the TCP/IP control
+ * panel otherwise. They are read once a second (main.c's gauge timer, only
  * while one is on) and only their titles are redrawn (menus_refresh_gauges). */
+#include <limits.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -437,9 +439,14 @@ int gauges_add(struct mb_menu *menus, int *n) {
 		long_rate(tx_rate, rate, sizeof(rate));
 		snprintf(line, sizeof(line), _("Sending: %s"), rate);
 		menus_add_item(m, line, 0, false, ACT_NONE, NULL);
+		menus_add_item(m, NULL, 0, false, ACT_NONE, NULL);
 		if (installed("whitegate")) {
-			menus_add_item(m, NULL, 0, false, ACT_NONE, NULL);
+			/* WhiteGate (a firewall, packaged apart): what is connected now. */
 			menus_add_item(m, _("Connections Now…"), 0, true, ACT_LAUNCH, "whitegate --show now");
+		} else {
+			char command[PATH_MAX + 16];
+			sibling_program("zacos9-tcpip", command, sizeof(command));
+			menus_add_item(m, _("Open TCP/IP…"), 0, true, ACT_LAUNCH, command);
 		}
 		added++;
 	}

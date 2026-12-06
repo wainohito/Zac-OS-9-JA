@@ -198,7 +198,7 @@ void FontSettingsWindow::previewFor(QTreeWidgetItem *item) {
 	f.setStyleName(key.section('\t', 1));
 	f.setPixelSize(20);
 	m_preview->setFont(f);
-	m_preview->setText(tr9("The quick brown fox いろはにほへと 漢字 0123"));
+	m_preview->setText(tr9("The quick brown fox jumps over the lazy dog 0123"));
 }
 
 void FontSettingsWindow::save() {

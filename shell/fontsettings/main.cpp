@@ -1,5 +1,5 @@
 /*
- * zacos9-fontsettings: ZacOS 9 JA's Font Manager control panel.
+ * zacos9-fontsettings: the Font Manager control panel.
  *
  *   zacos9-fontsettings            the panel
  *   zacos9-fontsettings --update   at login (zacos9-session), before any

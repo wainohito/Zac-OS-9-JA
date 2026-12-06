@@ -1,5 +1,5 @@
 /*
- * zacos9-antivirus: ZacOS 9 JA's virus check, with ClamAV.
+ * zacos9-antivirus: the virus check, with ClamAV.
  *
  *   zacos9-antivirus --watch          at login (an autostart entry): scan
  *                                     what arrives in Downloads, while the

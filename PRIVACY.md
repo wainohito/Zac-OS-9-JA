@@ -39,6 +39,10 @@ are not sent to us.
 | Neighbourhood / Network Browser | When you open it | Your local network, by multicast (mDNS and WS-Discovery) | Discovery probes. It does not use the Internet. |
 | File Sharing, Screen Sharing, AFP and SMB | When you connect to or share with a computer | The computer you choose | The protocol's own traffic. |
 | Help | When you open a page | Nothing; the pages are installed locally | Nothing. |
+| Security: installing WhiteGate (ZacOS 9 JA) | WhiteGate comes with ZacOS 9 JA. Only if it was removed: Install WhiteGate… in the Security control panel; and when Software Update installs a new ZacOS 9 JA whose release has a newer WhiteGate | `api.github.com` for the newest ZacOS 9 JA release, `github.com` for its WhiteGate package | The same requests as Software Update, with `User-Agent: zacos9-update`. No machine ID. The package is installed only if its checksum matches the release's. |
+| Security: the virus check (ClamAV) | Only once you turn it on in the Security control panel: installing ClamAV, then ClamAV's own updater (freshclam) a few times a day, and Update Now | The apt sources configured on your system; `database.clamav.net` for the virus definitions | apt's requests; freshclam's requests for definitions. Never the files scanned or what was found. Turning the check off stops the updates. |
+| WhiteGate, once installed | Ad and tracker blocking, only while it is on (off at first) | The filter lists chosen in WhiteGate (by default from `filters.adtidy.org`, `adguardteam.github.io`, `raw.githubusercontent.com`, `pgl.yoyo.org`) | Requests for the lists. WhiteGate keeps its record of connections on the computer and never sends it. |
+| WhiteGate's Ask an AI… | Only when you choose it for one connection | The AI service you choose: ChatGPT, Claude, Copilot or Gemini, in your browser | The app and destination WhiteGate shows before it opens the browser. WhiteGate itself sends nothing. |
 | Programs you install (Firefox, Steam, Wine applications, …) | When you run them | Whatever those programs contact | Their own traffic, under their own policies. |
 
 Two things are worth saying plainly:
@@ -60,6 +64,11 @@ ZacOS therefore has no telemetry endpoint at all.
 
 - The updater sends two kinds of request: the release metadata and, only
   when you update, the package. Neither contains a machine identifier.
+- In ZacOS 9 JA, WhiteGate comes from ZacOS 9 JA's own releases, as
+  ZacOS does (upstream ZacOS 9 fetches one release pinned in
+  `shell/update/whitegate.h` instead). Its Ask an AI… action
+  opens the AI service you choose in your browser, with the app and
+  destination shown first; WhiteGate does not send the connection record.
 - The Software catalog request is identical for every machine.
 - Web search opens a URL in your browser; it is not a ZacOS service.
 - `tests/privacy/test_no_tracking.py` fails if a known tracker or analytics

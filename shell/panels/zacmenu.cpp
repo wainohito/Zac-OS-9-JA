@@ -45,8 +45,8 @@ public:
 			update();
 		};
 		m_checks.push_back(&m_submenus);
-		/* ZacOS 9 JA: activity gauges at the left of the menu bar's right
-		 * side (shell/menubar/gauges.c). */
+		/* Activity gauges at the left of the menu bar's right side
+		 * (shell/menubar/gauges.c). */
 		const int by = BAR_G + 1 + PL_GROUP_MARGIN_TOP;
 		m_cpu = PanelCheckbox("Show CPU activity", QPoint(M + IN, by));
 		m_cpu.on = settingOn("menubar-cpu", false);

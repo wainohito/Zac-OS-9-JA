@@ -1,7 +1,9 @@
 etc/pam.d/zacos9-lock
 etc/pam.d/zacos9-screenshare
+etc/xdg/autostart/zacos9-antivirus-watch.desktop
 usr/bin/zacos9-afp
 usr/bin/zacos9-afterdark
+usr/bin/zacos9-antivirus
 usr/bin/zacos9-appearance
 usr/bin/zacos9-autostart
 usr/bin/zacos9-barkrecorder
@@ -25,6 +27,8 @@ usr/bin/zacos9-fileexchange
 usr/bin/zacos9-filesharing
 usr/bin/zacos9-finder
 usr/bin/zacos9-finder-ctl
+usr/bin/zacos9-fontsettings
+usr/bin/zacos9-gpu-report
 usr/bin/zacos9-help
 usr/bin/zacos9-inhibit
 usr/bin/zacos9-jigsaw
@@ -94,6 +98,7 @@ usr/libexec/zacos9/zacos9-modules-helper
 usr/libexec/zacos9/zacos9-nouveau-legacy
 usr/libexec/zacos9/zacos9-sharing-helper
 usr/share/applications/zacos9-accessibility.desktop
+usr/share/applications/zacos9-antivirus.desktop
 usr/share/applications/zacos9-appearance.desktop
 usr/share/applications/zacos9-barkrecorder.desktop
 usr/share/applications/zacos9-bloodhound.desktop
@@ -110,6 +115,7 @@ usr/share/applications/zacos9-fileexchange.desktop
 usr/share/applications/zacos9-filesharing-collar.desktop
 usr/share/applications/zacos9-filesharing.desktop
 usr/share/applications/zacos9-finder.desktop
+usr/share/applications/zacos9-fontsettings.desktop
 usr/share/applications/zacos9-general.desktop
 usr/share/applications/zacos9-help.desktop
 usr/share/applications/zacos9-internet.desktop
@@ -142,6 +148,7 @@ usr/share/applications/zacos9-retriever.desktop
 usr/share/applications/zacos9-screensaver.desktop
 usr/share/applications/zacos9-screensharing.desktop
 usr/share/applications/zacos9-scribble.desktop
+usr/share/applications/zacos9-security.desktop
 usr/share/applications/zacos9-sound.desktop
 usr/share/applications/zacos9-soundset-collar.desktop
 usr/share/applications/zacos9-speech.desktop
@@ -171,12 +178,14 @@ usr/share/locale/ja/LC_MESSAGES/zacos9.mo
 usr/share/locale/pt/LC_MESSAGES/zacos9.mo
 usr/share/locale/ru/LC_MESSAGES/zacos9.mo
 usr/share/polkit-1/actions/org.zacos9.accounts.policy
+usr/share/polkit-1/actions/org.zacos9.antivirus.policy
 usr/share/polkit-1/actions/org.zacos9.disks.policy
 usr/share/polkit-1/actions/org.zacos9.mac-mount.policy
 usr/share/polkit-1/actions/org.zacos9.memory.policy
 usr/share/polkit-1/actions/org.zacos9.modules.policy
 usr/share/polkit-1/actions/org.zacos9.sharing.policy
 usr/share/polkit-1/rules.d/50-zacos9-accounts.rules
+usr/share/polkit-1/rules.d/50-zacos9-antivirus.rules
 usr/share/polkit-1/rules.d/50-zacos9-memory.rules
 usr/share/polkit-1/rules.d/50-zacos9-mount.rules
 usr/share/polkit-1/rules.d/50-zacos9-power.rules
@@ -221,6 +230,13 @@ usr/share/zacos9/tools/macpat.py
 usr/share/zacos9/tools/macpict.py
 usr/share/zacos9/tools/macsnd.py
 usr/share/zacos9/tools/pngwrite.py
+usr/share/zacos9/tools/appleworks/appleworks-starting-points.py
+usr/share/zacos9/tools/appleworks/aw-assets.py
+usr/share/zacos9/tools/appleworks/configure-profile.py
+usr/share/zacos9/tools/appleworks/convert-appleworks.py
+usr/share/zacos9/tools/appleworks/install-appleworks.sh
+usr/share/zacos9/tools/appleworks/make-default-template.py
+usr/share/zacos9/tools/appleworks/make-document-template.py
 usr/share/zacos9/tools/ai9/ai9-assets.py
 usr/share/zacos9/tools/ai9/install-illustrator9.sh
 usr/share/zacos9/tools/ai9/preferences-template.xml

@@ -153,9 +153,9 @@ static struct {
 	double handle_x;
 	/* Option, from the keyboard we have while a menu is open. */
 	uint32_t option_mask, mods;
-	/* ZacOS 9 JA: a right-side title being moved (menus_move_right): one
-	 * with a menu once Option is down while its menu is held open, one
-	 * without (the clock, Sticky Keys) once dragged 6 px. -1 when none. */
+	/* A right-side title being moved (menus_move_right): one with a menu
+	 * once Option is down while its menu is held open, one without (the
+	 * clock, Sticky Keys) once dragged 6 px. -1 when none. */
 	int drag_index;
 	bool dragging;
 	double drag_x;
@@ -995,7 +995,7 @@ static void pointer_pressed(void) {
 		} else {
 			g.button_down = true;
 			open_menu(side, index);
-			maybe_start_drag();
+			maybe_start_drag(); /* Option already down (a menu was open) */
 		}
 	} else if (item_under_pointer() >= 0 || sub_item_under_pointer() >= 0) {
 		g.button_down = true;

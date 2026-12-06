@@ -814,8 +814,8 @@ static void addStartupDiskItems(const QString &virtualPath, const QString &folde
 	}
 	for (const auto &item : vfsList(virtualPath)) {
 		const VNode *node = vfsNode(item->path);
-		/* ZacOS 9 JA: the name the Sniffer shows (Home is ホーム in Japanese),
-		 * for the dialog's list and folder pop-up. */
+		/* The name the Sniffer shows (Home is ホーム in Japanese), for the
+		 * dialog's list and folder pop-up. */
 		QString name = vfsShownName(item->path);
 		if (name.isEmpty()) {
 			name = item->name;

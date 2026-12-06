@@ -12,7 +12,11 @@
 
 #include "menubar.h"
 
-/* The two menu calls gauges.c makes, recorded. */
+/* The menu calls gauges.c makes, recorded. */
+void sibling_program(const char *program, char *out, size_t size) {
+	snprintf(out, size, "%s", program);
+}
+
 static struct mb_menu fake[8];
 static int items_added;
 struct mb_menu *menus_new_menu(struct mb_menu *menus, int *n, const char *title) {
@@ -110,7 +114,7 @@ int main(void) {
 	check(gauges_cpu_width(64, &columns, &bar) == 95 && columns == 32,
 		"64 cores: 32 bars, two cores to a bar");
 	check(fake[1].title && strstr(fake[1].title, "1.0K"), "the network gauge's figures");
-	check(fake[0].n >= 4 && fake[1].n >= 2, "each has a menu of figures");
+	check(fake[0].n >= 4 && fake[1].n >= 4, "each has a menu of figures");
 
 	write_file(conf, "menubar-network=on\n");
 	gauges_reread_settings();

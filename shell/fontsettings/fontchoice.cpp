@@ -16,11 +16,13 @@
 #include <cmath>
 #include <fontconfig/fontconfig.h>
 
+#include "process.h"
+
 namespace {
 
 /* What zacos9-fonts.conf accepted by family before there were choices:
  * the free fonts that stand in for Mac OS 9's, and the Noto families for
- * Japanese and Arabic. */
+ * Japanese and Arabic (as the Fonts folder lists them: fontMacFamilies). */
 const char *const SHIPPED[] = { "Nimbus Sans", "Nimbus Roman", "Nimbus Mono PS", "P052", "C059",
 	"Standard Symbols PS", "Z003", "Linux Libertine O", "DejaVu Sans", "DejaVu Sans Mono",
 	"Liberation Sans", "Liberation Serif", "Liberation Mono", "Comic Neue", "ZacOS 9 System",
@@ -45,7 +47,7 @@ QString fcString(FcPattern *p, const char *object) {
 		? QString::fromUtf8(reinterpret_cast<const char *>(s)) : QString();
 }
 
-/* ZacOS 9 JA: a font's English family name, where it has one. A font
+/* A font's English family name, where it has one. A font
  * may list a Japanese name first ("VL ゴシック", then "VL Gothic"), and
  * the names the panel knows (required, shipped) are the English ones. */
 QString fcFamily(FcPattern *p) {
@@ -116,13 +118,15 @@ bool requiredFace(const QString &family, const QString &style) {
 	if (family == QLatin1String("ZacOS 9 System") || family == QLatin1String("ZacOS 9 Views")) {
 		return true;
 	}
-	/* The system font (lib/text.c) and its Latin fallback. */
+	/* The system font's Japanese face (lib/text.c), Regular and Bold. */
 	if (family == QLatin1String("Noto Sans CJK JP")) {
 		return style == QLatin1String("Regular") || style == QLatin1String("Bold");
 	}
-	/* ZacOS 9 JA: the Terminal's font (shell/terminal), which it falls
-	 * back from only when it isn't installed. */
-	return family == QLatin1String("DejaVu Sans") || family == QLatin1String("VL Gothic");
+	/* Its Latin face (lib/text.c), and Arabic's (lib/shaping.c). ZacOS 9
+	 * JA: the Terminal's font (shell/terminal), which it falls back from
+	 * only when it isn't installed. */
+	return family == QLatin1String("DejaVu Sans") || family == QLatin1String("Noto Sans Arabic") ||
+		family == QLatin1String("VL Gothic");
 }
 
 QList<FontFace> installedFaces(bool packages) {
@@ -191,13 +195,9 @@ QList<FontFace> installedFaces(bool packages) {
 		}
 		QHash<QString, QString> owner;
 		for (int i = 0; i < files.size(); i += 200) {
-			QProcess p;
-			p.start("dpkg-query", QStringList{ "-S" } + files.mid(i, 200));
-			if (!p.waitForFinished(20000)) {
-				p.kill();
-				continue;
-			}
-			for (const QString &line : QString::fromUtf8(p.readAllStandardOutput()).split('\n')) {
+			const ProcessResult result = runProcess("dpkg-query",
+				QStringList{ "-S" } + files.mid(i, 200), { {}, 20000 });
+			for (const QString &line : QString::fromUtf8(result.out).split('\n')) {
 				const int colon = line.indexOf(": /");
 				if (colon > 0) {
 					owner.insert(line.mid(colon + 2).trimmed(),

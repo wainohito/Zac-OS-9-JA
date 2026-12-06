@@ -81,7 +81,6 @@ subdir('common')
 panelkit = static_library('panelkit', 'panels/panelkit.cpp', 'panels/sharingclient.cpp',
   'panels/custompatterns.cpp',
   'panels/customthemes.cpp',
-  'panels/installedfonts.cpp',
   dependencies: [shell_common_dep, platinum_dep, qt6],
 )
 xkb_layouts_include = include_directories('../compositor/src')

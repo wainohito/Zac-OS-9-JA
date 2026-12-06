@@ -110,8 +110,8 @@ struct mb_menu {
 	struct mb_item items[MAX_ITEMS];
 	int n;
 	struct plat_text *title_text;
-	/* ZacOS 9 JA: the title in pieces at fixed places instead (mbar_title's
-	 * cells), owned here: the network gauge. */
+	/* The title in pieces at fixed places instead (mbar_title's cells),
+	 * owned here: the network gauge. */
 	struct plat_text *cells[MBAR_CELLS];
 	int cell_x[MBAR_CELLS];
 	int n_cells, cells_w;
@@ -327,7 +327,7 @@ void imemenu_add(struct mb_menu *menus, int *n);
 /* Clicks Fcitx's item with this label, once the menu has closed. */
 void imemenu_perform(const char *label);
 
-/* ---- Activity gauges (gauges.c, ZacOS 9 JA) -------------------------------- */
+/* ---- Activity gauges (gauges.c) -------------------------------------------- */
 
 /* Zac Menu Options: desktop.conf menubar-cpu and menubar-network ("true"). */
 bool gauges_cpu_shown(void);
