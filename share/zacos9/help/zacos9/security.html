@@ -71,8 +71,18 @@
 <p>Turning the check off stops the scanning of downloads and the definition updates (ClamAV stays installed). What was scanned is recorded in <code>.local/state/zacos9/antivirus.log</code> in your home folder.</p>
 <p>No virus check catches everything: don't open files from places you don't trust.</p>
 
-<h2>Rootkit check</h2>
-<p>The rootkit check in the Security control panel is coming in a later version.</p>
+<p>The Virus Check is also in the Applications folder, beside WhiteGate: open it to scan a folder or see the quarantine.</p>
+
+<h2>Tamper detection (Inspectan)</h2>
+<p>Turn on <b>Use tamper detection</b> in the Security control panel, and <b>Inspectan</b> checks this computer on a schedule: every week at first, on Monday at noon. It records the programs, libraries and system settings, and each time reports what changed outside of package management: a program whose contents no longer match its Debian package, a file that belongs to no package (checked with ClamAV), a new setuid program, or a change to how programs start (PATH, LD_PRELOAD). An update installed through Software Update or apt is not a problem: it is recorded as it is.</p>
+<p>The first time, Inspectan is installed from the newest release of ZacOS 9 JA (Software Update opens to do it; an administrator's password is needed). Its first check then records how the computer is now, which takes a minute or two; later checks take a second or so. The menu bar shows a shield while a check runs.</p>
+<ul>
+<li><b>Scan</b>: checks the computer now.</li>
+<li><b>Settings…</b>: opens Inspectan, with what the checks found, what to do about each (approve it, quarantine it, reinstall its package), the files set aside, and when it checks (every day, week or month, and at what time).</li>
+<li><b>Update…</b>: looks for a newer Inspectan in the newest release of ZacOS 9 JA. An installed Inspectan is also brought up to date by Software Update.</li>
+</ul>
+<p>Turning it off stops the scheduled checks; Inspectan stays installed, and <b>Scan</b> still works. Inspectan is also in the Applications folder. Its record stays on this computer: it sends nothing anywhere.</p>
+<p>A check on the same computer can't catch everything: someone who has become an administrator can change Inspectan's record too.</p>
 
 <p>WhiteGate is MIT-licensed, by the author of ZacOS 9 JA (<a href="https://github.com/wainohito/whitegate">github.com/wainohito/whitegate</a>). It never sends the record of your connections anywhere.</p>
 <p><a href="index.html">Back to ZacOS Help</a></p>

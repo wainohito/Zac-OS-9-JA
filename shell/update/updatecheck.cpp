@@ -112,6 +112,40 @@ Release parseRelease(const QByteArray &json, const QString &arch) {
 		r.emulatorsVersion = name.section('_', 1, 1);
 		break;
 	}
+	/* Inspectan, then its window of the same version. */
+	const auto asset = [&o](const QString &name) {
+		ReleasePackage package;
+		for (const QJsonValue &v : o.value("assets").toArray()) {
+			const QJsonObject a = v.toObject();
+			const QString url = a.value("browser_download_url").toString();
+			if (a.value("name").toString() != name || !url.startsWith("https://")) {
+				continue;
+			}
+			package.name = name;
+			package.url = url;
+			const QString digest = a.value("digest").toString();
+			if (digest.startsWith("sha256:")) {
+				package.sha256 = digest.mid(7).toLower();
+			}
+			break;
+		}
+		return package;
+	};
+	for (const QJsonValue &v : o.value("assets").toArray()) {
+		const QString name = v.toObject().value("name").toString();
+		if (!name.startsWith("inspectan_") || !name.endsWith(suffix)) {
+			continue;
+		}
+		const ReleasePackage core = asset(name);
+		const QString version = name.section('_', 1, 1);
+		const ReleasePackage gui = asset("inspectan-gui_" + version + "_all.deb");
+		if (core.url.isEmpty() || gui.url.isEmpty() || !versionRe.match(version).hasMatch()) {
+			continue;
+		}
+		r.inspectan = { core, gui };
+		r.inspectanVersion = version;
+		break;
+	}
 	if (have_main) {
 		r.valid = true;
 	}

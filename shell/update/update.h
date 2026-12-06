@@ -107,8 +107,14 @@ public:
 	 * (zacos9-emulators) from the newest release, nothing else; Old Dog
 	 * offers it when it finds none. */
 	bool emulatorsOnly = false;
+	/* zacos9-update --inspectan: install the Inspectan tamper check (and
+	 * its window) from the newest release, or bring it up to date,
+	 * nothing else (the Security control panel's tamper check). */
+	bool inspectanOnly = false;
 private:
-	bool singleOnly() const { return whitegateOnly || emulatorsOnly; }
+	bool singleOnly() const { return whitegateOnly || emulatorsOnly || inspectanOnly; }
+	QString m_inspectanHave;      /* the installed Inspectan, for --inspectan */
+	bool m_inspectanCurrent = false; /* --inspectan: nothing newer to install */
 	void check();
 	void checkGitHub();
 	/* The release repositories of installed extras the catalog still

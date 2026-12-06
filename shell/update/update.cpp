@@ -323,9 +323,16 @@ void UpdateWindow::check() {
 	m_extrasError.clear();
 	m_current = installedVersion(PACKAGE);
 	if (singleOnly()) {
+		/* Installing one package isn't the daily check: no Check daily. */
+		m_host.checks.clear();
 		if (emulatorsOnly) {
 			setText(tr9("Looking for Old Dog’s emulators…"),
 				tr9("Looking for SheepShaver and Basilisk II in the newest release of ZacOS 9 JA."));
+		} else if (inspectanOnly) {
+			m_inspectanHave = installedVersion("inspectan");
+			m_inspectanCurrent = false;
+			setText(tr9("Looking for Inspectan…"),
+				tr9("Looking for the Inspectan tamper check in the newest release of ZacOS 9 JA."));
 		} else {
 			setText(tr9("Looking for WhiteGate…"),
 				tr9("Looking for the WhiteGate firewall in the newest release of ZacOS 9 JA."));
@@ -372,7 +379,18 @@ void UpdateWindow::checkGitHub() {
 		} else {
 			const Release r = parseRelease(reply->readAll(), debArchitecture());
 			const QString wgHave = installedVersion("whitegate");
-			if (emulatorsOnly) {
+			if (inspectanOnly) {
+				if (r.inspectan.empty()) {
+					m_releaseError = tr9("the newest release has no Inspectan package for this computer");
+				} else if (!m_inspectanHave.isEmpty() &&
+						!versionNewer(r.inspectanVersion, m_inspectanHave)) {
+					m_inspectanCurrent = true;
+				} else {
+					m_release = r;
+					m_release.packages = r.inspectan;
+					m_release.version = r.inspectanVersion;
+				}
+			} else if (emulatorsOnly) {
 				if (r.emulators.url.isEmpty()) {
 					/* No error text: showResults says it in a whole sentence. */
 				} else {
@@ -397,6 +415,16 @@ void UpdateWindow::checkGitHub() {
 				if (!r.whitegate.url.isEmpty() && !wgHave.isEmpty() &&
 						versionNewer(r.whitegateVersion, wgHave)) {
 					m_release.packages.push_back(r.whitegate);
+				}
+				/* So does an installed Inspectan, with its window if
+				 * that is installed too. */
+				const QString inHave = installedVersion("inspectan");
+				if (!r.inspectan.empty() && !inHave.isEmpty() &&
+						versionNewer(r.inspectanVersion, inHave)) {
+					m_release.packages.push_back(r.inspectan[0]);
+					if (!installedVersion("inspectan-gui").isEmpty()) {
+						m_release.packages.push_back(r.inspectan[1]);
+					}
 				}
 			}
 		}
@@ -553,6 +581,33 @@ void UpdateWindow::showResults() {
 		}
 		return;
 	}
+	if (inspectanOnly) {
+		if (m_release.valid) {
+			m_state = State::Available;
+			if (m_inspectanHave.isEmpty()) {
+				setText(tr9("Inspectan %1 can be installed.").arg(m_release.version),
+					tr9("Inspectan checks this computer for tampering: programs and system files that "
+					"changed outside of package management, new setuid programs, and changes to how "
+					"programs start. Its window, for the results and its settings, comes with it."));
+				setButtons("Install", "Later");
+			} else {
+				setText(tr9("Inspectan %1 is available.").arg(m_release.version),
+					tr9("This computer has Inspectan %1.").arg(m_inspectanHave));
+				setButtons("Update", "Later");
+			}
+		} else if (m_inspectanCurrent) {
+			m_state = State::UpToDate;
+			setText(tr9("Inspectan is up to date."),
+				tr9("Inspectan %1 is the newest version.").arg(m_inspectanHave));
+			setButtons("OK", QString());
+		} else {
+			m_state = State::Failed;
+			setText(tr9("Inspectan couldn’t be found."), m_releaseError.isEmpty()
+				? tr9("The newest release of ZacOS 9 JA has no Inspectan package.") : m_releaseError);
+			setButtons("OK", QString());
+		}
+		return;
+	}
 	if (whitegateOnly) {
 		if (m_release.valid) {
 			m_state = State::Available;
@@ -691,6 +746,7 @@ void UpdateWindow::downloadDeb() {
 	m_debPath = dir + "/" + QFileInfo(QUrl(package.url).path()).fileName();
 	m_doing = emulatorsOnly ? tr9("Downloading Old Dog’s emulators")
 		: whitegateOnly ? tr9("Downloading WhiteGate %1").arg(m_release.version)
+		: inspectanOnly ? tr9("Downloading Inspectan %1").arg(m_release.version)
 		: tr9("Downloading ZacOS 9 %1 (%2 of %3)")
 		.arg(m_release.version).arg(m_debIndex + 1).arg(m_release.packages.size());
 	QNetworkRequest req{ QUrl(package.url) };
@@ -713,6 +769,7 @@ void UpdateWindow::downloadDeb() {
 		if (reply->error() != QNetworkReply::NoError) {
 			failed((emulatorsOnly ? tr9("Old Dog’s emulators %1 couldn’t be downloaded: %2.")
 				: whitegateOnly ? tr9("WhiteGate %1 couldn’t be downloaded: %2.")
+				: inspectanOnly ? tr9("Inspectan %1 couldn’t be downloaded: %2.")
 				: tr9("ZacOS 9 %1 couldn’t be downloaded: %2.")).arg(m_release.version, reply->errorString()));
 			return;
 		}
@@ -723,6 +780,8 @@ void UpdateWindow::downloadDeb() {
 				? tr9("The downloaded emulator package is damaged (its checksum doesn’t match). Nothing was installed.")
 				: whitegateOnly
 				? tr9("The downloaded WhiteGate package is damaged (its checksum doesn’t match). Nothing was installed.")
+				: inspectanOnly
+				? tr9("The downloaded Inspectan package is damaged (its checksum doesn’t match). Nothing was installed.")
 				: tr9("The downloaded ZacOS 9 package is damaged (its checksum doesn’t match). Nothing was installed."));
 			return;
 		}
@@ -761,17 +820,21 @@ void UpdateWindow::installDeb() {
 			version.replace('~', '.');
 		}
 		if (code != 0 || pkg != (emulatorsOnly ? QStringLiteral("zacos9-emulators")
-					: whitegateOnly ? QStringLiteral("whitegate") : PACKAGE) ||
+					: whitegateOnly ? QStringLiteral("whitegate")
+					: inspectanOnly ? QStringLiteral("inspectan") : PACKAGE) ||
 				version != m_release.version) {
 			failed(emulatorsOnly
 				? tr9("The downloaded file isn’t Old Dog’s emulators. Nothing was installed.")
 				: whitegateOnly
 				? tr9("The downloaded file isn’t WhiteGate %1. Nothing was installed.").arg(m_release.version)
+				: inspectanOnly
+				? tr9("The downloaded file isn’t Inspectan %1. Nothing was installed.").arg(m_release.version)
 				: tr9("The downloaded file isn’t ZacOS 9 %1. Nothing was installed.").arg(m_release.version));
 			return;
 		}
 		m_doing = emulatorsOnly ? tr9("Installing Old Dog’s emulators")
 			: whitegateOnly ? tr9("Installing WhiteGate %1").arg(m_release.version)
+			: inspectanOnly ? tr9("Installing Inspectan %1").arg(m_release.version)
 			: tr9("Installing ZacOS 9 %1").arg(m_release.version);
 		update();
 		QStringList args{ "install-deb" };
@@ -780,6 +843,7 @@ void UpdateWindow::installDeb() {
 			if (code != 0) {
 				failed((emulatorsOnly ? tr9("Old Dog’s emulators couldn’t be installed")
 					: whitegateOnly ? tr9("WhiteGate %1 couldn’t be installed").arg(m_release.version)
+					: inspectanOnly ? tr9("Inspectan %1 couldn’t be installed").arg(m_release.version)
 					: tr9("ZacOS 9 %1 couldn’t be installed").arg(m_release.version)) +
 					(m_procErr.isEmpty() ? QString(".") : ": " + m_procErr));
 				return;
@@ -955,6 +1019,13 @@ void UpdateWindow::finished() {
 		setText(tr9("Old Dog’s emulators are installed."),
 			tr9("Put a Macintosh ROM and a Mac OS disk of your own in the folder Classic in your "
 			"home folder, then open Old Dog."));
+		setButtons("OK", QString());
+		return;
+	}
+	if (inspectanOnly) {
+		m_zacosUpdated = false;
+		setText(tr9("Inspectan %1 is installed.").arg(m_release.version),
+			tr9("Start a scan, or change when it checks, in the Security control panel."));
 		setButtons("OK", QString());
 		return;
 	}

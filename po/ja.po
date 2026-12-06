@@ -8359,8 +8359,6 @@ msgstr "ファイアウォール（WhiteGate）"
 msgid "Virus Check"
 msgstr "ウイルス対策"
 
-msgid "Rootkit Check"
-msgstr "rootkit チェック"
 
 msgid "Protect this computer with WhiteGate"
 msgstr "WhiteGate でこのコンピュータを守る"
@@ -8395,14 +8393,8 @@ msgstr "どのアプリが通信したか、何を止めたか、すべての許
 msgid "Scan downloaded files for viruses"
 msgstr "ダウンロードしたファイルをウイルス検査する"
 
-msgid "Check the system for rootkits every week"
-msgstr "毎週 rootkit がないか調べる"
 
-msgid "Not available yet: coming in a later version."
-msgstr "未実装です。今後のバージョンで使えるようになります。"
 
-msgid "Not available yet."
-msgstr "（未実装）"
 
 msgid "Turning protection off needs an administrator."
 msgstr "保護をオフにするには管理者の権限が必要です。"
@@ -12092,3 +12084,132 @@ msgstr "Inspectan を開く…"
 
 msgid "Stop Checking"
 msgstr "検査を中止"
+
+msgid "Tamper Detection"
+msgstr "改ざん検知"
+
+msgid "Use tamper detection"
+msgstr "改ざん検知を使う"
+
+msgid "Inspectan checks the programs and system files on a schedule (every week at first; change it in Settings…) and reports what changed outside of package management. The first time, Inspectan is installed from the newest release of ZacOS 9 JA."
+msgstr "Inspectan が、決まった日時に（最初は毎週。「設定…」で変えられます）プログラムやシステムのファイルを検査し、パッケージ管理の外で変わったものを知らせます。初めてのときは、ZacOS 9 JA の最新のリリースから Inspectan をインストールします。"
+
+msgid "Checks this computer now. The menu bar shows how far it has got."
+msgstr "いますぐこのコンピュータを検査します。進み具合はメニューバーに表示されます。"
+
+msgid "Opens Inspectan: what the checks found, what was set aside, and when it checks."
+msgstr "Inspectan を開きます。検査の結果、隔離したファイル、検査する日時の設定があります。"
+
+msgid "Update…"
+msgstr "更新…"
+
+msgid "Looks for a newer Inspectan in the newest release of ZacOS 9 JA."
+msgstr "ZacOS 9 JA の最新のリリースに、新しい Inspectan がないか確かめます。"
+
+msgid "Installing Inspectan…"
+msgstr "Inspectan をインストールしています…"
+
+msgid "Inspectan wasn’t installed."
+msgstr "Inspectan はインストールされませんでした。"
+
+msgid "Software Update couldn’t be opened."
+msgstr "ソフトウェア・アップデートを開けませんでした。"
+
+msgid "Couldn’t change when Inspectan checks: %1"
+msgstr "検査の予定を変えられませんでした：%1"
+
+msgid "Turning it off…"
+msgstr "オフにしています…"
+
+msgid "every %1 at %2"
+msgstr "毎週%1 %2"
+
+msgid "on day %1 of every month at %2"
+msgstr "毎月 %1 日 %2"
+
+msgid "every day at %1"
+msgstr "毎日 %1"
+
+msgid "Turning this on installs Inspectan."
+msgstr "オンにすると Inspectan をインストールします。"
+
+msgid "Checking this computer…"
+msgstr "このコンピュータを検査しています…"
+
+msgid "Inspectan isn’t answering."
+msgstr "Inspectan が応答しません。"
+
+msgid "Not checked yet."
+msgstr "まだ検査していません。"
+
+msgid "Last check %1: problems found."
+msgstr "前回の検査（%1）：問題あり。"
+
+msgid "Last check %1: no problems."
+msgstr "前回の検査（%1）：問題なし。"
+
+msgid "Last check %1 didn’t finish."
+msgstr "前回の検査（%1）は終わりませんでした。"
+
+msgid "Looking for Inspectan…"
+msgstr "Inspectan を探しています…"
+
+msgid "Looking for the Inspectan tamper check in the newest release of ZacOS 9 JA."
+msgstr "ZacOS 9 JA の最新のリリースで、改ざん検知の Inspectan を探しています。"
+
+msgid "the newest release has no Inspectan package for this computer"
+msgstr "最新のリリースに、このコンピュータ用の Inspectan のパッケージがありません"
+
+msgid "Inspectan %1 can be installed."
+msgstr "Inspectan %1 をインストールできます。"
+
+msgid "Inspectan checks this computer for tampering: programs and system files that changed outside of package management, new setuid programs, and changes to how programs start. Its window, for the results and its settings, comes with it."
+msgstr "Inspectan は、このコンピュータが改ざんされていないかを調べます。パッケージ管理の外で変わったプログラムやシステムのファイル、新しい setuid のプログラム、プログラムの起動のしかたの変更を知らせます。結果と設定を見るウインドウも一緒に入ります。"
+
+msgid "Inspectan %1 is available."
+msgstr "Inspectan %1 があります。"
+
+msgid "This computer has Inspectan %1."
+msgstr "このコンピュータの Inspectan は %1 です。"
+
+msgid "Inspectan is up to date."
+msgstr "Inspectan は最新です。"
+
+msgid "Inspectan %1 is the newest version."
+msgstr "Inspectan %1 が最新のバージョンです。"
+
+msgid "Inspectan couldn’t be found."
+msgstr "Inspectan が見つかりませんでした。"
+
+msgid "The newest release of ZacOS 9 JA has no Inspectan package."
+msgstr "ZacOS 9 JA の最新のリリースに Inspectan のパッケージがありません。"
+
+msgid "Downloading Inspectan %1"
+msgstr "Inspectan %1 をダウンロードしています"
+
+msgid "Inspectan %1 couldn’t be downloaded: %2."
+msgstr "Inspectan %1 をダウンロードできませんでした：%2。"
+
+msgid "The downloaded Inspectan package is damaged (its checksum doesn’t match). Nothing was installed."
+msgstr "ダウンロードした Inspectan のパッケージが壊れています（チェックサムが一致しません）。何もインストールしていません。"
+
+msgid "The downloaded file isn’t Inspectan %1. Nothing was installed."
+msgstr "ダウンロードしたファイルは Inspectan %1 ではありません。何もインストールしていません。"
+
+msgid "Installing Inspectan %1"
+msgstr "Inspectan %1 をインストールしています"
+
+msgid "Inspectan %1 couldn’t be installed"
+msgstr "Inspectan %1 をインストールできませんでした"
+
+msgid "Inspectan %1 is installed."
+msgstr "Inspectan %1 をインストールしました。"
+
+msgid "Start a scan, or change when it checks, in the Security control panel."
+msgstr "コントロールパネル「セキュリティ」で、検査を始めたり、検査する日時を変えたりできます。"
+
+msgid "Checks %1."
+msgstr "%1に検査します。"
+
+msgid "Off: no checks on a schedule."
+msgstr "オフ：決まった日時の検査はしません。"

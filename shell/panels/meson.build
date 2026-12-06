@@ -206,13 +206,23 @@ controlpanel_exe = executable('zacos9-controlpanel',
   'mouse.cpp', 'trackpad.cpp', 'tablet.cpp', 'keyboard.cpp', 'sound.cpp',
   'monitors.cpp', 'energysaver.cpp', 'screensaver.cpp', 'zacmenu.cpp',
   'general.cpp', 'internet.cpp', 'accessibility.cpp', 'locale.cpp', 'speech.cpp',
-  'speechpiper.cpp', 'security.cpp', '../antivirus/avcore.cpp',
+  'speechpiper.cpp', 'security.cpp', 'tamper.cpp', '../antivirus/avcore.cpp',
   users_sources,
   xkb_layouts_sources, default_apps_sources, startup_disk_sources, memory_sources,
   link_with: [panelkit, soundclient_lib, afterdark_lib],
   include_directories: [include_directories('../finder', '../screensaver', '../antivirus'), xkb_layouts_include],
   dependencies: [shell_files_dep, shell_common_dep, platinum_dep, qt6, xkbcommon_client, gio, gio_unix, wayland_client, crypt, layershellqt],
   install: true,
+)
+
+# ZacOS 9 JA: the Security panel's tamper check (Inspectan's schedule).
+test('tamper-check',
+  executable('test-tamper-check', '../../tests/panels/test_tamper.cpp', 'tamper.cpp',
+    include_directories: include_directories('.'),
+    dependencies: [qt6],
+    build_by_default: false,
+  ),
+  timeout: 30,
 )
 
 test('panel-hints',

@@ -77,6 +77,30 @@ int main(int argc, char *argv[]) {
 		{"name":"whitegate_0.1.1_amd64.deb","browser_download_url":"http://example.com/whitegate_0.1.1_amd64.deb"}]})",
 		"amd64").whitegate.url.isEmpty(), "WhiteGate only over https");
 
+	/* ZacOS 9 JA: Inspectan and its window, a pair of the same version. */
+	const Release in = parseRelease(R"({"tag_name":"v1.18.47+ja1","assets":[
+		{"name":"zacos9_1.18.47+ja1_amd64.deb","browser_download_url":"https://example.com/zacos9_1.18.47+ja1_amd64.deb"},
+		{"name":"inspectan_0.1.0-1_arm64.deb","browser_download_url":"https://example.com/inspectan_0.1.0-1_arm64.deb"},
+		{"name":"inspectan-gui_0.1.0-1_all.deb","digest":"sha256:DEF",
+		 "browser_download_url":"https://example.com/inspectan-gui_0.1.0-1_all.deb"},
+		{"name":"inspectan_0.1.0-1_amd64.deb","digest":"sha256:ABC",
+		 "browser_download_url":"https://example.com/inspectan_0.1.0-1_amd64.deb"}]})", "amd64");
+	check(in.valid && in.packages.size() == 1, "Inspectan isn't one of the release's set");
+	check(in.inspectan.size() == 2 && in.inspectanVersion == "0.1.0-1" &&
+		in.inspectan[0].name == "inspectan_0.1.0-1_amd64.deb" && in.inspectan[0].sha256 == "abc" &&
+		in.inspectan[1].name == "inspectan-gui_0.1.0-1_all.deb" && in.inspectan[1].sha256 == "def",
+		"Inspectan for this architecture comes first, then its window, with their digests");
+	check(parseRelease(R"({"tag_name":"v1","assets":[
+		{"name":"zacos9_1_amd64.deb","browser_download_url":"https://example.com/zacos9_1_amd64.deb"},
+		{"name":"inspectan_0.1.0-1_amd64.deb","browser_download_url":"https://example.com/inspectan_0.1.0-1_amd64.deb"},
+		{"name":"inspectan-gui_0.0.9-1_all.deb","browser_download_url":"https://example.com/inspectan-gui_0.0.9-1_all.deb"}]})",
+		"amd64").inspectan.empty(), "Inspectan without its window of the same version isn't offered");
+	check(parseRelease(R"({"tag_name":"v1","assets":[
+		{"name":"zacos9_1_amd64.deb","browser_download_url":"https://example.com/zacos9_1_amd64.deb"},
+		{"name":"inspectan_0.1.0-1_amd64.deb","browser_download_url":"http://example.com/inspectan_0.1.0-1_amd64.deb"},
+		{"name":"inspectan-gui_0.1.0-1_all.deb","browser_download_url":"https://example.com/inspectan-gui_0.1.0-1_all.deb"}]})",
+		"amd64").inspectan.empty(), "Inspectan only over https");
+
 	/* ZacOS 9 JA: Old Dog's emulators, attached apart from the set too; the
 	 * file name's version has "." for the package version's "~". */
 	Release emu = parseRelease(R"({"tag_name":"v0.3.0","assets":[

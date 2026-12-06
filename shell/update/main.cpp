@@ -32,6 +32,7 @@ int main(int argc, char *argv[]) {
 	UpdateWindow w;
 	w.whitegateOnly = app.arguments().contains("--whitegate");
 	w.emulatorsOnly = !w.whitegateOnly && app.arguments().contains("--emulators");
+	w.inspectanOnly = !w.whitegateOnly && !w.emulatorsOnly && app.arguments().contains("--inspectan");
 	if (app.arguments().contains("--background")) {
 		char v[16];
 		if (pl_setting("update-check", v, sizeof(v)) && strcmp(v, "never") == 0) {

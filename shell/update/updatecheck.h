@@ -44,6 +44,13 @@ struct Release {
 	 * "~" into ".". */
 	ReleasePackage emulators;
 	QString emulatorsVersion;
+	/* ZacOS 9 JA: the Inspectan tamper check, if the release has it for
+	 * this architecture: inspectan_<version>_<arch>.deb first, then its
+	 * window inspectan-gui_<version>_all.deb of the same version. Like
+	 * WhiteGate, not part of the set: Software Update brings an installed
+	 * Inspectan up to date, or installs it alone (zacos9-update --inspectan). */
+	std::vector<ReleasePackage> inspectan;
+	QString inspectanVersion;
 	bool valid = false;
 };
 

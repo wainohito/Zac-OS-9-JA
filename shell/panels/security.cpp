@@ -1,10 +1,11 @@
 /* The Security control panel (zacos9-controlpanel security): the
  * WhiteGate firewall (on or off, how it protects, ad and tracker blocking),
  * the virus check (ClamAV: Downloads scanned as files arrive, a scan of a
- * chosen folder, the quarantine, new definitions; shell/antivirus), and a
- * place kept for what is still to come (a rootkit check). WhiteGate itself is its own package; this panel talks to its
- * service, whitegated, over the system bus, and opens its window for the
- * details. */
+ * chosen folder, the quarantine, new definitions; shell/antivirus), and the
+ * tamper check (Inspectan: checks on a schedule, a scan now, its window,
+ * a newer Inspectan; tamper.h). WhiteGate itself is its own package; this
+ * panel talks to its service, whitegated, over the system bus, and opens
+ * its window for the details. */
 #include "controlpanel.h"
 
 #include <QDBusConnection>
@@ -14,11 +15,14 @@
 #include <QJsonDocument>
 #include <QFileInfo>
 #include <QJsonObject>
+#include <QLocalSocket>
+#include <QTime>
 
 #include <functional>
 #include <memory>
 
 #include "avcore.h"
+#include "tamper.h"
 
 static const char WG_SERVICE[] = "org.whitegate.Daemon1";
 static const char WG_PATH[] = "/org/whitegate/Daemon1";
@@ -49,13 +53,13 @@ public:
 	static constexpr int ROW = 20;
 	static constexpr int FW_H = 1 + PL_GROUP_MARGIN_TOP + 6 * ROW + 6 + PL_BUTTON_H + PL_GROUP_MARGIN;
 	static constexpr int AV_H = 1 + PL_GROUP_MARGIN_TOP + 2 * ROW + 6 + PL_BUTTON_H + PL_GROUP_MARGIN;
-	static constexpr int LATER_H = 1 + PL_GROUP_MARGIN_TOP + 2 * ROW + PL_GROUP_MARGIN;
+	static constexpr int TAMPER_H = 1 + PL_GROUP_MARGIN_TOP + 3 * ROW + 6 + PL_BUTTON_H + PL_GROUP_MARGIN;
 
-	SecurityPanel() : ControlPanel(_("Security"), 26 + FW_H + 12 + AV_H + 12 + LATER_H + 40) {
+	SecurityPanel() : ControlPanel(_("Security"), 26 + FW_H + 12 + AV_H + 12 + TAMPER_H + 40) {
 		const int g1 = 26, g2 = g1 + FW_H + 12, g3 = g2 + AV_H + 12;
 		m_groups = { { g1, g1 + FW_H, "Firewall (WhiteGate)" },
 			{ g2, g2 + AV_H, "Virus Check" },
-			{ g3, g3 + LATER_H, "Rootkit Check" } };
+			{ g3, g3 + TAMPER_H, "Tamper Detection" } };
 		const int x = M + IN, y = g1 + 1 + PL_GROUP_MARGIN_TOP;
 		m_on = PanelCheckbox("Protect this computer with WhiteGate", QPoint(x, y));
 		m_on.hint = "Checks every new connection: only the apps you allowed may use the network, "
@@ -116,19 +120,44 @@ public:
 		for (PanelButton *b : { &m_scan, &m_quarantine, &m_update }) {
 			m_hintRects.push_back({ &b->rect, b->hint });
 		}
-		/* Kept for later: shown, not usable yet. */
-		m_rootkit = PanelCheckbox("Check the system for rootkits every week", QPoint(x, g3 + 1 + PL_GROUP_MARGIN_TOP));
-		m_rootkit.enabled = false;
-		m_rootkit.hint = "Not available yet: coming in a later version.";
-		m_checks.push_back(&m_rootkit);
-		m_laterY = { g3 + 1 + PL_GROUP_MARGIN_TOP + ROW + 12 };
+		/* The tamper check (Inspectan). Turning it on the first time
+		 * installs Inspectan (zacos9-update --inspectan); then it checks
+		 * on a schedule, a systemd user timer it shares with Inspectan's
+		 * own window. */
+		const int t = g3 + 1 + PL_GROUP_MARGIN_TOP;
+		m_tamper = PanelCheckbox("Use tamper detection", QPoint(x, t));
+		m_tamper.hint = "Inspectan checks the programs and system files on a schedule (every week at first; "
+			"change it in Settings…) and reports what changed outside of package management. The first "
+			"time, Inspectan is installed from the newest release of ZacOS 9 JA.";
+		m_tamper.toggled = [this](bool on) { setTamper(on); };
+		m_checks.push_back(&m_tamper);
+		/* Two lines: when it checks, then how the last check went. */
+		m_inStatusY = t + ROW + 12;
+		const int ty = t + 3 * ROW + 6;
+		m_inScan = PanelButton("Scan", QRect(x, ty, 76, PL_BUTTON_H));
+		m_inScan.hint = "Checks this computer now. The menu bar shows how far it has got.";
+		m_inScan.clicked = [this] { scanNow(); };
+		m_inSettings = PanelButton("Settings…", QRect(x + 84, ty, 96, PL_BUTTON_H));
+		m_inSettings.hint = "Opens Inspectan: what the checks found, what was set aside, and when it checks.";
+		m_inSettings.clicked = [] { QProcess::startDetached("inspectan-gui", {}); };
+		m_inUpdate = PanelButton("Update…", QRect(W - M - IN - 4 - 96, ty, 96, PL_BUTTON_H));
+		m_inUpdate.hint = "Looks for a newer Inspectan in the newest release of ZacOS 9 JA.";
+		m_inUpdate.clicked = [this] { runInspectanUpdate(false); };
+		for (PanelButton *b : { &m_inScan, &m_inSettings, &m_inUpdate }) {
+			m_hintRects.push_back({ &b->rect, b->hint });
+		}
 		m_notes = { "Turning protection off needs an administrator.",
 			"Over SSH: sudo whitegatectl (allow, pause, answer)." };
 		refresh();
+		queryTamper();
 		/* WhiteGate may change elsewhere (its window, whitegatectl). */
 		auto *timer = new QTimer(this);
 		connect(timer, &QTimer::timeout, this, [this] { refresh(); });
 		timer->start(2000);
+		/* Inspectan's service starts for each question: ask less often. */
+		auto *tamperTimer = new QTimer(this);
+		connect(tamperTimer, &QTimer::timeout, this, [this] { queryTamper(); });
+		tamperTimer->start(10000);
 	}
 
 protected:
@@ -145,14 +174,20 @@ protected:
 		m_quarantine.paint(c);
 		m_update.paint(c);
 		panelText(c, m_avStatus, M + IN, m_avStatusY, PL_FONT_VIEWS, GRAY(0x5), W - 2 * M - 2 * IN - 8);
-		for (int y : m_laterY) {
-			panelText(c, "Not available yet.", M + IN + PL_CHECKBOX_LABEL_X, y, PL_FONT_VIEWS, GRAY(0x7),
-				W - 2 * M - 2 * IN - 8);
-		}
+		const bool have = tamper::installed();
+		const bool busy = m_inRun || m_schedRun;
+		m_inScan.enabled = have && !busy && !(m_inState.valid && m_inState.running);
+		m_inSettings.enabled = tamper::windowInstalled();
+		m_inUpdate.enabled = have && !busy;
+		m_inScan.paint(c);
+		m_inSettings.paint(c);
+		m_inUpdate.paint(c);
+		panelText(c, m_inStatus, M + IN, m_inStatusY, PL_FONT_VIEWS, GRAY(0x5), W - 2 * M - 2 * IN - 8);
+		panelText(c, m_inLast, M + IN, m_inStatusY + 16, PL_FONT_VIEWS, GRAY(0x5), W - 2 * M - 2 * IN - 8);
 	}
 
 	std::vector<PanelButton *> buttons() {
-		return { &button(), &m_help, &m_scan, &m_quarantine, &m_update };
+		return { &button(), &m_help, &m_scan, &m_quarantine, &m_update, &m_inScan, &m_inSettings, &m_inUpdate };
 	}
 	bool pressExtra(QPoint pos, bool) override {
 		for (PanelButton *b : buttons()) {
@@ -178,9 +213,19 @@ protected:
 	}
 
 private:
-	PanelCheckbox m_on, m_ads, m_virus, m_rootkit;
+	PanelCheckbox m_on, m_ads, m_virus, m_tamper;
 	PanelRadios m_mode;
 	PanelButton m_open, m_install, m_help, m_scan, m_quarantine, m_update;
+	PanelButton m_inScan, m_inSettings, m_inUpdate;
+	int m_inStatusY = 0;
+	QString m_inStatus, m_inLast;
+	QString m_inDoing;  /* installing, turning on or off: shown instead */
+	QString m_inResult; /* how the last of those went, for a while */
+	QProcess *m_inRun = nullptr;  /* zacos9-update --inspectan */
+	bool m_schedRun = false;      /* systemctl --user, turning the timer on or off */
+	tamper::Status m_inState;     /* Inspectan's service's last answer */
+	QLocalSocket *m_inAsk = nullptr;
+	std::vector<std::function<void()>> m_inThen; /* waiting for its answer */
 	int m_avStatusY = 0;
 	QString m_avStatus;
 	QString m_avDoing;  /* what the helper is doing now, shown instead */
@@ -190,7 +235,6 @@ private:
 	int m_statusY = 0;
 
 	PanelButton &button() { return m_absent ? m_install : m_open; }
-	std::vector<int> m_laterY;
 	QString m_status, m_error;
 	bool m_installed = false, m_problem = false;
 
@@ -286,6 +330,220 @@ private:
 		refreshVirus();
 	}
 
+	/* ---- the tamper check (Inspectan) ---- */
+
+	/* Shows a result for ten seconds, unless another replaces it. */
+	void tamperResult(const QString &result) {
+		m_inResult = result;
+		QTimer::singleShot(10000, this, [this, result] {
+			if (m_inResult == result) {
+				m_inResult.clear();
+				refreshTamper();
+			}
+		});
+		refreshTamper();
+	}
+
+	void setTamper(bool on) {
+		m_inResult.clear();
+		if (on && !tamper::installed()) {
+			m_inDoing = tr9("Installing Inspectan…");
+			runInspectanUpdate(true);
+			return;
+		}
+		applySchedule(on);
+	}
+
+	/* zacos9-update --inspectan: its own window asks, downloads, checks
+	 * and installs. `turnOn`: the check was being turned on, so start the
+	 * schedule once Inspectan is there. */
+	void runInspectanUpdate(bool turnOn) {
+		if (m_inRun) {
+			return;
+		}
+		m_inRun = new QProcess(this);
+		QProcess *p = m_inRun;
+		connect(p, &QProcess::finished, this, [this, p, turnOn](int, QProcess::ExitStatus) {
+			p->deleteLater();
+			m_inRun = nullptr;
+			m_inDoing.clear();
+			if (turnOn) {
+				if (tamper::installed()) {
+					applySchedule(true);
+				} else {
+					tamperResult(tr9("Inspectan wasn’t installed."));
+				}
+			}
+			queryTamper();
+			refreshTamper();
+		});
+		connect(p, &QProcess::errorOccurred, this, [this, p](QProcess::ProcessError e) {
+			if (e == QProcess::FailedToStart) {
+				p->deleteLater();
+				m_inRun = nullptr;
+				m_inDoing.clear();
+				tamperResult(tr9("Software Update couldn’t be opened."));
+			}
+		});
+		p->start("zacos9-update", { "--inspectan" });
+		refreshTamper();
+	}
+
+	/* The schedule on or off: the files, then systemctl --user, one
+	 * command after another. Turned on, a first check is started if
+	 * there has never been one. */
+	void applySchedule(bool on) {
+		QString error;
+		if (!tamper::writeSchedule(on, &error)) {
+			tamperResult(tr9("Couldn’t change when Inspectan checks: %1").arg(error));
+			return;
+		}
+		m_schedRun = true;
+		m_inDoing = on ? tr9("Turning it on…") : tr9("Turning it off…");
+		auto commands = std::make_shared<std::vector<QStringList>>(tamper::systemctlCommands(on));
+		/* Each step holds the next through its process's handler; the
+		 * runner itself only refers to itself weakly. */
+		auto next = std::make_shared<std::function<void(size_t)>>();
+		std::weak_ptr<std::function<void(size_t)>> self = next;
+		*next = [this, commands, self, on](size_t i) {
+			if (i >= commands->size()) {
+				m_schedRun = false;
+				m_inDoing.clear();
+				if (on) {
+					queryTamper([this] {
+						if (m_inState.valid && !m_inState.baseline && !m_inState.running) {
+							QProcess::startDetached("inspectan-agent", { "init" });
+							QTimer::singleShot(2000, this, [this] { queryTamper(); });
+						}
+					});
+				}
+				refreshTamper();
+				return;
+			}
+			auto next = self.lock();
+			auto *p = new QProcess(this);
+			connect(p, &QProcess::finished, this, [this, p, next, i, commands](int code, QProcess::ExitStatus) {
+				const QString err = QString::fromUtf8(p->readAllStandardError()).trimmed().section('\n', -1);
+				p->deleteLater();
+				if (code != 0) {
+					m_schedRun = false;
+					m_inDoing.clear();
+					tamperResult(tr9("Couldn’t change when Inspectan checks: %1")
+						.arg(err.isEmpty() ? commands->at(i).join(' ') : err));
+					return;
+				}
+				(*next)(i + 1);
+			});
+			p->start("systemctl", commands->at(i));
+		};
+		(*next)(0);
+		refreshTamper();
+	}
+
+	void scanNow() {
+		QProcess::startDetached("inspectan-agent", { m_inState.valid && !m_inState.baseline ? "init" : "scan" });
+		m_inState.running = true;
+		refreshTamper();
+		QTimer::singleShot(2000, this, [this] { queryTamper(); });
+	}
+
+	/* Asks Inspectan's service how it is; `then` runs with the answer
+	 * (or none) in m_inState. */
+	void queryTamper(std::function<void()> then = {}) {
+		if (!tamper::installed()) {
+			m_inState = tamper::Status();
+			refreshTamper();
+			if (then) {
+				then();
+			}
+			return;
+		}
+		/* One question at a time; whoever asks meanwhile gets its answer. */
+		if (then) {
+			m_inThen.push_back(then);
+		}
+		if (m_inAsk) {
+			return;
+		}
+		m_inAsk = new QLocalSocket(this);
+		QLocalSocket *s = m_inAsk;
+		auto done = std::make_shared<bool>(false);
+		auto finish = [this, s, done](const tamper::Status &st) {
+			if (*done) {
+				return;
+			}
+			*done = true;
+			m_inState = st;
+			m_inAsk = nullptr;
+			s->deleteLater();
+			refreshTamper();
+			const auto waiting = std::move(m_inThen);
+			m_inThen.clear();
+			for (const auto &f : waiting) {
+				f();
+			}
+		};
+		connect(s, &QLocalSocket::connected, this, [s] { s->write("{\"cmd\":\"status\"}\n"); });
+		connect(s, &QLocalSocket::readyRead, this, [s, finish] {
+			if (s->canReadLine()) {
+				finish(tamper::parseStatus(s->readLine()));
+			}
+		});
+		connect(s, &QLocalSocket::errorOccurred, this, [finish] { finish(tamper::Status()); });
+		QTimer::singleShot(8000, s, [finish] { finish(tamper::Status()); });
+		s->connectToServer(tamper::socketPath());
+	}
+
+	static QString scheduleText(const QJsonObject &sc) {
+		const QString time = QLocale::system().toString(
+			QTime(sc.value("hour").toInt(12), sc.value("minute").toInt(0)), QLocale::ShortFormat);
+		const QString frequency = sc.value("frequency").toString();
+		if (frequency == "weekly") {
+			const int day = ((sc.value("weekday").toInt(0) % 7) + 7) % 7;
+			return tr9("every %1 at %2").arg(QLocale::system().dayName(day + 1), time);
+		}
+		if (frequency == "monthly") {
+			return tr9("on day %1 of every month at %2").arg(sc.value("day").toInt(1)).arg(time);
+		}
+		return tr9("every day at %1").arg(time);
+	}
+
+	void refreshTamper() {
+		const bool have = tamper::installed();
+		const bool busy = m_inRun || m_schedRun;
+		if (!busy) {
+			m_tamper.on = have && tamper::scheduleOn();
+		}
+		m_tamper.enabled = !busy;
+		const QString when = QLocale::system().toString(
+			QDateTime::fromMSecsSinceEpoch(m_inState.lastScanMs), QLocale::ShortFormat);
+		m_inLast.clear();
+		if (!m_inDoing.isEmpty()) {
+			m_inStatus = m_inDoing;
+		} else if (!m_inResult.isEmpty()) {
+			m_inStatus = m_inResult;
+		} else if (!have) {
+			m_inStatus = tr9("Turning this on installs Inspectan.");
+		} else {
+			m_inStatus = m_tamper.on ? tr9("Checks %1.").arg(scheduleText(tamper::schedule()))
+				: tr9("Off: no checks on a schedule.");
+			if (!m_inState.valid) {
+				m_inLast = tr9("Inspectan isn’t answering.");
+			} else if (m_inState.running) {
+				m_inLast = tr9("Checking this computer…");
+			} else if (!m_inState.baseline) {
+				m_inLast = tr9("Not checked yet.");
+			} else if (m_inState.lastResult == "problems") {
+				m_inLast = tr9("Last check %1: problems found.").arg(when);
+			} else if (m_inState.lastResult == "ok" || m_inState.lastResult == "resolved") {
+				m_inLast = tr9("Last check %1: no problems.").arg(when);
+			} else {
+				m_inLast = tr9("Last check %1 didn’t finish.").arg(when);
+			}
+		}
+		update();
+	}
+
 	void refreshVirus() {
 		const QDateTime date = avDefinitionsDate();
 		const QString of = date.isValid() ? QLocale::system().toString(date, QLocale::ShortFormat) : QString();
@@ -311,6 +569,7 @@ private:
 
 	void refresh() {
 		refreshVirus();
+		refreshTamper();
 		const QJsonObject s = wgGet("GetStatus");
 		m_installed = !s.isEmpty();
 		m_absent = !m_installed && !QFileInfo::exists("/usr/libexec/whitegate/whitegated");

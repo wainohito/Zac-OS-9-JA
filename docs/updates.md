@@ -99,6 +99,14 @@ and `zacos9-appstore-helper install-deb` steps:
 - `zacos9-update --whitegate`: the WhiteGate firewall
   (`whitegate_VERSION_ARCH.deb`), from the Security control panel. An
   installed WhiteGate is also brought up to date with the set.
+- `zacos9-update --inspectan`: the Inspectan tamper check
+  (`inspectan_VERSION_ARCH.deb` and its window
+  `inspectan-gui_VERSION_all.deb`, of the same version), from the Security
+  control panel: turning tamper detection on installs it, Update… brings
+  it up to date (or says it is). An installed Inspectan is also brought up
+  to date with the set, with its window if that is installed. Inspectan is
+  its own project (https://github.com/wainohito/inspectan); its two
+  packages are attached to each ZacOS 9 JA release by hand, as WhiteGate's.
 - `zacos9-update --emulators`: Old Dog's emulators
   (`zacos9-emulators_VERSION_ARCH.deb`, with its GPL-2 source beside it in
   the release). `zacos9-classic` runs it when it finds neither SheepShaver
