@@ -63,6 +63,12 @@ packages = {
     name: expand(install_list(name + ".install"))
     for name in ("zacos9-session", "zacos9-greeter", "zacos9")
 }
+# Files built on one architecture only are installed by debian/rules
+# (override_dh_install) rather than an install list.
+rules = (root / "debian" / "rules").read_text()
+for path, package in {"usr/lib/zacos9/setos.efi": "zacos9"}.items():
+    if path in baseline and f"dh_install -p{package} {path}" in rules:
+        packages[package].add(path)
 
 seen = {}
 duplicates = []
