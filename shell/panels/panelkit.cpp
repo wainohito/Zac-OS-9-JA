@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <climits>
 
+#include "i18n.h"
 #include "icons.h"
 #include "flags.h"
 #include "menudraw.h"
@@ -1155,7 +1156,9 @@ bool panelHintEvent(QWidget *w, QEvent *e, const std::function<QString(QPoint)> 
 		return false;
 	}
 	auto *help = static_cast<QHelpEvent *>(e);
-	const QString text = at(help->pos());
+	/* Translated when shown, as the labels are when drawn (zacos9_label):
+	 * a hint set from a plain literal is in po/ja.po as a draw-time label. */
+	const QString text = QString::fromUtf8(zacos9_label(at(help->pos()).toUtf8().constData()));
 	if (text.isEmpty()) {
 		QToolTip::hideText();
 	} else {
