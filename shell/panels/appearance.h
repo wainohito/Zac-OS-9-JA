@@ -80,7 +80,7 @@ private:
 	int m_tab = 0;
 	std::vector<std::unique_ptr<Text>> m_tabLabels;
 	PanelList m_accents, m_highlights, m_patterns, m_wallpapers, m_sounds, m_themes, m_soundThemes;
-	PanelButton m_previewTheme, m_saveTheme, m_addSound, m_newTheme, m_editTheme;
+	PanelButton m_previewTheme, m_saveTheme, m_addSound, m_newTheme, m_editTheme, m_applePlatinum;
 	/* ZacOS 9 JA: Fonts > Add Installed Fonts…, for fonts installed with apt. */
 	PanelButton m_addFonts;
 	void checkInstalledFonts();
@@ -94,6 +94,7 @@ private:
 	std::vector<uint32_t> m_highlightColors;
 	/* Themes gallery: first visible card and horizontal scroll bar. */
 	int m_themeFirst = 0;
+	int m_themeWheelRemainder = 0; /* smooth-scrolling deltas not yet a card */
 	pl_scrollbar m_themeBar{};
 	QRect m_galleryRect;
 	QRect m_galleryBarRect;

@@ -3522,9 +3522,9 @@ def write_theme_art(icons, apple_rows, cluts, out, theme_cluts=()):
 
 	The slot shows Mac OS 9's Apple menu icon when the user's System file
 	supplied one (`apple_rows`, 16x16), else the theme file's own icon.
-	Neither is startup art: Happy Zac and the Welcome logo keep their
-	built-ins until a real Happy Mac / logo source from the user's own
-	install is wired up (no Happy Mac ships with ZacOS). Hand-placed
+	Neither is startup art: Happy Zac and the startup panel's dog keep
+	their built-ins until a real Happy Mac / logo source from the user's
+	own install is wired up (no Happy Mac ships with ZacOS). Hand-placed
 	bundle files (boot/happy-zac-Nx.png, boot/zacos-logo-Nx.png) still
 	override them. The fallback icon decodes against the System palette
 	like every other icon; without a System file the theme's own tables
@@ -3674,6 +3674,8 @@ def main():
 	parser.add_argument("--system", help="The System file, for its busy, resize, move and hand pointers")
 	parser.add_argument("--pictures", help="Desktop Pictures folder, for the theme's dpnm wallpaper")
 	parser.add_argument("--dump-icons", action="store_true", help="Decode cicn/crsr/CURS resources to PNG and a text dump")
+	parser.add_argument("--platinum", action="store_true",
+		help="Build a theme from a System Folder alone: the built-in Platinum chrome plus its icons, Apple menu icon, pointers and sounds")
 	args = parser.parse_args()
 
 	out = os.path.abspath(args.output)
@@ -3714,7 +3716,39 @@ def main():
 	frme = {}
 	theme_fork = None
 
-	if args.file:
+	if args.platinum:
+		# A theme from the user's own System Folder alone. Platinum itself
+		# is the compositor's built-in chrome; the bundle supplies the
+		# user's Apple menu icon, icons, pointers and alert sounds, and the
+		# Mac OS 9 Pewter desktop. No theme file is involved.
+		system = args.system
+		if not system:
+			root = args.source or os.path.expanduser("~/Classic")
+			system = (find_mac_file(os.path.join(root, "System"), "System") or
+				find_mac_file(os.path.join(root, "System Folder", "System"), "System"))
+		if not system or not os.path.isfile(system):
+			print("platinum: no System file found (--system PATH)", file=sys.stderr)
+			return 2
+		system = os.path.abspath(system)
+		args.system = system
+		src = system
+		name = args.name or "Apple Platinum"
+		collect_helper_fork(system, cluts, apple_menu, theme_icons, cursors)
+		finder = find_mac_file(system, "Finder")
+		if finder:
+			collect_helper_fork(finder, cluts, apple_menu, theme_icons, cursors)
+		# Mac OS 9's default interface fonts. The user's Fonts folder holds
+		# them; write_theme_fonts decodes the faces the theme names.
+		scen_tags.setdefault("lgsf", "Charcoal")
+		scen_tags.setdefault("vfnt", "Geneva")
+		scen_tags.setdefault("vfsz", 9)
+		if not args.fonts:
+			fonts = fonts_dir_for(system)
+			if fonts:
+				args.fonts = fonts
+		if args.fonts:
+			collect_fonts_dir(args.fonts, assets)
+	elif args.file:
 		# A single theme file the user copied out of Mac OS 9.
 		filepath = os.path.abspath(args.file)
 		if not os.path.isfile(filepath):
@@ -4046,6 +4080,26 @@ def main():
 			f.write("title-cluster=%s\n" % chrome_keys["title-cluster"])
 
 	write_theme_pfonts(out, scen_tags, font_files)
+
+	if args.platinum:
+		# Last, after the common writer: keep only the identity, the Pewter
+		# desktop and the user's own assets. The chrome comes from ZacOS's
+		# built-in Platinum; no source file or extractor hash, so the
+		# Appearance panel never rebuilds this as an imported theme.
+		with open(os.path.join(out, "theme.conf"), "w") as f:
+			f.write("name=%s\n" % name)
+			f.write("pattern=%s\n" % (args.pattern or "pewter"))
+			f.write("background=pattern\n")
+			# Keep the faces, so the installer can make the Mac OS 9 system
+			# font the program font as well as the interface's .pfonts.
+			if scen_tags.get("lgsf"):
+				f.write("system-font=%s\n" % scen_tags["lgsf"])
+			if scen_tags.get("vfnt"):
+				f.write("views-font=%s\n" % scen_tags["vfnt"])
+			if "vfsz" in scen_tags:
+				f.write("views-font-size=%d\n" % scen_tags["vfsz"])
+			if font_families:
+				f.write("font-families=%s\n" % ",".join(font_families))
 
 	print("Created theme bundle: " + out)
 	print("  icons:    %d" % counts["icons"])

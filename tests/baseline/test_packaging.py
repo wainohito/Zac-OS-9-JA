@@ -93,13 +93,35 @@ session_depends = field(stanza("zacos9-session"), "Depends")
 if "systemd-timesyncd" not in session_depends:
     print("debian/control does not give zacos9-session systemd-timesyncd (network time)")
     failures += 1
+for package in ("fonts-noto-color-emoji", "fonts-symbola"):
+    if package not in session_depends:
+        print(f"debian/control does not give zacos9-session {package} (emoji and symbols)")
+        failures += 1
 
 iso = (root / "iso/config/package-lists/zacos9.list.chroot").read_text().splitlines()
-if "seatd" not in {line.strip() for line in iso}:
+iso_packages = {line.strip() for line in iso}
+if "seatd" not in iso_packages:
     print("the ISO package list does not include seatd")
     failures += 1
-if "systemd-timesyncd" not in {line.strip() for line in iso}:
+if "systemd-timesyncd" not in iso_packages:
     print("the ISO package list does not include systemd-timesyncd (network time)")
+    failures += 1
+for package in ("fonts-noto-color-emoji", "fonts-symbola"):
+    if package not in iso_packages:
+        print(f"the ISO package list does not include {package} (emoji and symbols)")
+        failures += 1
+
+# Backports are offered, but its NotAutomatic pin means nothing comes from
+# there unless a package is asked for by name; the installed system keeps
+# the source file the ISO carries.
+backports = root / "iso/config/includes.chroot/etc/apt/sources.list.d/trixie-backports.list"
+backports_line = ("deb http://deb.debian.org/debian/ trixie-backports "
+                  "main contrib non-free non-free-firmware")
+if not backports.is_file():
+    print("the ISO does not carry the trixie-backports source")
+    failures += 1
+elif backports_line not in backports.read_text().splitlines():
+    print("the trixie-backports source is not the standard Debian one")
     failures += 1
 
 postinst = (root / "debian/zacos9-greeter.postinst").read_text()
@@ -109,4 +131,6 @@ if "_greetd" not in postinst or "video" not in postinst or "render" not in posti
 
 if failures:
     sys.exit(1)
-print(f"ok: the {static} static system unit(s) are excluded, and the login window package has seatd")
+print(f"ok: the {static} static system unit(s) are excluded, the login window package has seatd, "
+      "the session ships the emoji and symbol fonts, and the ISO offers Debian backports "
+      "without installing from them")

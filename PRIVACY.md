@@ -17,7 +17,9 @@ GPL-3.0-or-later for anyone to check.
   ID or fingerprint sent anywhere.
 - No advertising, ad ID, tracking pixel or behavioural profiling.
 - No selling, sharing or publishing of personal data.
-- No cloud sync or backup of your files, settings, searches or recent items.
+- No ZacOS-operated cloud sync or backup of your files, settings, searches or
+  recent items.  A calendar account you choose (such as Google Calendar) is
+  your own account and is listed below.
 - No first-party server. There is no ZacOS endpoint that could receive
   anything.
 
@@ -32,12 +34,13 @@ are not sent to us.
 
 | Feature | When it connects | What it contacts | What it sends |
 |---|---|---|---|
-| Software Update | The daily check (on by default; turn it off in Software Update) or when you open it | `api.github.com` for the release list; `github.com` for a package you choose to install | A plain GET for release metadata, with `User-Agent: zacos9-update`. No machine ID and no query identifying you. |
-| Software (New Tricks) | When you open or refresh it | `api.github.com`, `raw.githubusercontent.com` for the ZacOS Extras catalog, `dl.flathub.org`, and the apt sources configured on your system | The same catalog request for everyone, plus apt and Flatpak metadata requests. |
+| Software Update | The daily check (on by default; turn it off in Software Update) or when you open it | `api.github.com` for the release list, `github.com` for that same list when the API refuses the request (its hourly limit, or a network that blocks it), and `github.com` for a package you choose to install | A plain GET for release metadata, with `User-Agent: zacos9-update`. No machine ID and no query identifying you. |
+| Software (New Tricks) | When you open or refresh it | `api.github.com`, `raw.githubusercontent.com` for the ZacOS Extras catalog, `github.com` for an extra's releases when the API refuses the request, `dl.flathub.org`, and the apt sources configured on your system | The same catalog request for everyone, plus apt and Flatpak metadata requests. |
 | Web search (Bloodhound) | When you choose a Web search | The search site you chose: `duckduckgo.com`, `www.google.com`, `www.bing.com`, `www.ebay.com`, `www.amazon.com`, `www.bbc.co.uk`, `www.npr.org`, `en.wikipedia.org`, `en.wiktionary.org`, or a search-site file you added | Your search words, as any web search. |
 | ZacOS Help (Bloodhound's ZacOS channel) | When you choose it | Nothing; the Help pages are installed locally | Nothing. |
 | Neighbourhood / Network Browser | When you open it | Your local network, by multicast (mDNS and WS-Discovery) | Discovery probes. It does not use the Internet. |
 | File Sharing, Screen Sharing, AFP and SMB | When you connect to or share with a computer | The computer you choose | The protocol's own traffic. |
+| Google Calendar (zacOrganizer extra) | When you sign in, sync manually, or let its 15-minute sync run after you configure an account | `accounts.google.com`, `oauth2.googleapis.com` and `www.googleapis.com` | The OAuth sign-in and the Google calendar events you chose to sync, with your own Google account. The refresh token stays in the Secret Service keychain. There is no ZacOS server. |
 | Help | When you open a page | Nothing; the pages are installed locally | Nothing. |
 | Security: installing WhiteGate (ZacOS 9 JA) | WhiteGate comes with ZacOS 9 JA. Only if it was removed: Install WhiteGate… in the Security control panel; and when Software Update installs a new ZacOS 9 JA whose release has a newer WhiteGate | `api.github.com` for the newest ZacOS 9 JA release, `github.com` for its WhiteGate package | The same requests as Software Update, with `User-Agent: zacos9-update`. No machine ID. The package is installed only if its checksum matches the release's. |
 | Security: installing Inspectan (ZacOS 9 JA) | Only when you turn tamper detection on: in the Security control panel, or with Use It in the question the first login asks after an install from the ISO; Update… there; and when Software Update installs a new ZacOS 9 JA whose release has a newer Inspectan | `api.github.com` for the newest ZacOS 9 JA release, `github.com` for its Inspectan packages | The same requests as Software Update, with `User-Agent: zacos9-update`. No machine ID. The packages are installed only if their checksums match the release's. Inspectan's checks then run on the computer and send nothing; it records what it found in `/var/lib/inspectan`. |

@@ -1,12 +1,12 @@
 /*
- * The startup screen, as the Macintosh of 1984 started up: first Happy Zac
- * on white (the boot before it is all white too, see iso/kernel-params and
- * boot/plymouth, and GRUB shows Happy Zac in the same place before either),
- * then, while the menu bar and the Finder start, the "Welcome to
- * Zacintosh." box with the ZacOS logo over the desktop pattern
- * (lib/welcome.c), with the extensions' icons along the bottom of the
- * screen, as Mac OS 9 showed while it loaded. It lifts once both shell
- * components have put up their surfaces (or after STARTUP_MAX_MS).
+ * The startup screen, as Mac OS 9 started up: first Happy Zac on white (the
+ * boot before it is all white too, see iso/kernel-params and boot/plymouth,
+ * and GRUB shows Happy Zac in the same place before either), then, while the
+ * menu bar and the Finder start, the Mac OS 9-style startup panel - the dog,
+ * "Zac OS 9", "Starting up..." and a progress bar over the desktop pattern
+ * (lib/welcome.c) - with the extensions' icons along the bottom of the
+ * screen. It lifts once both shell components have put up their surfaces
+ * (or after STARTUP_MAX_MS).
  *
  * At boot the splash has shown all this already: boot/zacos9-parade adds
  * each extension's icon as its kernel module loads, both to the splash and
@@ -23,6 +23,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <cairo.h>
 #include <wlr/types/wlr_output_layout.h>
 
 #include "draw.h"
@@ -38,13 +39,13 @@
 #include "widgets.h"
 
 #define TICK_MS 40
-#define LOGO_MS 500 /* Happy Zac on white, before the Welcome box */
+#define LOGO_MS 500 /* Happy Zac on white, before the startup panel */
 #define MAX_PARADE 64
 #define HANDOFF_FRESH_S 60 /* a handoff record older than this is a past boot's */
-#define WELCOME_MIN_MS 1500 /* the Welcome box shows at least this long */
+#define WELCOME_MIN_MS 1500 /* the startup panel shows at least this long */
 #define HANDOFF_MIN_MS 500   /* ... or this, when the splash showed it already */
-#define STARTUP_MAX_MS 6000 /* from the Welcome box */
-#define FILL_MS 2500 /* time to reach 90% of the march-in while waiting */
+#define STARTUP_MAX_MS 6000 /* from the startup panel */
+#define FILL_MS 2500 /* time for the startup bar to reach 90% while waiting */
 #define FINISH_MS 300 /* from "ready" to the last icon */
 #define HOLD_MS 250   /* the finished screen stays up this long */
 static struct {
@@ -60,7 +61,8 @@ static struct {
 	int n_parade;
 	off_t parade_size;
 	int pattern;
-	struct plat_text *title;
+	cairo_surface_t *background; /* chosen pattern/wallpaper PNG, or none */
+	struct plat_text *status;
 } st;
 
 static long now_ms(void) {
@@ -69,10 +71,120 @@ static long now_ms(void) {
 	return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
-/* The desktop pattern the Finder will show. */
+/* The desktop pattern the Finder will show. The startup panel wears it too
+ * (issue 313), so a chosen pattern carries into the boot instead of always
+ * showing Pewter. */
 static int chosen_pattern(void) {
 	char id[128];
 	return pl_pattern_find(pl_setting("pattern", id, sizeof(id)) ? id : NULL);
+}
+
+/* The Appearance panel writes the chosen custom tile or wallpaper here for
+ * the startup screen; built-in patterns have no file and are drawn from
+ * lib/patterns.c. */
+static bool startup_background_path(char *out, size_t size, const char *name) {
+	const char *cache = getenv("XDG_CACHE_HOME");
+	const char *home = getenv("HOME");
+	if (cache && *cache) {
+		snprintf(out, size, "%s/zacos9/%s", cache, name);
+	} else if (home && *home) {
+		snprintf(out, size, "%s/.cache/zacos9/%s", home, name);
+	} else {
+		return false;
+	}
+	return true;
+}
+
+static void load_startup_background(void) {
+	char mode[32] = "pattern", path[4096];
+	if (pl_setting("background", mode, sizeof(mode)) && strcmp(mode, "wallpaper") == 0) {
+		if (!startup_background_path(path, sizeof(path), "startup-wallpaper.png")) {
+			return;
+		}
+	} else if (!startup_background_path(path, sizeof(path), "startup-pattern.png")) {
+		return;
+	}
+	cairo_surface_t *surface = cairo_image_surface_create_from_png(path);
+	if (cairo_surface_status(surface) == CAIRO_STATUS_SUCCESS) {
+		st.background = surface;
+	} else {
+		cairo_surface_destroy(surface);
+	}
+}
+
+/* The chosen background under the startup panel: a custom pattern tiled, or
+ * a wallpaper placed the way the desktop places it. */
+static void draw_background(struct pl_canvas *c, int w, int h) {
+	cairo_surface_t *target = cairo_image_surface_create_for_data(
+		(unsigned char *)c->px, CAIRO_FORMAT_ARGB32, w, h, c->stride * 4);
+	if (cairo_surface_status(target) != CAIRO_STATUS_SUCCESS) {
+		cairo_surface_destroy(target);
+		pl_pattern_fill(c, st.pattern, 0, 0, w - 1, h - 1);
+		return;
+	}
+	cairo_t *cr = cairo_create(target);
+	/* Fit's margins, as the desktop's own wallpaper fill. */
+	cairo_set_source_rgb(cr, 0x33 / 255.0, 0x33 / 255.0, 0x33 / 255.0);
+	cairo_paint(cr);
+
+	const int iw = cairo_image_surface_get_width(st.background);
+	const int ih = cairo_image_surface_get_height(st.background);
+	char mode[32] = "pattern";
+	pl_setting("background", mode, sizeof(mode));
+	if (strcmp(mode, "wallpaper") != 0) {
+		cairo_pattern_t *pattern = cairo_pattern_create_for_surface(st.background);
+		cairo_pattern_set_extend(pattern, CAIRO_EXTEND_REPEAT);
+		cairo_set_source(cr, pattern);
+		cairo_paint(cr);
+		cairo_pattern_destroy(pattern);
+	} else if (iw > 0 && ih > 0) {
+		char placement[32] = "fit";
+		pl_setting("wallpaper-mode", placement, sizeof(placement));
+		if (strcmp(placement, "tile") == 0) {
+			cairo_pattern_t *pattern = cairo_pattern_create_for_surface(st.background);
+			cairo_pattern_set_extend(pattern, CAIRO_EXTEND_REPEAT);
+			cairo_set_source(cr, pattern);
+			cairo_paint(cr);
+			cairo_pattern_destroy(pattern);
+		} else {
+			double sx = 1, sy = 1, dx = 0, dy = 0;
+			if (strcmp(placement, "stretch") == 0) {
+				sx = (double)w / iw;
+				sy = (double)h / ih;
+			} else if (strcmp(placement, "fill") == 0) {
+				double s = (double)w / iw;
+				if ((double)h / ih > s) {
+					s = (double)h / ih;
+				}
+				sx = sy = s;
+				dx = (w - iw * s) / 2;
+				dy = (h - ih * s) / 2;
+			} else if (strcmp(placement, "center") == 0) {
+				dx = (w - iw) / 2;
+				dy = (h - ih) / 2;
+			} else {
+				double s = (double)w / iw;
+				if ((double)h / ih < s) {
+					s = (double)h / ih;
+				}
+				sx = sy = s;
+				dx = (w - iw * s) / 2;
+				dy = (h - ih * s) / 2;
+			}
+			cairo_save(cr);
+			cairo_translate(cr, dx, dy);
+			cairo_scale(cr, sx, sy);
+			cairo_set_source_surface(cr, st.background, 0, 0);
+			/* Clamp the edges instead of blending the filter with
+			 * transparent black, which darkens the display's border. */
+			cairo_pattern_set_extend(cairo_get_source(cr), CAIRO_EXTEND_PAD);
+			cairo_paint(cr);
+			cairo_restore(cr);
+		}
+	}
+	cairo_surface_flush(target);
+	cairo_destroy(cr);
+	cairo_surface_destroy(target);
 }
 
 static const char *path_or(const char *env, const char *fallback) {
@@ -155,9 +267,11 @@ static bool handed_off(void) {
 	return ok && at >= 0 && now - at >= 0 && now - at < HANDOFF_FRESH_S;
 }
 
-/* How far the extensions have marched in, from 0 to 1. */
+/* How far the startup bar has filled, from 0 to 1. */
 static double progress(long t) {
-	double p = (double)(t - st.welcome_ms) / FILL_MS * 0.9;
+	/* The splash leaves its bar 90% full; carry on from there rather than
+	 * starting the compositor's copy again at zero. */
+	double p = st.handoff ? 0.9 : (double)(t - st.welcome_ms) / FILL_MS * 0.9;
 	if (p > 0.9) {
 		p = 0.9;
 	}
@@ -180,10 +294,16 @@ static void draw_logo(struct wlr_scene_buffer *buffer, int w, int h) {
 static void draw(struct wlr_scene_buffer *buffer, int w, int h, double fraction) {
 	struct plat_pixbuf *buf = pixbuf_create(w, h);
 	struct pl_canvas c = { .px = buf->data, .stride = w, .width = w, .height = h };
-	pl_pattern_fill(&c, st.pattern, 0, 0, w - 1, h - 1);
+	if (st.background) {
+		draw_background(&c, w, h);
+	} else {
+		pl_pattern_fill(&c, st.pattern, 0, 0, w - 1, h - 1);
+	}
 	int bx, by;
-	pl_welcome_box_origin(w, h, &bx, &by);
-	pl_welcome_box_paint(&c, bx, by, pl_welcome_scale(w, h), st.title);
+	const int s = pl_welcome_scale(w, h);
+	pl_startup_box_origin(w, h, &bx, &by);
+	pl_startup_box_paint(&c, bx, by, s, st.status);
+	pl_startup_bar_paint(&c, bx, by, s, fraction);
 
 	/* Live from the boot's record, or one more at each step of the march. */
 	int shown = st.n_parade;
@@ -193,7 +313,7 @@ static void draw(struct wlr_scene_buffer *buffer, int w, int h, double fraction)
 			shown = st.n_parade;
 		}
 	}
-	pl_parade_paint(&c, w, h, st.parade, shown);
+	pl_parade_paint(&c, w, h, s, st.parade, shown);
 
 	wlr_scene_buffer_set_buffer(buffer, &buf->base);
 	wlr_buffer_drop(&buf->base);
@@ -205,7 +325,11 @@ static void finish(void) {
 	wl_list_for_each(output, &st.server->outputs, link) {
 		startup_output_destroy(output);
 	}
-	text_destroy(st.title);
+	if (st.background) {
+		cairo_surface_destroy(st.background);
+		st.background = NULL;
+	}
+	text_destroy(st.status);
 	st.active = false;
 }
 
@@ -289,7 +413,9 @@ void startup_begin(struct plat_server *server) {
 		read_loaded_modules();
 	}
 	st.pattern = chosen_pattern();
-	st.title = text_render_font(PL_WELCOME_TITLE, 1000, PL_FONT_SYSTEM);
+	st.background = NULL;
+	load_startup_background();
+	st.status = text_render_font(PL_STARTUP_STATUS, 1000, PL_FONT_SYSTEM);
 	st.timer = wl_event_loop_add_timer(wl_display_get_event_loop(server->display), tick, NULL);
 	wl_event_source_timer_update(st.timer, 1);
 }
