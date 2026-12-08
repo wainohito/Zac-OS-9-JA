@@ -63,7 +63,8 @@ struct Release {
 	/* ZacOS 9 JA: Olaireky, the traffic viewer (olaireky_<version>_<arch>.deb,
 	 * from its own repository, wainohito/olaireky). Not part of the set:
 	 * Software Update brings an installed Olaireky up to date, and adds it
-	 * once, when it updates a system from before OLAIREKY_SINCE. */
+	 * to a system that never had it (see olairekyComesAlong), or installs
+	 * it alone (zacos9-update --olaireky). */
 	ReleasePackage olaireky;
 	QString olairekyVersion;
 	bool valid = false;
@@ -87,10 +88,20 @@ std::vector<ReleasePackage> parseReleaseAssets(const QByteArray &html, const QSt
  * attached apart from it (WhiteGate, Inspectan, Olaireky, the emulators).
  * It has no version, tag or notes; those come from the feed. */
 Release parseReleasePage(const QByteArray &html, const QString &arch);
-/* ZacOS 9 JA: the first version that has Olaireky. Updating a system from
- * an older version adds it; later updates only bring it up to date, so
- * one the user removed isn't put back. */
-inline constexpr const char *OLAIREKY_SINCE = "1.18.58+ja1";
+/* ZacOS 9 JA: Olaireky on systems from before it was part of ZacOS 9 JA.
+ * The setting "olaireky" remembers it per user: "had" once Olaireky was
+ * seen installed, "offered" once the login offer was shown. A system that
+ * never had it is offered it once at login (zacos9-update --whatsnew), and
+ * gets it with the next ZacOS 9 update if it still hasn't; one the user
+ * removed isn't put back. */
+/* The setting's new value, given the installed Olaireky (or empty). */
+QString olairekyMark(const QString &have, const QString &mark);
+/* Whether to offer Olaireky at login. */
+bool olairekyOffer(const QString &have, const QString &mark);
+/* Whether Olaireky `version` from the release comes along with a ZacOS 9
+ * update: to bring an installed one up to date, or to a user who never
+ * had it. */
+bool olairekyComesAlong(const QString &version, const QString &have, const QString &mark);
 /* A release's SHA256SUMS ("hash  name" lines): the hash for `name`, in
  * lower case, or empty. */
 QString releaseSha256(const QByteArray &sums, const QString &name);

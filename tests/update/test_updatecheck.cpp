@@ -285,6 +285,22 @@ int main(int argc, char *argv[]) {
 	check(!whatsnewShouldShow("1.6.3", "1.7.0"), "an older install than seen doesn't show");
 	check(!whatsnewShouldShow("", ""), "nothing installed never shows");
 	check(whatsnewNotesFile("1.7.0").endsWith("/1.7.0.txt"), "the notes file is named for the version");
+
+	/* ZacOS 9 JA: Olaireky for systems updated from before it was part of it. */
+	check(olairekyMark("0.1.2", "") == "had" && olairekyMark("0.1.2", "offered") == "had",
+		"an installed Olaireky is remembered");
+	check(olairekyMark("", "offered") == "offered" && olairekyMark("", "had") == "had" &&
+		olairekyMark("", "").isEmpty(), "without Olaireky the setting is kept");
+	check(olairekyOffer("", ""), "a user who never had Olaireky is offered it at login");
+	check(!olairekyOffer("", "offered"), "the login offer is made once");
+	check(!olairekyOffer("", "had"), "a removed Olaireky isn't offered again");
+	check(!olairekyOffer("0.1.2", ""), "an installed Olaireky isn't offered");
+	check(olairekyComesAlong("0.1.2", "", ""), "Olaireky comes with an update to a user never asked");
+	check(olairekyComesAlong("0.1.2", "", "offered"), "Olaireky comes with an update after Later");
+	check(!olairekyComesAlong("0.1.2", "", "had"), "a removed Olaireky isn't put back");
+	check(olairekyComesAlong("0.1.3", "0.1.2", "had"), "an installed Olaireky is brought up to date");
+	check(!olairekyComesAlong("0.1.2", "0.1.2", "had"), "an up-to-date Olaireky isn't reinstalled");
+	check(!olairekyComesAlong("", "", ""), "a release without Olaireky adds none");
 	check(zacosSessionAllowed("ZacOS9"), "a ZacOS 9 session shows the notes");
 	check(zacosSessionAllowed("ZacOS9:GNOME"), "a colon-separated desktop list finds ZacOS 9");
 	check(!zacosSessionAllowed("LXQt"), "an LXQt session does not show ZacOS notes");

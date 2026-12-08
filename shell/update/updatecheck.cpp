@@ -387,6 +387,21 @@ bool whatsnewShouldShow(const QString &installed, const QString &seen) {
 	return versionNewer(installed, seen);
 }
 
+QString olairekyMark(const QString &have, const QString &mark) {
+	return have.isEmpty() ? mark : QStringLiteral("had");
+}
+
+bool olairekyOffer(const QString &have, const QString &mark) {
+	return have.isEmpty() && mark.isEmpty();
+}
+
+bool olairekyComesAlong(const QString &version, const QString &have, const QString &mark) {
+	if (version.isEmpty() || !versionNewer(version, have)) {
+		return false;
+	}
+	return !have.isEmpty() || mark != QLatin1String("had");
+}
+
 bool zacosSessionAllowed(const QByteArray &desktop) {
 	return desktop.split(':').contains(QByteArrayLiteral("ZacOS9"));
 }

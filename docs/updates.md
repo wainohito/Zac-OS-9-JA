@@ -143,14 +143,29 @@ and `zacos9-appstore-helper install-deb` steps:
   nor Basilisk II. The file name has "." where the package version has
   "~", and the downloaded package's version is compared that way.
 
-Olaireky, the traffic viewer (`olaireky_VERSION_ARCH.deb`, from its own
-project, https://github.com/wainohito/olaireky), is attached the same way,
-by hand, but has no command of its own: it comes with the set. An
-installed Olaireky is brought up to date with it, and a system updated
-from a version before 1.18.58+ja1 (`OLAIREKY_SINCE`) gets it added once.
-After that, one the user removed isn't put back: dpkg keeps no trace of a
-removed package without configuration files, so the version is the only
-record. The ISO installs it beside WhiteGate. It needs whitegated to show
+- `zacos9-update --olaireky`: Olaireky, the traffic viewer
+  (`olaireky_VERSION_ARCH.deb`, from its own project,
+  https://github.com/wainohito/olaireky), installed or brought up to date.
+  With `--login` it is the offer at login: no window unless Olaireky can
+  be installed.
+
+Olaireky also comes with the set: an installed Olaireky is brought up to
+date with it. A system updated from before 1.18.58+ja1 doesn't have it,
+because the update was made by the old Software Update, which didn't know
+it. The per-user setting `olaireky` (in ZacOS 9's settings file) covers
+that: it is `had` once Olaireky was seen installed and `offered` once the
+login offer was shown.
+
+- At login, `zacos9-update --whatsnew` runs `--olaireky --login` for a
+  user without Olaireky whose setting is empty. The window says that
+  Later leaves it to the next update. If the release can't be reached it
+  quits without a word, and asks at the next login.
+- The next ZacOS 9 update adds Olaireky unless the setting is `had`.
+- A user who removed Olaireky (`had`) doesn't get it back: dpkg keeps no
+  trace of a removed package without configuration files, so the setting
+  is the only record.
+
+The ISO installs it beside WhiteGate. It needs whitegated to show
 anything, and offers to install WhiteGate (`zacos9-update --whitegate`)
 when it is missing.
 

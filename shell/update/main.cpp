@@ -33,12 +33,18 @@ int main(int argc, char *argv[]) {
 	w.whitegateOnly = app.arguments().contains("--whitegate");
 	w.emulatorsOnly = !w.whitegateOnly && app.arguments().contains("--emulators");
 	w.inspectanOnly = !w.whitegateOnly && !w.emulatorsOnly && app.arguments().contains("--inspectan");
+	w.olairekyOnly = !w.whitegateOnly && !w.emulatorsOnly && !w.inspectanOnly &&
+		app.arguments().contains("--olaireky");
+	/* The login offer: shown only once it knows Olaireky can be installed. */
+	w.login = w.olairekyOnly && app.arguments().contains("--login");
 	if (app.arguments().contains("--background")) {
 		char v[16];
 		if (pl_setting("update-check", v, sizeof(v)) && strcmp(v, "never") == 0) {
 			return 0; /* Check daily is off */
 		}
 		w.background = true;
+	} else if (w.login) {
+		/* shown by showResults() */
 	} else {
 		w.show();
 		platinumSetFrameStyle(&w, FrameStyle::MovableModal);

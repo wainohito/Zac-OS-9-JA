@@ -12290,3 +12290,63 @@ msgstr "Apple Platinum..."
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "Builds Apple Platinum from your Mac OS 9 System Folder: the Platinum chrome and Pewter desktop, with your own Apple menu icon, icons and sounds."
 msgstr "Mac OS 9 のシステムフォルダから Apple Platinum を作ります。Platinum の枠と Pewter のデスクトップに、お使いのアップルメニューのアイコン、アイコン、サウンドを合わせます。"
+
+msgid "Looking for Olaireky…"
+msgstr "Olaireky を探しています…"
+
+msgid "Looking for the Olaireky traffic viewer in the newest release of ZacOS 9 JA."
+msgstr "ZacOS 9 JA の最新のリリースで、通信量を見る Olaireky を探しています。"
+
+msgid "the newest release has no Olaireky package for this computer"
+msgstr "最新のリリースに、このコンピュータ用の Olaireky のパッケージがありません"
+
+msgid "Olaireky %1 can be installed."
+msgstr "Olaireky %1 をインストールできます。"
+
+msgid "Olaireky, now part of ZacOS 9 JA, shows how much each app sends and receives over the network, from WhiteGate's record. It goes in the Applications folder."
+msgstr "ZacOS 9 JA に加わった Olaireky は、アプリケーションごとにネットワークで送ったり受け取ったりした量を、WhiteGate の記録から表示します。アプリケーションフォルダに入ります。"
+
+msgid " If you click Later, it comes with the next update of ZacOS 9."
+msgstr "「あとで」を選ぶと、次の ZacOS 9 のアップデートといっしょにインストールされます。"
+
+msgid "Olaireky %1 is available."
+msgstr "Olaireky %1 があります。"
+
+msgid "This computer has Olaireky %1."
+msgstr "このコンピュータの Olaireky は %1 です。"
+
+msgid "Olaireky is up to date."
+msgstr "Olaireky は最新です。"
+
+msgid "Olaireky %1 is the newest version."
+msgstr "Olaireky %1 が最新のバージョンです。"
+
+msgid "Olaireky couldn’t be found."
+msgstr "Olaireky が見つかりませんでした。"
+
+msgid "The newest release of ZacOS 9 JA has no Olaireky package."
+msgstr "ZacOS 9 JA の最新のリリースに Olaireky のパッケージがありません。"
+
+msgid "Downloading Olaireky %1"
+msgstr "Olaireky %1 をダウンロードしています"
+
+msgid "Olaireky %1 couldn’t be downloaded: %2."
+msgstr "Olaireky %1 をダウンロードできませんでした：%2。"
+
+msgid "The downloaded Olaireky package is damaged (its checksum doesn’t match). Nothing was installed."
+msgstr "ダウンロードした Olaireky のパッケージが壊れています（チェックサムが一致しません）。何もインストールしていません。"
+
+msgid "The downloaded file isn’t Olaireky %1. Nothing was installed."
+msgstr "ダウンロードしたファイルは Olaireky %1 ではありません。何もインストールしていません。"
+
+msgid "Installing Olaireky %1"
+msgstr "Olaireky %1 をインストールしています"
+
+msgid "Olaireky %1 couldn’t be installed"
+msgstr "Olaireky %1 をインストールできませんでした"
+
+msgid "Olaireky %1 is installed."
+msgstr "Olaireky %1 をインストールしました。"
+
+msgid "Open it from the Applications folder. It shows the traffic that WhiteGate, the firewall, has recorded."
+msgstr "アプリケーションフォルダから開いてください。ファイアウォールの WhiteGate が記録した通信を表示します。"

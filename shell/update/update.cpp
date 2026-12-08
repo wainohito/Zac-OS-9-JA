@@ -144,6 +144,18 @@ public:
 	}
 };
 
+/* The per-user "olaireky" setting (see olairekyMark in updatecheck.h). */
+static QString olairekySetting() {
+	char v[16];
+	return pl_setting("olaireky", v, sizeof(v)) ? QString::fromUtf8(v) : QString();
+}
+
+static void setOlairekySetting(const QString &mark) {
+	if (mark != olairekySetting()) {
+		pl_setting_set("olaireky", mark.isEmpty() ? nullptr : mark.toUtf8().constData());
+	}
+}
+
 void showWhatsNew(QWidget *parent, const QString &version, const QString &notes) {
 	NotesDialog::show(parent, tr9("What's New in ZacOS 9 %1").arg(version), notes, true);
 }
@@ -164,22 +176,30 @@ int whatsnewRun() {
 		seen = QString::fromUtf8(seenRead.readAll()).trimmed();
 		seenRead.close();
 	}
-	if (!whatsnewShouldShow(installed, seen)) {
-		return 0;
+	if (whatsnewShouldShow(installed, seen)) {
+		/* Record the version before showing the modal window: closing the
+		 * session with it open must not queue it again at every login. The
+		 * old code reopened the same still-open QFile for writing, which
+		 * always failed, so the seen file never advanced. */
+		QDir().mkpath(QFileInfo(whatsnewSeenFile()).absolutePath());
+		QFile seenWrite(whatsnewSeenFile());
+		if (seenWrite.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
+			seenWrite.write(installed.toUtf8());
+			seenWrite.close();
+		}
+		QFile notes(whatsnewNotesFile(installed));
+		if (notes.open(QIODevice::ReadOnly | QIODevice::Text)) {
+			showWhatsNew(nullptr, installed, QString::fromUtf8(notes.readAll()));
+		}
 	}
-	/* Record the version before showing the modal window: closing the
-	 * session with it open must not queue it again at every login. The
-	 * old code reopened the same still-open QFile for writing, which
-	 * always failed, so the seen file never advanced. */
-	QDir().mkpath(QFileInfo(whatsnewSeenFile()).absolutePath());
-	QFile seenWrite(whatsnewSeenFile());
-	if (seenWrite.open(QIODevice::WriteOnly | QIODevice::Text | QIODevice::Truncate)) {
-		seenWrite.write(installed.toUtf8());
-		seenWrite.close();
-	}
-	QFile notes(whatsnewNotesFile(installed));
-	if (notes.open(QIODevice::ReadOnly | QIODevice::Text)) {
-		showWhatsNew(nullptr, installed, QString::fromUtf8(notes.readAll()));
+	/* ZacOS 9 JA: a system updated from before Olaireky was part of it
+	 * doesn't have it (the update was made by the old Software Update).
+	 * Offer it once; the new Software Update checks that it can. */
+	const QString olHave = installedVersion("olaireky");
+	const QString mark = olairekySetting();
+	setOlairekySetting(olairekyMark(olHave, mark));
+	if (olairekyOffer(olHave, mark)) {
+		QProcess::startDetached(QCoreApplication::applicationFilePath(), { "--olaireky", "--login" });
 	}
 	return 0;
 }
@@ -344,6 +364,11 @@ void UpdateWindow::check() {
 			m_inspectanCurrent = false;
 			setText(tr9("Looking for Inspectan…"),
 				tr9("Looking for the Inspectan tamper check in the newest release of ZacOS 9 JA."));
+		} else if (olairekyOnly) {
+			m_olairekyHave = installedVersion("olaireky");
+			m_olairekyCurrent = false;
+			setText(tr9("Looking for Olaireky…"),
+				tr9("Looking for the Olaireky traffic viewer in the newest release of ZacOS 9 JA."));
 		} else {
 			setText(tr9("Looking for WhiteGate…"),
 				tr9("Looking for the WhiteGate firewall in the newest release of ZacOS 9 JA."));
@@ -417,6 +442,17 @@ void UpdateWindow::takeRelease(const Release &r) {
 			m_release.packages = r.inspectan;
 			m_release.version = r.inspectanVersion;
 		}
+	} else if (olairekyOnly) {
+		if (r.olaireky.url.isEmpty()) {
+			m_releaseError = tr9("the newest release has no Olaireky package for this computer");
+		} else if (!m_olairekyHave.isEmpty() &&
+				!versionNewer(r.olairekyVersion, m_olairekyHave)) {
+			m_olairekyCurrent = true;
+		} else {
+			m_release = r;
+			m_release.packages = { r.olaireky };
+			m_release.version = r.olairekyVersion;
+		}
 	} else if (emulatorsOnly) {
 		if (r.emulators.url.isEmpty()) {
 			/* No error text: showResults says it in a whole sentence. */
@@ -444,11 +480,12 @@ void UpdateWindow::takeRelease(const Release &r) {
 			m_release.packages.push_back(r.whitegate);
 		}
 		/* Olaireky comes along to bring an installed one up to date,
-		 * and once to a system from before it was part of ZacOS 9 JA;
-		 * after that, one the user removed isn't put back. */
+		 * and to a user who never had it (who said Later at login, or
+		 * wasn't asked); one the user removed isn't put back. */
 		const QString olHave = installedVersion("olaireky");
-		if (!r.olaireky.url.isEmpty() && versionNewer(r.olairekyVersion, olHave) &&
-				(!olHave.isEmpty() || versionNewer(OLAIREKY_SINCE, m_current))) {
+		const QString mark = olairekyMark(olHave, olairekySetting());
+		setOlairekySetting(mark);
+		if (!r.olaireky.url.isEmpty() && olairekyComesAlong(r.olairekyVersion, olHave, mark)) {
 			m_release.packages.push_back(r.olaireky);
 		}
 		/* So does an installed Inspectan, with its window if
@@ -806,6 +843,46 @@ void UpdateWindow::showResults() {
 		}
 		return;
 	}
+	if (olairekyOnly) {
+		if (login && !m_release.valid) {
+			qApp->quit(); /* nothing to offer now: ask again at the next login */
+			return;
+		}
+		if (m_release.valid) {
+			m_state = State::Available;
+			if (m_olairekyHave.isEmpty()) {
+				QString detail = tr9("Olaireky, now part of ZacOS 9 JA, shows how much each app sends "
+					"and receives over the network, from WhiteGate's record. It goes in the "
+					"Applications folder.");
+				if (login) {
+					detail += tr9(" If you click Later, it comes with the next update of ZacOS 9.");
+				}
+				setText(tr9("Olaireky %1 can be installed.").arg(m_release.version), detail);
+				setButtons("Install", "Later");
+			} else {
+				setText(tr9("Olaireky %1 is available.").arg(m_release.version),
+					tr9("This computer has Olaireky %1.").arg(m_olairekyHave));
+				setButtons("Update", "Later");
+			}
+			if (login) {
+				/* Asked once: Later leaves it to the next ZacOS 9 update. */
+				setOlairekySetting(QStringLiteral("offered"));
+				show();
+				platinumSetFrameStyle(this, FrameStyle::MovableModal);
+			}
+		} else if (m_olairekyCurrent) {
+			m_state = State::UpToDate;
+			setText(tr9("Olaireky is up to date."),
+				tr9("Olaireky %1 is the newest version.").arg(m_olairekyHave));
+			setButtons("OK", QString());
+		} else {
+			m_state = State::Failed;
+			setText(tr9("Olaireky couldn’t be found."), m_releaseError.isEmpty()
+				? tr9("The newest release of ZacOS 9 JA has no Olaireky package.") : m_releaseError);
+			setButtons("OK", QString());
+		}
+		return;
+	}
 	if (whitegateOnly) {
 		if (m_release.valid) {
 			m_state = State::Available;
@@ -945,6 +1022,7 @@ void UpdateWindow::downloadDeb() {
 	m_doing = emulatorsOnly ? tr9("Downloading Old Dog’s emulators")
 		: whitegateOnly ? tr9("Downloading WhiteGate %1").arg(m_release.version)
 		: inspectanOnly ? tr9("Downloading Inspectan %1").arg(m_release.version)
+		: olairekyOnly ? tr9("Downloading Olaireky %1").arg(m_release.version)
 		: tr9("Downloading ZacOS 9 %1 (%2 of %3)")
 		.arg(m_release.version).arg(m_debIndex + 1).arg(m_release.packages.size());
 	QNetworkRequest req{ QUrl(package.url) };
@@ -968,6 +1046,7 @@ void UpdateWindow::downloadDeb() {
 			failed((emulatorsOnly ? tr9("Old Dog’s emulators %1 couldn’t be downloaded: %2.")
 				: whitegateOnly ? tr9("WhiteGate %1 couldn’t be downloaded: %2.")
 				: inspectanOnly ? tr9("Inspectan %1 couldn’t be downloaded: %2.")
+				: olairekyOnly ? tr9("Olaireky %1 couldn’t be downloaded: %2.")
 				: tr9("ZacOS 9 %1 couldn’t be downloaded: %2.")).arg(m_release.version, reply->errorString()));
 			return;
 		}
@@ -980,6 +1059,8 @@ void UpdateWindow::downloadDeb() {
 				? tr9("The downloaded WhiteGate package is damaged (its checksum doesn’t match). Nothing was installed.")
 				: inspectanOnly
 				? tr9("The downloaded Inspectan package is damaged (its checksum doesn’t match). Nothing was installed.")
+				: olairekyOnly
+				? tr9("The downloaded Olaireky package is damaged (its checksum doesn’t match). Nothing was installed.")
 				: tr9("The downloaded ZacOS 9 package is damaged (its checksum doesn’t match). Nothing was installed."));
 			return;
 		}
@@ -1019,7 +1100,8 @@ void UpdateWindow::installDeb() {
 		}
 		if (code != 0 || pkg != (emulatorsOnly ? QStringLiteral("zacos9-emulators")
 					: whitegateOnly ? QStringLiteral("whitegate")
-					: inspectanOnly ? QStringLiteral("inspectan") : PACKAGE) ||
+					: inspectanOnly ? QStringLiteral("inspectan")
+					: olairekyOnly ? QStringLiteral("olaireky") : PACKAGE) ||
 				version != m_release.version) {
 			failed(emulatorsOnly
 				? tr9("The downloaded file isn’t Old Dog’s emulators. Nothing was installed.")
@@ -1027,12 +1109,15 @@ void UpdateWindow::installDeb() {
 				? tr9("The downloaded file isn’t WhiteGate %1. Nothing was installed.").arg(m_release.version)
 				: inspectanOnly
 				? tr9("The downloaded file isn’t Inspectan %1. Nothing was installed.").arg(m_release.version)
+				: olairekyOnly
+				? tr9("The downloaded file isn’t Olaireky %1. Nothing was installed.").arg(m_release.version)
 				: tr9("The downloaded file isn’t ZacOS 9 %1. Nothing was installed.").arg(m_release.version));
 			return;
 		}
 		m_doing = emulatorsOnly ? tr9("Installing Old Dog’s emulators")
 			: whitegateOnly ? tr9("Installing WhiteGate %1").arg(m_release.version)
 			: inspectanOnly ? tr9("Installing Inspectan %1").arg(m_release.version)
+			: olairekyOnly ? tr9("Installing Olaireky %1").arg(m_release.version)
 			: tr9("Installing ZacOS 9 %1").arg(m_release.version);
 		update();
 		QStringList args{ "install-deb" };
@@ -1042,6 +1127,7 @@ void UpdateWindow::installDeb() {
 				failed((emulatorsOnly ? tr9("Old Dog’s emulators couldn’t be installed")
 					: whitegateOnly ? tr9("WhiteGate %1 couldn’t be installed").arg(m_release.version)
 					: inspectanOnly ? tr9("Inspectan %1 couldn’t be installed").arg(m_release.version)
+					: olairekyOnly ? tr9("Olaireky %1 couldn’t be installed").arg(m_release.version)
 					: tr9("ZacOS 9 %1 couldn’t be installed").arg(m_release.version)) +
 					(m_procErr.isEmpty() ? QString(".") : ": " + m_procErr));
 				return;
@@ -1224,6 +1310,15 @@ void UpdateWindow::finished() {
 		m_zacosUpdated = false;
 		setText(tr9("Inspectan %1 is installed.").arg(m_release.version),
 			tr9("Start a scan, or change when it checks, in the Security control panel."));
+		setButtons("OK", QString());
+		return;
+	}
+	if (olairekyOnly) {
+		m_zacosUpdated = false;
+		setOlairekySetting(QStringLiteral("had"));
+		setText(tr9("Olaireky %1 is installed.").arg(m_release.version),
+			tr9("Open it from the Applications folder. It shows the traffic that WhiteGate, the "
+			"firewall, has recorded."));
 		setButtons("OK", QString());
 		return;
 	}

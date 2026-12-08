@@ -111,8 +111,16 @@ public:
 	 * its window) from the newest release, or bring it up to date,
 	 * nothing else (the Security control panel's tamper check). */
 	bool inspectanOnly = false;
+	/* zacos9-update --olaireky: install Olaireky, the traffic viewer, from
+	 * the newest release, or bring it up to date, nothing else. */
+	bool olairekyOnly = false;
+	/* --olaireky --login: the offer at login (from --whatsnew), to a user
+	 * who never had Olaireky. No window unless it can be installed. */
+	bool login = false;
 private:
-	bool singleOnly() const { return whitegateOnly || emulatorsOnly || inspectanOnly; }
+	bool singleOnly() const { return whitegateOnly || emulatorsOnly || inspectanOnly || olairekyOnly; }
+	QString m_olairekyHave;       /* the installed Olaireky, for --olaireky */
+	bool m_olairekyCurrent = false;  /* --olaireky: nothing newer to install */
 	QString m_inspectanHave;      /* the installed Inspectan, for --inspectan */
 	bool m_inspectanCurrent = false; /* --inspectan: nothing newer to install */
 	void check();
