@@ -1,5 +1,5 @@
 <html><head><meta charset="utf-8"><title>Security and WhiteGate</title>
-<meta name="description" content="Using the WhiteGate firewall: its questions, how it protects, ad and tracker blocking, allowing sharing and SSH, and turning it off when something goes wrong."></head>
+<meta name="description" content="Using the WhiteGate firewall: its questions, how it protects, ad and tracker blocking, seeing the traffic (Olaireky), allowing sharing and SSH, and turning it off when something goes wrong."></head>
 <body>
 <h1>Security and WhiteGate</h1>
 <p>ZacOS 9 JA comes with <b>WhiteGate</b>, a firewall. Only the apps you allow may use the network, and nothing outside reaches this computer unless you let it. The first time an app connects, WhiteGate asks you.</p>
@@ -41,6 +41,10 @@
 
 <h2>Blocking ads and trackers</h2>
 <p><b>Block ads and trackers</b> in the Security control panel refuses connections from any app to the ad and tracker sites on public filter lists (the AdGuard and uBlock kind). It is off at first. Choose the lists, and see what was blocked and how often, in the WhiteGate window's Ads and trackers tab. While it is on, WhiteGate downloads the lists from where they are published.</p>
+
+<h2>Seeing the traffic (Olaireky)</h2>
+<p><b>Olaireky</b>, in the Applications folder, shows which app sent and received how much, and with whom, over the last hour up to 30 days, as a list with small graphs. Switch its view from apps to the other ends to see how much went to each place. When you find traffic you don't recognise, change that app's permission in the WhiteGate window to stop it.</p>
+<p>WhiteGate records the traffic and keeps it on this computer. Olaireky only reads that record: it blocks nothing and sends nothing anywhere. Without WhiteGate, Olaireky offers to install it when it opens. Someone who isn't an administrator sees only the programs they ran.</p>
 
 <h2>File Sharing, Screen Sharing and SSH</h2>
 <p>Nothing that accepts connections from outside is allowed at first. To use one, change it in the WhiteGate window's <b>Open to others</b> tab, to "The local network only" for example, so you decide who can reach this computer and from where.</p>

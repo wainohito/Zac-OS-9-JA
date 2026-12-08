@@ -437,6 +437,7 @@
 {prefix}/share/zacos9/whatsnew/1.18.45.txt
 {prefix}/share/zacos9/whatsnew/1.18.46+ja1.txt
 {prefix}/share/zacos9/whatsnew/1.18.46+ja2.txt
+{prefix}/share/zacos9/whatsnew/1.18.58+ja1.txt
 {prefix}/share/zacos9/whatsnew/1.18.46.txt
 {prefix}/share/zacos9/whatsnew/1.18.47.txt
 {prefix}/share/zacos9/whatsnew/1.18.48.txt

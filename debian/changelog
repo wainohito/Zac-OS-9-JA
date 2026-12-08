@@ -1,3 +1,30 @@
+zacos9 (1.18.58+ja1) trixie; urgency=medium
+
+  * 本家の ZacOS 9 1.18.50〜1.18.58 を取り込む：Mac OS 9 の
+    「Starting up...」のパネルを写した起動画面（アピアランスのパターンや
+    壁紙を背景に）、アピアランスの「Apple Platinum...」（Mac OS 9 の
+    システムフォルダから Platinum の見た目を作る）、テーマのインストーラー
+    の Apple Platinum の説明、Silver Coat で Pewter のデスクトップも選ぶ、
+    LibreOffice・Inkscape・GIMP のファイルのダイアログを ZacOS のものに、
+    絵文字と記号のフォント（fonts-noto-color-emoji、fonts-symbola）、
+    アピアランスの反応の速さ、Old Dog の起動の確認、GitHub の API に
+    断られたときは github.com のリリースのページで確認する。
+  * 取り込んだ文言の日本語訳（Apple Platinum、アップデートが GitHub に
+    断られたとき）。プライバシーのヘルプにも github.com を見に行くことを書く。
+  * コントロールパネルのヒントの吹き出しを訳す（ボタンの文字と同じく、
+    出すときに訳を引く）。
+  * Olaireky（通信量の表示）を入れる：ISO で WhiteGate と並べて入れ、zacos9
+    の Recommends に加える。ソフトウェア・アップデートは、リリースに添えた
+    Olaireky を、入っていれば新しくし、1.18.58+ja1 より前からのアップデート
+    では一度だけ加える（削除したものは戻さない）。
+  * ソフトウェア・アップデート：github.com のリリースのページで確認すると
+    きも、WhiteGate、Inspectan、Olaireky を API のときと同じように選ぶ。
+  * リリースに WhiteGate 0.3.0 を添付（通信量の記録）。
+  * arm64 のパッケージも作る（GitHub Actions）。setos.efi は amd64 だけ。
+    Claris Emailer のセットアップは、その CPU のパッケージを取りにいく。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Tue, 08 Dec 2026 20:15:00 +0900
+
 zacos9 (1.18.46+ja2) trixie; urgency=medium
 
   * コントロールパネル「セキュリティ」の rootkit の枠を改ざん検知に：

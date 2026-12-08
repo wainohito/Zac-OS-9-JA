@@ -24,7 +24,7 @@ English: [README.en.md](README.en.md)（原文）
 ## ZacOS 9 JA について
 
 **ZacOS 9 JA** は、[ZacOS 9](https://github.com/chromasystemprofessional/Zac-OS-9)
-のリリース 1.18.46（2026 年 12 月）をもとに、日本語で使う人向けに改変した
+のリリース 1.18.58（2026 年 12 月）をもとに、日本語で使う人向けに改変した
 **独立したフォーク**です。ZacOS 9 プロジェクトとは関係がなく、公式版ではありません。
 ここでの変更に関する問題は、上流ではなくこのリポジトリに報告してください。
 
@@ -59,6 +59,10 @@ ZacOS 9 JA は**日本語での表示を最優先**にしています。その�
   ダウンロードの自動検査・スキャン・隔離を使えます。改ざん検知 Inspectan は、
   パッケージ管理の外で変わったプログラムやシステムのファイルを定期的に調べます
   （ISO から入れたときは、最初のログインで使うかを聞きます）。
+- **通信量の表示 Olaireky**：どのアプリが、どこと、どれだけ通信したかを、一覧と
+  小さなグラフで見られます（アプリケーションフォルダ）。記録は WhiteGate が取り、
+  このコンピュータの中だけに保存します。見慣れない通信を見つけて、WhiteGate で
+  止めるときの手がかりになります。
 - **フォント管理**：プログラムに見せるフォントを、通常・等幅に分けて太さごとに
   選べます。CJK の地域版や使わない太さを一覧から外せます。
 - **スクリブルで Markdown**：テキストエディタのスクリブルで、.md を書いて
@@ -210,11 +214,13 @@ ZacOS 9 はあなたを追跡しません。テレメトリ、アクセス解析
 ## 入手方法
 
 ZacOS 9 JA は、64 ビット PC（x86-64）か、その仮想マシンで動きます。入れ方は
-2 つあります。
+2 つあります。ARM の 64 ビット（arm64）のパッケージもあります（B の方法で入れます。
+ISO は x86-64 用だけです）。arm64 版は GitHub Actions で作ってテストしていますが、
+実機ではまだ確かめていません。
 
 ### A. インストール用 ISO から入れる（おすすめ）
 
-ISO が付いているリリース（現在は [1.18.46+ja2](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.46%2Bja2)）から
+ISO が付いているリリース（現在は [1.18.58+ja1](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.58%2Bja1)）から
 `zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
 公式インストーラ（netinst）に ZacOS 9 JA とファイアウォール WhiteGate を載せたもので、
 Debian 本体と Web ブラウザ（Firefox と Chromium。デスクトップにエイリアスが
@@ -253,8 +259,9 @@ ISO の作り方は `scripts/build-netinst-ja.sh` と `iso-netinst/` にあり�
 「ソフトウェアの選択」の**デスクトップ環境のチェックを外して**インストールした
 あと、[Releases の最新版](https://github.com/wainohito/Zac-OS-9-JA/releases/latest)
 から `zacos9_…_amd64.deb`、`zacos9-session_…_amd64.deb`、
-`zacos9-greeter_…_amd64.deb` の 3 つと、ファイアウォールの `whitegate_…_amd64.deb` を
-入れます（WhiteGate はインストールするとすぐに保護を始めます。SSH や共有は
+`zacos9-greeter_…_amd64.deb` の 3 つと、ファイアウォールの `whitegate_…_amd64.deb`、
+通信量の表示の `olaireky_…_amd64.deb` を入れます（arm64 では `_amd64` を `_arm64` に
+読みかえてください）（WhiteGate はインストールするとすぐに保護を始めます。SSH や共有は
 初めは許可していないので、ZacOS ヘルプの「セキュリティと WhiteGate」を参照してください）。
 改ざん検知の Inspectan は、コントロールパネル「セキュリティ」でオンにしたときに入ります。
 
@@ -263,7 +270,7 @@ sudo apt install curl
 mkdir zacos9-ja && cd zacos9-ja
 curl -s https://api.github.com/repos/wainohito/Zac-OS-9-JA/releases/latest \
   | grep -o 'https://[^"]*_amd64\.deb' | grep -v inspectan | xargs -n1 curl -LO
-sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb ./zacos9-greeter_*_amd64.deb ./whitegate_*_amd64.deb
+sudo apt install ./zacos9_*_amd64.deb ./zacos9-session_*_amd64.deb ./zacos9-greeter_*_amd64.deb ./whitegate_*_amd64.deb ./olaireky_*_amd64.deb
 sudo reboot
 ```
 
@@ -279,9 +286,9 @@ ZacOS のログイン画面を tty1 で起動するように設定します（�
 - **キーボード配列**：ZacOS の中ではコントロールパネル ▸ キーボードで選びます。
   ログイン画面とテキストコンソールの配列は `/etc/default/keyboard` の `XKBLAYOUT`
   （`sudo dpkg-reconfigure keyboard-configuration`）で決まります。
-- **クラシック Mac の実行（Old Dog）**：エミュレータは ZacOS 9 JA では配布していません。
-  必要なら上流の[最新リリース](https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest)
-  の `zacos9-emulators` を入れてください。
+- **クラシック Mac の実行（Old Dog）**：エミュレータ（SheepShaver と Basilisk II）は
+  初めは入っていません。Old Dog がエミュレータを見つけられないときに、ZacOS 9 JA の
+  リリースから入れるかを聞きます。
 - **Windows のプログラム（Windows インストーラ）**：Wine は入っていないので、使うときは
   `sudo apt install wine` で入れてください。
 - 詳しい使い方は、システムの中のヘルプメニュー ▸ ZacOS ヘルプ（日本語）の
