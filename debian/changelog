@@ -1,3 +1,17 @@
+zacos9 (1.18.58+ja2) trixie; urgency=medium
+
+  * Olaireky が、1.18.58+ja1 へのアップデートでは入らなかったのを直す
+    （アップデートをするのは古い版のソフトウェア・アップデートで、
+    Olaireky を知らなかった）。ログインのとき、Olaireky がなく、まだ
+    案内していなければ、一度だけインストールをたずねる（zacos9-update
+    --olaireky --login）。「あとで」なら次の ZacOS 9 のアップデートで
+    加える。一度入っていたものを削除した場合は戻さない。ユーザーごとの
+    設定 olaireky（had / offered）に記録する。
+  * ソフトウェア・アップデートに zacos9-update --olaireky（Olaireky だけを
+    入れる、新しくする）を加える。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Tue, 08 Dec 2026 22:30:00 +0900
+
 zacos9 (1.18.58+ja1) trixie; urgency=medium
 
   * 本家の ZacOS 9 1.18.50〜1.18.58 を取り込む：Mac OS 9 の
