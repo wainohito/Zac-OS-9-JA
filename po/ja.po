@@ -12231,3 +12231,62 @@ msgstr "%1に検査します。"
 
 msgid "Off: no checks on a schedule."
 msgstr "オフ：決まった日時の検査はしません。"
+
+msgid "%1, and the release page couldn’t be read"
+msgstr "%1。リリースのページも読めませんでした"
+
+msgid "%1, and the release page couldn’t be read either: %2"
+msgstr "%1。リリースのページも読めませんでした：%2"
+
+msgid "%1. %2"
+msgstr "%1。%2"
+
+msgid "A Mac OS 9 System Folder is needed. Put one in ~/Classic, or set Old Dog's startup disk first."
+msgstr "Mac OS 9 のシステムフォルダが必要です。~/Classic に置くか、先に Old Dog の起動ディスクを設定してください。"
+
+msgid "Apple Platinum"
+msgstr "Apple Platinum"
+
+msgid "Apple Platinum is not a theme file.\n\nIt is the appearance built into Mac OS 9; the Apple Platinum file\nin Appearance ▸ Theme Files is a stub with no artwork.\nZacOS's own Platinum is the built-in Silver Coat theme in\nAppearance ▸ Themes. For the Mac OS 9 desktop too, choose the\nPewter pattern in Appearance ▸ Desktop.\n\nA third-party Appearance theme or Kaleidoscope scheme (Hi-Tech,\nGizmo, DSG) has its own artwork and imports from its theme file."
+msgstr "Apple Platinum はテーマファイルではありません。\n\nMac OS 9 に組み込まれた見た目で、アピアランス ▸ テーマファイルの\nApple Platinum のファイルは、絵の入っていない空のファイルです。\nZacOS の Platinum は、アピアランス ▸ テーマにある組み込みの\nSilver Coat です。デスクトップも Mac OS 9 にするには、\nアピアランス ▸ デスクトップで Pewter のパターンを選んでください。\n\nほかの作者のアピアランスのテーマや Kaleidoscope のスキーム\n（Hi-Tech、Gizmo、DSG）は自分の絵を持っているので、\nそのテーマファイルから読み込めます。"
+
+msgid "Apple Platinum was built from your Mac OS 9 System Folder.\n\nIt uses Silver Coat's Platinum window chrome and the Pewter\ndesktop, with your own Apple menu icon, desktop icons, alert\nsounds and fonts.\n\nThe Apple menu icon and interface fonts appear after you log\nout and back in."
+msgstr "Mac OS 9 のシステムフォルダから Apple Platinum を作りました。\n\nウインドウの枠は Silver Coat の Platinum、デスクトップは Pewter で、\nアップルメニューのアイコン、デスクトップのアイコン、警告音、\nフォントは、お使いのシステムフォルダのものです。\n\nアップルメニューのアイコンと画面のフォントは、いったん\nログアウトしてログインし直すと変わります。"
+
+msgid "GitHub answered HTTP %1"
+msgstr "GitHub が HTTP %1 を返しました"
+
+msgid "GitHub is limiting this computer’s requests (HTTP %1); try again later"
+msgstr "GitHub がこのコンピュータからの問い合わせを制限しています（HTTP %1）。しばらくしてから、もう一度試してください"
+
+msgid "GitHub refused the request (HTTP %1); try again later"
+msgstr "GitHub に問い合わせを断られました（HTTP %1）。しばらくしてから、もう一度試してください"
+
+msgid "Old Dog's Mac OS 9 System Folder wasn't found.\n\nCopy it from Old Dog's disk now? Apple Platinum uses its Apple\nmenu icon, desktop icons and alert sounds; the disk is mounted\nread-only and may ask for an administrator's password."
+msgstr "Old Dog の Mac OS 9 のシステムフォルダが見つかりませんでした。\n\nいま Old Dog のディスクからコピーしますか？ Apple Platinum は、\nそのアップルメニューのアイコン、デスクトップのアイコン、警告音を\n使います。ディスクは読み出し専用でマウントします。管理者の\nパスワードを聞かれることがあります。"
+
+msgid "That folder has no usable System file: its resource fork is missing. Copy it out of Old Dog's disk first."
+msgstr "このフォルダには使える System ファイルがありません（リソースフォークがありません）。先に Old Dog のディスクからコピーしてください。"
+
+msgid "The System Folder supplied no usable Mac OS 9 artwork."
+msgstr "このシステムフォルダには、使える Mac OS 9 の絵がありませんでした。"
+
+msgid "ZacOS 9 %1 is available, but its packages couldn’t be listed"
+msgstr "ZacOS 9 %1 が出ていますが、そのパッケージの一覧を読めませんでした"
+
+msgid "ZacOS 9 %1 is available, but its packages couldn’t be listed: %2"
+msgstr "ZacOS 9 %1 が出ていますが、そのパッケージの一覧を読めませんでした：%2"
+
+msgid "its release feed couldn’t be read"
+msgstr "リリースの一覧（フィード）を読めませんでした"
+
+msgid "its release feed didn’t reach %1"
+msgstr "リリースの一覧（フィード）に %1 が見つかりませんでした"
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Apple Platinum..."
+msgstr "Apple Platinum..."
+
+#. Control panel label: looked up at draw time (zacos9_label)
+msgid "Builds Apple Platinum from your Mac OS 9 System Folder: the Platinum chrome and Pewter desktop, with your own Apple menu icon, icons and sounds."
+msgstr "Mac OS 9 のシステムフォルダから Apple Platinum を作ります。Platinum の枠と Pewter のデスクトップに、お使いのアップルメニューのアイコン、アイコン、サウンドを合わせます。"
