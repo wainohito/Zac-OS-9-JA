@@ -121,7 +121,8 @@ private:
 	 * release when the API refuses this computer (its hourly limit, or a
 	 * network that blocks api.github.com). `apiWhy` is what it said. */
 	void checkGitHubPage(const QString &apiWhy);
-	void checkGitHubAssets();
+	void checkGitHubAssets(const Release &feed);
+	void takeRelease(const Release &r);
 	/* The release repositories of installed extras the catalog still
 	 * offers, each once; empty means the official ZacOS Extras one. */
 	QStringList extraReleaseRepos() const;

@@ -34,6 +34,6 @@ popularity-contest popularity-contest/participate boolean false
 d-i preseed/early_command string mkdir -p /usr/lib/base-installer.d; cp /cdrom/preseed/zacos9-ja-base.sh /usr/lib/base-installer.d/99zacos9-ja; chmod 755 /usr/lib/base-installer.d/99zacos9-ja
 # With them, two web browsers from Debian, in Japanese (zacos9-desktop-places
 # puts both on the Desktop at the first login).
-d-i pkgsel/include string zacos9 zacos9-session zacos9-greeter whitegate firefox-esr firefox-esr-l10n-ja chromium chromium-l10n
+d-i pkgsel/include string zacos9 zacos9-session zacos9-greeter whitegate olaireky firefox-esr firefox-esr-l10n-ja chromium chromium-l10n
 # Then the repository goes again, and the Broadcom Wi-Fi driver where needed.
 d-i preseed/late_command string sh /cdrom/preseed/zacos9-ja-late.sh

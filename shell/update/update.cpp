@@ -395,59 +395,73 @@ void UpdateWindow::checkGitHub() {
 			}
 			m_releaseError = replyProblem(reply);
 		} else {
-			const Release r = parseRelease(reply->readAll(), debArchitecture());
-			const QString wgHave = installedVersion("whitegate");
-			if (inspectanOnly) {
-				if (r.inspectan.empty()) {
-					m_releaseError = tr9("the newest release has no Inspectan package for this computer");
-				} else if (!m_inspectanHave.isEmpty() &&
-						!versionNewer(r.inspectanVersion, m_inspectanHave)) {
-					m_inspectanCurrent = true;
-				} else {
-					m_release = r;
-					m_release.packages = r.inspectan;
-					m_release.version = r.inspectanVersion;
-				}
-			} else if (emulatorsOnly) {
-				if (r.emulators.url.isEmpty()) {
-					/* No error text: showResults says it in a whole sentence. */
-				} else {
-					m_release = r;
-					m_release.packages = { r.emulators };
-					m_release.version = r.emulatorsVersion;
-				}
-			} else if (whitegateOnly) {
-				if (r.whitegate.url.isEmpty()) {
-					m_releaseError = tr9("the newest release has no WhiteGate package for this computer");
-				} else {
-					m_release = r;
-					m_release.packages = { r.whitegate };
-					m_release.version = r.whitegateVersion;
-				}
-			} else if (!r.valid) {
-				m_releaseError = "the newest release has no ZacOS 9 package for this computer";
-			} else if (versionNewer(r.version, m_current)) {
-				m_release = r;
-				/* An installed WhiteGate comes along when the release has a
-				 * newer one; one the user removed isn't put back. */
-				if (!r.whitegate.url.isEmpty() && !wgHave.isEmpty() &&
-						versionNewer(r.whitegateVersion, wgHave)) {
-					m_release.packages.push_back(r.whitegate);
-				}
-				/* So does an installed Inspectan, with its window if
-				 * that is installed too. */
-				const QString inHave = installedVersion("inspectan");
-				if (!r.inspectan.empty() && !inHave.isEmpty() &&
-						versionNewer(r.inspectanVersion, inHave)) {
-					m_release.packages.push_back(r.inspectan[0]);
-					if (!installedVersion("inspectan-gui").isEmpty()) {
-						m_release.packages.push_back(r.inspectan[1]);
-					}
-				}
-			}
+			takeRelease(parseRelease(reply->readAll(), debArchitecture()));
 		}
 		checkDone();
 	});
+}
+
+/* What to install from the newest release `r`: the package asked for
+ * alone, or the set when it is newer than this system, with the packages
+ * that come along. The API's reply and github.com's page both end here. */
+void UpdateWindow::takeRelease(const Release &r) {
+	const QString wgHave = installedVersion("whitegate");
+	if (inspectanOnly) {
+		if (r.inspectan.empty()) {
+			m_releaseError = tr9("the newest release has no Inspectan package for this computer");
+		} else if (!m_inspectanHave.isEmpty() &&
+				!versionNewer(r.inspectanVersion, m_inspectanHave)) {
+			m_inspectanCurrent = true;
+		} else {
+			m_release = r;
+			m_release.packages = r.inspectan;
+			m_release.version = r.inspectanVersion;
+		}
+	} else if (emulatorsOnly) {
+		if (r.emulators.url.isEmpty()) {
+			/* No error text: showResults says it in a whole sentence. */
+		} else {
+			m_release = r;
+			m_release.packages = { r.emulators };
+			m_release.version = r.emulatorsVersion;
+		}
+	} else if (whitegateOnly) {
+		if (r.whitegate.url.isEmpty()) {
+			m_releaseError = tr9("the newest release has no WhiteGate package for this computer");
+		} else {
+			m_release = r;
+			m_release.packages = { r.whitegate };
+			m_release.version = r.whitegateVersion;
+		}
+	} else if (!r.valid) {
+		m_releaseError = "the newest release has no ZacOS 9 package for this computer";
+	} else if (versionNewer(r.version, m_current)) {
+		m_release = r;
+		/* An installed WhiteGate comes along when the release has a
+		 * newer one; one the user removed isn't put back. */
+		if (!r.whitegate.url.isEmpty() && !wgHave.isEmpty() &&
+				versionNewer(r.whitegateVersion, wgHave)) {
+			m_release.packages.push_back(r.whitegate);
+		}
+		/* Olaireky comes along to bring an installed one up to date,
+		 * and once to a system from before it was part of ZacOS 9 JA;
+		 * after that, one the user removed isn't put back. */
+		const QString olHave = installedVersion("olaireky");
+		if (!r.olaireky.url.isEmpty() && versionNewer(r.olairekyVersion, olHave) &&
+				(!olHave.isEmpty() || versionNewer(OLAIREKY_SINCE, m_current))) {
+			m_release.packages.push_back(r.olaireky);
+		}
+		/* So does an installed Inspectan, with its window if
+		 * that is installed too. */
+		const QString inHave = installedVersion("inspectan");
+		if (!r.inspectan.empty() && !inHave.isEmpty() &&
+				versionNewer(r.inspectanVersion, inHave)) {
+			m_release.packages.push_back(r.inspectan[0]);
+			if (!installedVersion("inspectan-gui").isEmpty()) {
+				m_release.packages.push_back(r.inspectan[1]);
+			}
+		}
+	}
 }
 
 /* The same check through github.com, which has no API quota: the
@@ -478,23 +492,23 @@ void UpdateWindow::checkGitHubPage(const QString &apiWhy) {
 			return;
 		}
 		/* The feed is the same list, newest first: when it has nothing
-		 * newer, "up to date" is a real answer, not a failed check. */
-		if (versionNewer(r.version, m_current)) {
-			m_release = r;
-			checkGitHubAssets();
+		 * newer, "up to date" is a real answer, not a failed check. A
+		 * package asked for alone has its own version: always look. */
+		if (singleOnly() || versionNewer(r.version, m_current)) {
+			checkGitHubAssets(r);
 			return;
 		}
 		checkDone();
 	});
 }
 
-void UpdateWindow::checkGitHubAssets() {
-	QNetworkRequest req{ QUrl(updateAssetsUrl(m_release.tag)) };
+void UpdateWindow::checkGitHubAssets(const Release &feed) {
+	QNetworkRequest req{ QUrl(updateAssetsUrl(feed.tag)) };
 	req.setRawHeader("User-Agent", "zacos9-update");
 	req.setTransferTimeout(20000);
 	m_reply = m_net.get(req);
 	QNetworkReply *reply = m_reply;
-	connect(reply, &QNetworkReply::finished, this, [this, reply] {
+	connect(reply, &QNetworkReply::finished, this, [this, reply, feed] {
 		reply->deleteLater();
 		if (m_reply != reply) {
 			return; /* cancelled */
@@ -502,23 +516,31 @@ void UpdateWindow::checkGitHubAssets() {
 		m_reply = nullptr;
 		if (reply->error() != QNetworkReply::NoError) {
 			m_releaseError = tr9("ZacOS 9 %1 is available, but its packages couldn’t be listed: %2")
-				.arg(m_release.version, replyProblem(reply));
-			m_release = Release();
+				.arg(feed.version, replyProblem(reply));
 			checkDone();
 			return;
 		}
-		m_release.packages = parseReleaseAssets(reply->readAll(), debArchitecture());
-		if (m_release.packages.empty()) {
+		Release page = parseReleasePage(reply->readAll(), debArchitecture());
+		if (!singleOnly() && !page.valid) {
 			m_releaseError = tr9("ZacOS 9 %1 is available, but its packages couldn’t be listed")
-				.arg(m_release.version);
-			m_release = Release();
+				.arg(feed.version);
+			checkDone();
+			return;
+		}
+		page.version = feed.version;
+		page.tag = feed.tag;
+		page.name = feed.name;
+		page.notes = feed.notes;
+		/* The same choice as from the API's reply, packages that come
+		 * along included. */
+		takeRelease(page);
+		if (m_release.packages.empty()) {
 			checkDone();
 			return;
 		}
 		/* SHA256SUMS is a convenience: without it the download still
 		 * checks that the .deb is the catalog's package and version. */
-		const QString tag = m_release.tag;
-		QNetworkRequest sumsReq{ QUrl(updateSumsUrl(tag)) };
+		QNetworkRequest sumsReq{ QUrl(updateSumsUrl(feed.tag)) };
 		sumsReq.setRawHeader("User-Agent", "zacos9-update");
 		sumsReq.setTransferTimeout(20000);
 		m_reply = m_net.get(sumsReq);

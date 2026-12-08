@@ -60,6 +60,12 @@ struct Release {
 	 * Inspectan up to date, or installs it alone (zacos9-update --inspectan). */
 	std::vector<ReleasePackage> inspectan;
 	QString inspectanVersion;
+	/* ZacOS 9 JA: Olaireky, the traffic viewer (olaireky_<version>_<arch>.deb,
+	 * from its own repository, wainohito/olaireky). Not part of the set:
+	 * Software Update brings an installed Olaireky up to date, and adds it
+	 * once, when it updates a system from before OLAIREKY_SINCE. */
+	ReleasePackage olaireky;
+	QString olairekyVersion;
 	bool valid = false;
 };
 
@@ -77,6 +83,14 @@ Release parseReleaseAtom(const QByteArray &xml);
  * API would name for this architecture, in parseRelease()'s order, with
  * their download URLs. Empty if the page names no zacos9 package. */
 std::vector<ReleasePackage> parseReleaseAssets(const QByteArray &html, const QString &arch);
+/* The same page as a whole release: the set as above, and the packages
+ * attached apart from it (WhiteGate, Inspectan, Olaireky, the emulators).
+ * It has no version, tag or notes; those come from the feed. */
+Release parseReleasePage(const QByteArray &html, const QString &arch);
+/* ZacOS 9 JA: the first version that has Olaireky. Updating a system from
+ * an older version adds it; later updates only bring it up to date, so
+ * one the user removed isn't put back. */
+inline constexpr const char *OLAIREKY_SINCE = "1.18.58+ja1";
 /* A release's SHA256SUMS ("hash  name" lines): the hash for `name`, in
  * lower case, or empty. */
 QString releaseSha256(const QByteArray &sums, const QString &name);

@@ -213,7 +213,7 @@ Depends: ${shlibs:Depends},
          gnupg,
          os-prober,
          plymouth
-Recommends: balena-etcher, whitegate,
+Recommends: balena-etcher, whitegate, olaireky,
             zacos9-claris-emailer
 Suggests: zacos9-emulators
 Description: ZacOS 9 desktop and system integration

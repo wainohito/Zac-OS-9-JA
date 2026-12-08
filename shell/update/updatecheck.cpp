@@ -95,38 +95,29 @@ Release parseRelease(const QByteArray &json, const QString &arch) {
 			break;
 		}
 	}
-	for (const QJsonValue &v : o.value("assets").toArray()) {
-		const QJsonObject a = v.toObject();
-		const QString name = a.value("name").toString();
-		const QString url = a.value("browser_download_url").toString();
-		if (!name.startsWith("whitegate_") || !name.endsWith(suffix) || !url.startsWith("https://")) {
-			continue;
+	/* A package attached apart from the set: the first one for this
+	 * architecture, over https, with its version from the file name. */
+	const auto single = [&o, &suffix](const QString &prefix, ReleasePackage &package, QString &version) {
+		for (const QJsonValue &v : o.value("assets").toArray()) {
+			const QJsonObject a = v.toObject();
+			const QString name = a.value("name").toString();
+			const QString url = a.value("browser_download_url").toString();
+			if (!name.startsWith(prefix) || !name.endsWith(suffix) || !url.startsWith("https://")) {
+				continue;
+			}
+			package.name = name;
+			package.url = url;
+			const QString digest = a.value("digest").toString();
+			if (digest.startsWith("sha256:")) {
+				package.sha256 = digest.mid(7).toLower();
+			}
+			version = name.section('_', 1, 1);
+			break;
 		}
-		r.whitegate.name = name;
-		r.whitegate.url = url;
-		const QString digest = a.value("digest").toString();
-		if (digest.startsWith("sha256:")) {
-			r.whitegate.sha256 = digest.mid(7).toLower();
-		}
-		r.whitegateVersion = name.section('_', 1, 1);
-		break;
-	}
-	for (const QJsonValue &v : o.value("assets").toArray()) {
-		const QJsonObject a = v.toObject();
-		const QString name = a.value("name").toString();
-		const QString url = a.value("browser_download_url").toString();
-		if (!name.startsWith("zacos9-emulators_") || !name.endsWith(suffix) || !url.startsWith("https://")) {
-			continue;
-		}
-		r.emulators.name = name;
-		r.emulators.url = url;
-		const QString digest = a.value("digest").toString();
-		if (digest.startsWith("sha256:")) {
-			r.emulators.sha256 = digest.mid(7).toLower();
-		}
-		r.emulatorsVersion = name.section('_', 1, 1);
-		break;
-	}
+	};
+	single("whitegate_", r.whitegate, r.whitegateVersion);
+	single("zacos9-emulators_", r.emulators, r.emulatorsVersion);
+	single("olaireky_", r.olaireky, r.olairekyVersion);
 	/* Inspectan, then its window of the same version. */
 	const auto asset = [&o](const QString &name) {
 		ReleasePackage package;
@@ -245,7 +236,7 @@ Release parseReleaseAtom(const QByteArray &xml) {
 	return r;
 }
 
-std::vector<ReleasePackage> parseReleaseAssets(const QByteArray &html, const QString &arch) {
+Release parseReleasePage(const QByteArray &html, const QString &arch) {
 	/* The page links every asset as /OWNER/REPO/releases/download/TAG/NAME.
 	 * Turning those into the API's shape lets parseRelease() do the
 	 * filtering and ordering, so both sources agree on a release. */
@@ -264,7 +255,15 @@ std::vector<ReleasePackage> parseReleaseAssets(const QByteArray &html, const QSt
 	QJsonObject root;
 	root.insert("tag_name", "v0.0.0"); /* parseRelease checks its shape, not this */
 	root.insert("assets", assets);
-	const Release release = parseRelease(QJsonDocument(root).toJson(), arch);
+	Release release = parseRelease(QJsonDocument(root).toJson(), arch);
+	release.version.clear();
+	release.tag.clear();
+	release.name.clear();
+	return release;
+}
+
+std::vector<ReleasePackage> parseReleaseAssets(const QByteArray &html, const QString &arch) {
+	const Release release = parseReleasePage(html, arch);
 	return release.valid ? release.packages : std::vector<ReleasePackage>{};
 }
 

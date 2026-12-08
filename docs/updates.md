@@ -122,7 +122,7 @@ choice, as it would be on Debian.
 
 ## One package alone (ZacOS 9 JA)
 
-Two packages are attached to a ZacOS 9 JA release apart from the set and
+These packages are attached to a ZacOS 9 JA release apart from the set and
 installed only when asked for, through the same check, download, checksum
 and `zacos9-appstore-helper install-deb` steps:
 
@@ -142,6 +142,21 @@ and `zacos9-appstore-helper install-deb` steps:
   the release). `zacos9-classic` runs it when it finds neither SheepShaver
   nor Basilisk II. The file name has "." where the package version has
   "~", and the downloaded package's version is compared that way.
+
+Olaireky, the traffic viewer (`olaireky_VERSION_ARCH.deb`, from its own
+project, https://github.com/wainohito/olaireky), is attached the same way,
+by hand, but has no command of its own: it comes with the set. An
+installed Olaireky is brought up to date with it, and a system updated
+from a version before 1.18.58+ja1 (`OLAIREKY_SINCE`) gets it added once.
+After that, one the user removed isn't put back: dpkg keeps no trace of a
+removed package without configuration files, so the version is the only
+record. The ISO installs it beside WhiteGate. It needs whitegated to show
+anything, and offers to install WhiteGate (`zacos9-update --whitegate`)
+when it is missing.
+
+When github.com's release page stands in for the API, the same packages
+come along (`parseReleasePage()`), and their checksums come from the
+release's `SHA256SUMS`: list the packages attached by hand there too.
 
 ## Updating from the installer
 

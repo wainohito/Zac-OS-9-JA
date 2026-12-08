@@ -78,6 +78,18 @@ int main(int argc, char *argv[]) {
 		{"name":"whitegate_0.1.1_amd64.deb","browser_download_url":"http://example.com/whitegate_0.1.1_amd64.deb"}]})",
 		"amd64").whitegate.url.isEmpty(), "WhiteGate only over https");
 
+	/* ZacOS 9 JA: Olaireky, also apart from the set; not its GNUstep window. */
+	const Release ol = parseRelease(R"({"tag_name":"v1.18.58+ja1","assets":[
+		{"name":"zacos9_1.18.58+ja1_amd64.deb","browser_download_url":"https://example.com/zacos9_1.18.58+ja1_amd64.deb"},
+		{"name":"olaireky-gnustep_0.1.2_amd64.deb","browser_download_url":"https://example.com/olaireky-gnustep_0.1.2_amd64.deb"},
+		{"name":"olaireky_0.1.2_arm64.deb","browser_download_url":"https://example.com/olaireky_0.1.2_arm64.deb"},
+		{"name":"olaireky_0.1.2_amd64.deb","digest":"sha256:F00D",
+		 "browser_download_url":"https://example.com/olaireky_0.1.2_amd64.deb"}]})", "amd64");
+	check(ol.valid && ol.packages.size() == 1, "Olaireky isn't one of the release's set");
+	check(ol.olaireky.name == "olaireky_0.1.2_amd64.deb" && ol.olairekyVersion == "0.1.2" &&
+		ol.olaireky.sha256 == "f00d", "Olaireky for this architecture is kept, with its version and digest");
+	check(r.olaireky.url.isEmpty() && r.olairekyVersion.isEmpty(), "no Olaireky package: none kept");
+
 	/* ZacOS 9 JA: Inspectan and its window, a pair of the same version. */
 	const Release in = parseRelease(R"({"tag_name":"v1.18.47+ja1","assets":[
 		{"name":"zacos9_1.18.47+ja1_amd64.deb","browser_download_url":"https://example.com/zacos9_1.18.47+ja1_amd64.deb"},
@@ -199,6 +211,15 @@ int main(int argc, char *argv[]) {
 		"https://github.com/o/r/releases/download/v0.2.0/zacos9_0.2.0_amd64.deb",
 		"each asset keeps its own download URL");
 	check(parseReleaseAssets(ASSETS, "i386").empty(), "no package for this architecture: none");
+	const Release page = parseReleasePage(
+		R"(<a href="/o/r/releases/download/v1/zacos9_1_amd64.deb">)"
+		R"(<a href="/o/r/releases/download/v1/whitegate_0.3.0_amd64.deb">)"
+		R"(<a href="/o/r/releases/download/v1/olaireky_0.1.2_amd64.deb">)", "amd64");
+	check(page.valid && page.packages.size() == 1 && page.whitegateVersion == "0.3.0" &&
+		page.olairekyVersion == "0.1.2" && page.olaireky.url ==
+		"https://github.com/o/r/releases/download/v1/olaireky_0.1.2_amd64.deb",
+		"the release page also gives the packages attached apart from the set");
+	check(page.version.isEmpty() && page.tag.isEmpty(), "the page's release has no version of its own");
 	check(parseReleaseAssets(R"(<a href="/o/r/releases/download/v1/zacos9-session_1_amd64.deb">)", "amd64").empty(),
 		"a page without the metapackage is not a release to install");
 

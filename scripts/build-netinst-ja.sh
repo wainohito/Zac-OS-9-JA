@@ -10,7 +10,9 @@
 # Needs xorriso, wget and gpgv (Debian's keyring), and the ZacOS 9 JA
 # packages of this version in build/packages (scripts/build-debs.sh), with
 # the WhiteGate firewall's package beside them (whitegate_*_amd64.deb, from
-# its own repository, wainohito/whitegate; the newest one is used). The
+# its own repository, wainohito/whitegate; the newest one is used), and
+# Olaireky's, the traffic viewer (olaireky_*_amd64.deb, from
+# wainohito/olaireky; the newest one too). The
 # Debian image is downloaded once into build/netinst and checked against
 # Debian's signed SHA256SUMS. ZACOS9_NETINST_URL picks another Debian release
 # folder (default: the current one).
@@ -32,7 +34,9 @@ for d in $debs; do
 done
 whitegate=$(cd build/packages && ls whitegate_*_amd64.deb 2>/dev/null | sort -V | tail -n 1)
 [ -n "$whitegate" ] || { echo "build-netinst-ja.sh: build/packages/whitegate_*_amd64.deb is missing (WhiteGate is built in its own repository)" >&2; exit 2; }
-debs="$debs $whitegate"
+olaireky=$(cd build/packages && ls olaireky_*_amd64.deb 2>/dev/null | sort -V | tail -n 1)
+[ -n "$olaireky" ] || { echo "build-netinst-ja.sh: build/packages/olaireky_*_amd64.deb is missing (Olaireky is built in its own repository)" >&2; exit 2; }
+debs="$debs $whitegate $olaireky"
 
 # Debian's netinst image, checked.
 url=${ZACOS9_NETINST_URL:-https://cdimage.debian.org/debian-cd/current/amd64/iso-cd}
