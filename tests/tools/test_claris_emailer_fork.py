@@ -229,14 +229,14 @@ assert (root / ".github" / "workflows" / "claris-emailer.yml").is_file(), \
 
 installer = root / "tools" / "claris-emailer" / "install-claris-emailer.sh"
 installer_text = installer.read_text()
-for expected in ("CE_FORK_URL", "zacos9-claris-emailer_amd64.deb",
+for expected in ("CE_FORK_URL", "zacos9-claris-emailer_$CE_ARCH.deb",
                  "download_fork_deb", "sha256sum -c"):
     assert expected in installer_text, \
         f"the Claris Emailer setup is missing {expected}"
 
 release = (root / ".github" / "workflows" / "debian.yml").read_text()
 for expected in ("Build the Claris Emailer package",
-                 "zacos9-claris-emailer_amd64.deb",
+                 "zacos9-claris-emailer_${arch}.deb",
                  "ci-artifacts/zacos9-claris-emailer_*.deb"):
     assert expected in release, \
         f"the release workflow is missing {expected}"

@@ -45,7 +45,10 @@ install_fork_deb() {
 
 # The release workflow publishes the package under a stable name next to
 # SHA256SUMS.  Use it when there is no local fork or .deb.
-CE_FORK_URL=${CE_FORK_URL:-https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest/download/zacos9-claris-emailer_amd64.deb}
+# The package is per architecture; a release without one for this computer
+# makes the download fail, and the setup goes on without the edition.
+CE_ARCH=$(dpkg --print-architecture 2>/dev/null || echo amd64)
+CE_FORK_URL=${CE_FORK_URL:-https://github.com/chromasystemprofessional/Zac-OS-9/releases/latest/download/zacos9-claris-emailer_$CE_ARCH.deb}
 FORK_DEB=
 
 download_file() {
@@ -63,7 +66,7 @@ download_file() {
 download_fork_deb() {
     [ -n "$CE_FORK_URL" ] || return 1
     mkdir -p "$CACHE"
-    deb=$CACHE/zacos9-claris-emailer_amd64.deb
+    deb=$CACHE/zacos9-claris-emailer_$CE_ARCH.deb
     sums=$CACHE/SHA256SUMS
     check=$CACHE/.claris-emailer-check
     say "Downloading the Claris Emailer edition..."
@@ -74,7 +77,7 @@ download_fork_deb() {
         return 1
     fi
     if ! (cd "$CACHE" &&
-          grep ' zacos9-claris-emailer_amd64.deb$' "$sums" > "$check" &&
+          grep " zacos9-claris-emailer_$CE_ARCH.deb\$" "$sums" > "$check" &&
           sha256sum -c "$check" >/dev/null 2>&1); then
         say "The downloaded package failed its checksum."
         rm -f "$deb" "$sums" "$check"

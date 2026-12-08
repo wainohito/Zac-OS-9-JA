@@ -9,6 +9,8 @@ build (/usr/local) and the package (/usr, /etc) give the same list.
     test_installed_files.py BUILDDIR BASELINE --update  write the list
 """
 import json
+import platform
+import re
 import os
 import shutil
 import subprocess
@@ -30,7 +32,16 @@ if not sysconfdir.startswith("/"):
     sysconfdir = f"{prefix}/{sysconfdir}"
 
 
+# The multiarch folder (lib/x86_64-linux-gnu, lib/aarch64-linux-gnu) is the
+# same entry on every architecture.
+MULTIARCH = re.compile(r"^\{prefix\}/lib/[a-z0-9_]+-linux-gnu[a-z]*/")
+
+
 def relative(path):
+    return MULTIARCH.sub("{prefix}/lib/{multiarch}/", _relative(path))
+
+
+def _relative(path):
     if path.startswith(sysconfdir + "/"):
         return "{sysconfdir}" + path[len(sysconfdir):]
     if path.startswith(prefix + "/"):
@@ -58,6 +69,9 @@ def cargo_available():
 if options.get("afterdark") == "disabled" or (
         options.get("afterdark") == "auto" and not cargo_available()):
     expected = [path for path in expected if not path.endswith("/zacos9-afterdark")]
+# setos.efi is built on x86-64 only, with gnu-efi (hardware/meson.build).
+if platform.machine() != "x86_64" or not Path("/usr/lib/crt0-efi-x86_64.o").exists():
+    expected = [path for path in expected if not path.endswith("/setos.efi")]
 gone = sorted(set(expected) - set(installed))
 new = sorted(set(installed) - set(expected))
 for path in gone:

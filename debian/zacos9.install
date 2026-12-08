@@ -16,7 +16,6 @@ usr/lib/systemd/system/zacos9-boot-handoff.service
 usr/lib/systemd/system/zacos9-parade.service
 usr/lib/systemd/user/zacos9-update-check.service
 usr/lib/systemd/user/zacos9-update-check.timer
-usr/lib/zacos9/setos.efi
 usr/libexec/zacos9/zacos9-appstore-helper
 usr/libexec/zacos9/zacos9-appstyle
 usr/libexec/zacos9/zacos9-boot-handoff

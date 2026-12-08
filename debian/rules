@@ -1,5 +1,7 @@
 #!/usr/bin/make -f
 
+include /usr/share/dpkg/architecture.mk
+
 %:
 	dh $@ --buildsystem=meson
 
@@ -11,6 +13,14 @@ override_dh_auto_configure:
 
 override_dh_auto_test:
 	dh_auto_test --no-parallel
+
+# setos.efi (the dual-GPU MacBook Pro helper) is built for x86-64 only,
+# where gnu-efi is a build dependency.
+override_dh_install:
+	dh_install
+ifeq ($(DEB_HOST_ARCH),amd64)
+	dh_install -pzacos9 usr/lib/zacos9/setos.efi
+endif
 
 # zacos9-boot-handoff.service is started on demand by
 # zacos9-boot-handoff quit, and zacos9-gpe-guard.service by its timer:
