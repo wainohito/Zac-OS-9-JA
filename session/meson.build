@@ -2,6 +2,13 @@
 # Shut-down doesn't wait 90 s for a document portal that won't stop.
 install_data('xdg-document-portal-zacos9.conf', rename: 'zacos9.conf',
   install_dir: get_option('prefix') / 'lib' / 'systemd' / 'user' / 'xdg-document-portal.service.d')
+# ZacOS 9 JA: no service holds up shut-down or log-out for more than 15 s.
+install_data('systemd-timeout-zacos9.conf', rename: 'zacos9-timeout.conf',
+  install_dir: get_option('prefix') / 'lib' / 'systemd' / 'system.conf.d')
+# The user manager's copy is made in the build tree, so that it is a file
+# of its own to meson (introspect --installed lists one place per file).
+import('fs').copyfile('systemd-timeout-zacos9.conf', 'zacos9-timeout.conf', install: true,
+  install_dir: get_option('prefix') / 'lib' / 'systemd' / 'user.conf.d')
 install_data('zacos9-session', install_dir: get_option('bindir'),
   install_mode: 'rwxr-xr-x')
 install_data('zacos9.desktop',

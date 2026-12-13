@@ -82,6 +82,8 @@ usr/lib/systemd/system/zacos9-memory-reserve.service
 usr/lib/systemd/system/zacos9-ramdisk.service
 usr/lib/systemd/system/zacos9-wakealarm.service
 usr/lib/systemd/user/xdg-document-portal.service.d/zacos9.conf
+usr/lib/systemd/system.conf.d/zacos9-timeout.conf
+usr/lib/systemd/user.conf.d/zacos9-timeout.conf
 usr/lib/systemd/user/zacos9-hdmi-watchdog.service
 usr/lib/*/gtk-3.0/modules/libzacos9-appmenu.so
 usr/lib/*/qt6/plugins/styles/zacos9style.so

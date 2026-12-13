@@ -503,3 +503,5 @@
 {sysconfdir}/xdg/autostart/zacos9-classic-bridge.desktop
 {sysconfdir}/xdg/autostart/zacos9-tamper-offer.desktop
 {sysconfdir}/xdg/autostart/zacos9-whatsnew.desktop
+{prefix}/lib/systemd/system.conf.d/zacos9-timeout.conf
+{prefix}/lib/systemd/user.conf.d/zacos9-timeout.conf
