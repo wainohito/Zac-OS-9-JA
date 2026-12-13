@@ -154,6 +154,22 @@ static const Text &wrapped(const Item &item, Item::WrappedLabel &cache, int ink,
 	if (!cache.text || cache.width != ink) {
 		const QStringList parts = wrapName(item.visibleName(), ink,
 			[&](const QString &s) { return item.renderString(s, 100000).inkWidth(); });
+		cache.width = ink;
+		/* ZacOS 9 JA: a name that would leave one character alone on its
+		 * second line (アピアラン／ス) is set tighter onto one line instead,
+		 * if letter-spacing alone is enough (text_render_fit's steps at full
+		 * size); never smaller. */
+		if (parts.size() == 2 && item.fontFile.isEmpty() &&
+				QTextBoundaryFinder(QTextBoundaryFinder::Grapheme, parts.at(1)).toNextBoundary() ==
+					parts.at(1).size()) {
+			Text one;
+			one.t = text_render_fit(item.visibleName().toUtf8().constData(), ink, item.nameFont());
+			if (one.t && one.t->fit_scale == 1.0 && one.inkWidth() <= ink) {
+				cache.lines = 1;
+				cache.text = std::make_unique<Text>(std::move(one));
+				return *cache.text;
+			}
+		}
 		std::vector<Text> lines;
 		for (const QString &part : parts) {
 			lines.push_back(item.renderString(part, 100000));
