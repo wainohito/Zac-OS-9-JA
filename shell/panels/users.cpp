@@ -488,9 +488,9 @@ void UsersPanel::paintEvent(QPaintEvent *) {
 		panelText(c, a->locked ? "Can't log in." : "Home folder: " + a->home, x, y + 40, PL_FONT_VIEWS);
 		QString homeState;
 		if (!a->locked && a->homeState == "pending") {
-			homeState = "Moving to " + homeDiskName(a->homeMount) + " at next start-up.";
+			homeState = tr9("Moving to %1 at next start-up.").arg(homeDiskName(a->homeMount));
 		} else if (!a->locked && a->homeState == "active") {
-			homeState = "On " + homeDiskName(a->homeMount) + ".";
+			homeState = tr9("On %1.").arg(homeDiskName(a->homeMount));
 		} else if (!a->locked && a->homeState == "failed") {
 			homeState = "The last move failed; open Home Folder….";
 		}
@@ -1144,7 +1144,7 @@ QString HomeFolderWindow::state() const {
 QStringList HomeFolderWindow::disks() const {
 	QStringList rows;
 	for (const HomeDisk &disk : d->disks) {
-		rows << disk.name + " — " + homeSizeText(disk.free) + " free, " + disk.type;
+		rows << tr9("%1 — %2 free, %3").arg(disk.name, homeSizeText(disk.free), disk.type);
 	}
 	return rows;
 }
@@ -1189,7 +1189,7 @@ void HomeFolderWindow::load() {
 		d->disks = homeDisks();
 		QStringList rows;
 		for (const HomeDisk &disk : d->disks) {
-			rows << disk.name + " — " + homeSizeText(disk.free) + " free, " + disk.type;
+			rows << tr9("%1 — %2 free, %3").arg(disk.name, homeSizeText(disk.free), disk.type);
 		}
 		d->list.setItems(rows);
 		d->list.state.selected = d->disks.isEmpty() ? -1 : 0;
@@ -1209,11 +1209,11 @@ QStringList HomeFolderWindow::statusLines() const {
 		lines << d->helperError;
 	} else if (d->state == "pending") {
 		lines << "Move scheduled for the next start-up.";
-		lines << "To: " + homeDiskName(d->mount) + " (" + d->mount + ")";
+		lines << tr9("To: %1 (%2)").arg(homeDiskName(d->mount), d->mount);
 		lines << "Restart to finish. The old folder stays until the copy is checked.";
 		lines << "You can keep using the computer until then.";
 	} else if (d->state == "active") {
-		lines << "This home folder is on " + homeDiskName(d->mount) + ".";
+		lines << tr9("This home folder is on %1.").arg(homeDiskName(d->mount));
 		if (!d->target.isEmpty()) {
 			lines << d->target;
 		}
@@ -1228,7 +1228,7 @@ QStringList HomeFolderWindow::statusLines() const {
 		lines << "This account's home folder can't be moved by this version.";
 	} else {
 		lines << "This home folder is on this computer.";
-		lines << "Move it to a Linux data disk. It stays at " + d->home + ".";
+		lines << tr9("Move it to a Linux data disk. It stays at %1.").arg(d->home);
 	}
 	return lines;
 }
@@ -1279,12 +1279,12 @@ void HomeFolderWindow::accept() {
 			free = field[1].toLongLong();
 		}
 	}
-	QString message = QStringLiteral("Move %1's home folder to %2 (%3)?\n\n"
+	QString message = tr9("Move %1's home folder to %2 (%3)?\n\n"
 		"It will be copied when the computer next starts, before the login window, and "
 		"checked before the old folder is removed. Caches and the Trash are left behind.")
 		.arg(d->shown, disk.name, disk.mount);
 	if (size > 0) {
-		message += QStringLiteral(" %1 of files; %2 free on the disk.")
+		message += tr9(" %1 of files; %2 free on the disk.")
 			.arg(homeSizeText(size), homeSizeText(free));
 	}
 	if (!Alert::ask(message, "Move at Next Start-up", "Cancel")) {
@@ -1355,8 +1355,7 @@ void HomeFolderWindow::paintEvent(QPaintEvent *) {
 			const int row = d->list.state.selected;
 			if (row >= 0 && row < d->disks.size()) {
 				const HomeDisk &disk = d->disks[row];
-				panelText(c, disk.mount + " — " + disk.type + ", " +
-					homeSizeText(disk.free) + " free", HM, HOME_LIST_TOP + HOME_LIST_H + 18,
+				panelText(c, tr9("%1 — %2, %3 free").arg(disk.mount, disk.type, homeSizeText(disk.free)), HM, HOME_LIST_TOP + HOME_LIST_H + 18,
 					PL_FONT_VIEWS, GRAY(0x5), HW - 2 * HM);
 			}
 		}

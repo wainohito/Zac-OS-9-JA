@@ -553,9 +553,9 @@ void FontCaseWindow::paintEvent(QPaintEvent *) {
 	if (m_catalog.fontCount) {
 		info += tr9(" — %1 %2 in %3 %4")
 			.arg(m_catalog.fontCount)
-			.arg(m_catalog.fontCount == 1 ? "font" : "fonts")
+			.arg(m_catalog.fontCount == 1 ? tr9("font") : tr9("fonts"))
 			.arg(m_catalog.familyCount)
-			.arg(m_catalog.familyCount == 1 ? "family" : "families");
+			.arg(m_catalog.familyCount == 1 ? tr9("family") : tr9("families"));
 	}
 	panelText(c, info, MARGIN, 52, PL_FONT_VIEWS, C_BLACK, W - 2 * MARGIN);
 

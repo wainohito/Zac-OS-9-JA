@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Disc Burner
+Name[ja]=ディスク作成
 Comment=Burn a disk image to a blank CD, DVD or USB disk
+Comment[ja]=ディスクイメージを空の CD、DVD、USB ディスクに書き込みます
 Exec=zacos9-burner
 Terminal=false
 Categories=System;Utility;X-ZacOS9-Utility;

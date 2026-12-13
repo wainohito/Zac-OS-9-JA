@@ -1,7 +1,9 @@
 [Desktop Entry]
 Type=Application
 Name=Font Case
+Name[ja]=Font Case
 Comment=Browse and install the fonts on a font disc
+Comment[ja]=フォントのディスクにあるフォントを見て、インストールします
 Exec=zacos9-fontcase
 Terminal=false
 Categories=Utility;

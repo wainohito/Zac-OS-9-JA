@@ -57,6 +57,9 @@ shell/finder/toybox.cpp
 shell/finder/transferdialog.cpp
 shell/finder/viewoptions.cpp
 shell/finder/viewoptionsdialog.cpp
+shell/fontcase/catalog.cpp
+shell/fontcase/fontcase.cpp
+shell/fontcase/main.cpp
 shell/greeter/main.cpp
 shell/help/helpbook.cpp
 shell/help/helpwindow.cpp

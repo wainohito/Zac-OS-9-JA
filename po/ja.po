@@ -12350,3 +12350,516 @@ msgstr "Olaireky %1 をインストールしました。"
 
 msgid "Open it from the Applications folder. It shows the traffic that WhiteGate, the firewall, has recorded."
 msgstr "アプリケーションフォルダから開いてください。ファイアウォールの WhiteGate が記録した通信を表示します。"
+
+msgid "Disc Burner"
+msgstr "ディスク作成"
+
+msgid "Burn Image…"
+msgstr "イメージを書き込む…"
+
+msgid "Burn Disc…"
+msgstr "ディスクを作成…"
+
+msgid "Burn"
+msgstr "作成"
+
+msgid "Write"
+msgstr "書き込む"
+
+msgid "Burn a disk image to a CD, DVD or USB disk."
+msgstr "ディスクイメージを CD、DVD、USB ディスクに書き込みます。"
+
+msgid "Blank Disc"
+msgstr "空のディスク"
+
+msgid "CD/DVD drive"
+msgstr "CD/DVD ドライブ"
+
+msgid "CD/DVD: %1 (%2)"
+msgstr "CD/DVD：%1（%2）"
+
+msgid "USB: %1 — %2 (%3)"
+msgstr "USB：%1 — %2（%3）"
+
+msgid "USB disk"
+msgstr "USB ディスク"
+
+msgid "Burn “%1” to the blank disc in %2? The disc will be written and this cannot be undone."
+msgstr "“%1” を %2 の空のディスクに書き込みますか？ ディスクに書き込まれ、元に戻せません。"
+
+msgid "Erase ALL data on “%1” (%2, %3) and write “%4”? This cannot be undone."
+msgstr "“%1”（%2、%3）のデータをすべて消去して “%4” を書き込みますか？ 元に戻せません。"
+
+msgid "Choose a blank disc or a USB disk first."
+msgstr "先に空のディスクか USB ディスクを選んでください。"
+
+msgid "Choose a disk image"
+msgstr "ディスクイメージを選択"
+
+msgid "Choose a disk image first."
+msgstr "先にディスクイメージを選んでください。"
+
+msgid "Choose a disk image to burn, or drag one here."
+msgstr "書き込むディスクイメージを選ぶか、ここにドラッグしてください。"
+
+msgid "Choose the disk image to write."
+msgstr "書き込むディスクイメージを選びます。"
+
+msgid "Destination:"
+msgstr "書き込み先:"
+
+msgid "Image:"
+msgstr "イメージ:"
+
+msgid "Disc Burner couldn’t be opened."
+msgstr "ディスク作成を開けませんでした。"
+
+msgid "Disk images (*.iso *.img *.toast *.cdr *.cue *.bin);;All files (*)"
+msgstr "ディスクイメージ (*.iso *.img *.toast *.cdr *.cue *.bin);;すべてのファイル (*)"
+
+msgid "Eject a disc when the write is complete."
+msgstr "書き込みが終わったらディスクを取り出します。"
+
+msgid "Eject when done"
+msgstr "終わったら取り出す"
+
+msgid "Finishing…"
+msgstr "仕上げています…"
+
+msgid "Flushing to the disk…"
+msgstr "ディスクに書き出しています…"
+
+msgid "Insert a blank disc or connect a USB disk."
+msgstr "空のディスクを入れるか、USB ディスクをつないでください。"
+
+msgid "It was verified."
+msgstr "検証しました。"
+
+msgid "Keep Writing"
+msgstr "書き込みを続ける"
+
+msgid "Look for blank discs and USB disks again."
+msgstr "空のディスクと USB ディスクを探し直します。"
+
+msgid "Mac disk images are read-only and can’t be written yet."
+msgstr "Mac のディスクイメージは読み出し専用で、まだ書き込めません。"
+
+msgid "Read the written data back and compare it with the image."
+msgstr "書き込んだデータを読み戻して、イメージと比べます。"
+
+msgid "Ready to burn the CUE/BIN image “%1”."
+msgstr "CUE/BIN イメージ “%1” を書き込む準備ができました。"
+
+msgid "Ready to burn “%1”."
+msgstr "“%1” を書き込む準備ができました。"
+
+msgid "Select one blank disc to burn."
+msgstr "書き込む空のディスクを 1 つ選んでください。"
+
+msgid "Select one disk image to burn."
+msgstr "書き込むディスクイメージを 1 つ選んでください。"
+
+msgid "Stop writing and close? The disc or disk will be incomplete."
+msgstr "書き込みをやめて閉じますか？ ディスクは不完全なままになります。"
+
+msgid "Stop writing, or close this window."
+msgstr "書き込みをやめるか、このウインドウを閉じます。"
+
+msgid "The disc was written."
+msgstr "ディスクに書き込みました。"
+
+msgid "The image was written."
+msgstr "イメージを書き込みました。"
+
+msgid "The disk image that will be written."
+msgstr "書き込むディスクイメージ。"
+
+msgid "The file chooser returned something that isn’t a local file."
+msgstr "ファイルの選択で、このコンピュータのファイルではないものが返されました。"
+
+msgid "The image “%1” is no longer there."
+msgstr "イメージ “%1” が見つかりません。"
+
+msgid "The selected drive or disk isn’t available for writing."
+msgstr "選んだドライブやディスクには書き込めません。"
+
+msgid "This CUE/BIN image is incomplete or unsupported."
+msgstr "この CUE/BIN イメージは不完全か、対応していない形式です。"
+
+msgid "This image can only be burned to a disc."
+msgstr "このイメージはディスクにしか書き込めません。"
+
+msgid "This image can only be written to a USB disk."
+msgstr "このイメージは USB ディスクにしか書き込めません。"
+
+msgid "This image can’t be written to that kind of disk."
+msgstr "このイメージは、その種類のディスクには書き込めません。"
+
+msgid "This image cannot be written to that disk."
+msgstr "このイメージは、そのディスクには書き込めません。"
+
+msgid "USB disks couldn’t be listed: %1"
+msgstr "USB ディスクの一覧を取得できませんでした：%1"
+
+msgid "Verify after writing"
+msgstr "書き込み後に検証"
+
+msgid "Verifying"
+msgstr "検証中"
+
+msgid "Writing"
+msgstr "書き込み中"
+
+msgid "%1… %2%"
+msgstr "%1… %2%"
+
+msgid "Where to write the image: a blank disc or a USB disk."
+msgstr "イメージの書き込み先（空のディスクか USB ディスク）。"
+
+msgid "Write the image to the selected disk."
+msgstr "選んだディスクにイメージを書き込みます。"
+
+msgid "Writes a disk image to the selected blank disc."
+msgstr "選んだ空のディスクにディスクイメージを書き込みます。"
+
+msgid "Writes the selected disk image to a blank disc or a USB disk."
+msgstr "選んだディスクイメージを、空のディスクか USB ディスクに書き込みます。"
+
+msgid "Writing the disc…"
+msgstr "ディスクに書き込んでいます…"
+
+msgid "Writing the image…"
+msgstr "イメージを書き込んでいます…"
+
+msgid "Writing disc…"
+msgstr "ディスクに書き込んでいます…"
+
+msgid "Disc written."
+msgstr "ディスクに書き込みました。"
+
+msgid "Written and verified."
+msgstr "書き込んで検証しました。"
+
+msgid "Written."
+msgstr "書き込みました。"
+
+msgid "Writing was stopped. The disc or disk is incomplete."
+msgstr "書き込みを中止しました。ディスクは不完全なままです。"
+
+msgid "The writer stopped with status %1."
+msgstr "書き込みのプログラムが状態 %1 で止まりました。"
+
+msgid "The writer couldn’t be started. Check that xorriso, cdrdao or the disk helper is installed."
+msgstr "書き込みのプログラムを起動できませんでした。xorriso、cdrdao、ディスクのヘルパーが入っているか確かめてください。"
+
+msgid "The disk helper did not confirm that the image was written. Check the disk before using it."
+msgstr "ディスクのヘルパーが書き込みの完了を確認できませんでした。使う前にディスクを確かめてください。"
+
+msgid "The disk helper reported an unexpected result. Check the disk before using it."
+msgstr "ディスクのヘルパーが予期しない結果を返しました。使う前にディスクを確かめてください。"
+
+msgid "The image was written, but it could not be verified."
+msgstr "イメージは書き込みましたが、検証できませんでした。"
+
+msgid "The disk helper returned an invalid list of USB disks."
+msgstr "ディスクのヘルパーが返した USB ディスクの一覧が正しくありません。"
+
+msgid "The disk helper returned an invalid USB disk."
+msgstr "ディスクのヘルパーが返した USB ディスクが正しくありません。"
+
+msgid "“%1” isn’t a disk image."
+msgstr "“%1” はディスクイメージではありません。"
+
+msgid "“%1” isn’t a file."
+msgstr "“%1” はファイルではありません。"
+
+msgid "“%1” is empty."
+msgstr "“%1” は空です。"
+
+msgid "“%1” isn’t an ISO, UDF or CUE/BIN image. It can be written to a USB disk only."
+msgstr "“%1” は ISO、UDF、CUE/BIN のイメージではありません。USB ディスクにだけ書き込めます。"
+
+msgid "Font Case"
+msgstr "Font Case"
+
+msgid "Open Font Case"
+msgstr "Font Case を開く"
+
+msgid "Not Now"
+msgstr "今はしない"
+
+msgid "This disc"
+msgstr "このディスク"
+
+msgid "“%1” contains a font collection. Open Font Case to preview and install the fonts?"
+msgstr "“%1” にはフォント集が入っています。Font Case を開いて、フォントを見たりインストールしたりしますか？"
+
+msgid "“%1” contains at least %2 fonts. Open Font Case to preview and install them?"
+msgstr "“%1” には %2 個以上のフォントが入っています。Font Case を開いて、見たりインストールしたりしますか？"
+
+msgid "Starts the program that plays the disc, and offers to open a font disc in Font Case. Programs on a disc never start by themselves."
+msgstr "ディスクを再生するプログラムを起動し、フォントのディスクなら Font Case で開くかたずねます。ディスクの中のプログラムがひとりでに起動することはありません。"
+
+msgid " — %1 %2 in %3 %4"
+msgstr " — %1 %2（%3 %4）"
+
+msgid "font"
+msgstr "書体"
+
+msgid "fonts"
+msgstr "書体"
+
+msgid "family"
+msgstr "ファミリ"
+
+msgid "families"
+msgstr "ファミリ"
+
+msgid "%1 Mac bitmap font files are not installable"
+msgstr "Mac のビットマップフォント %1 個はインストールできません"
+
+msgid "%1 files could not be read"
+msgstr "%1 個のファイルを読めませんでした"
+
+msgid "%1 sectors of the disc could not be read"
+msgstr "ディスクの %1 セクタを読めませんでした"
+
+msgid "Choose a folder of fonts"
+msgstr "フォントのフォルダを選択"
+
+msgid "Choose a font disc image"
+msgstr "フォントのディスクイメージを選択"
+
+msgid "Disk images (*.dmg *.iso *.img *.toast *.cdr *.hfs);;All files (*)"
+msgstr "ディスクイメージ (*.dmg *.iso *.img *.toast *.cdr *.hfs);;すべてのファイル (*)"
+
+msgid "Installed %1 fonts in the Fonts folder."
+msgstr "フォントフォルダに %1 個のフォントをインストールしました。"
+
+msgid "Installed “%1” in the Fonts folder."
+msgstr "“%1” をフォントフォルダにインストールしました。"
+
+msgid "Reading fonts from %1…"
+msgstr "%1 からフォントを読んでいます…"
+
+msgid "Reading fonts from %1… %2%"
+msgstr "%1 からフォントを読んでいます… %2%"
+
+msgid "The Mac font reader could not be started."
+msgstr "Mac のフォントの読み取りを起動できませんでした。"
+
+msgid "The Mac font reader is missing from this installation."
+msgstr "Mac のフォントの読み取りがインストールされていません。"
+
+msgid "The disc could not be read."
+msgstr "ディスクを読めませんでした。"
+
+msgid "The file does not contain a TrueType/OpenType or PostScript Type 1 font: %1"
+msgstr "このファイルには TrueType/OpenType や PostScript Type 1 のフォントが入っていません：%1"
+
+msgid "The font cache folder could not be created: %1"
+msgstr "フォントのキャッシュのフォルダを作成できませんでした：%1"
+
+msgid "The fonts were installed, but the font cache could not be updated."
+msgstr "フォントはインストールしましたが、フォントのキャッシュを更新できませんでした。"
+
+msgid "This font source is unavailable: %1"
+msgstr "このフォントの読み込み元は使えません：%1"
+
+msgid "The font catalog could not be read: %1"
+msgstr "フォントの一覧を読めませんでした：%1"
+
+msgid "The font catalog is damaged: %1"
+msgstr "フォントの一覧が壊れています：%1"
+
+msgid "This font source is not a folder: %1"
+msgstr "このフォントの読み込み元はフォルダではありません：%1"
+
+msgid "No installable fonts were found in %1."
+msgstr "%1 にはインストールできるフォントがありませんでした。"
+
+msgid "This font is no longer available: %1"
+msgstr "このフォントは見つかりません：%1"
+
+msgid "This font could not be installed: %1"
+msgstr "このフォントはインストールできませんでした：%1"
+
+msgid "None of the fonts in this catalog could be read."
+msgstr "この一覧のフォントは、どれも読めませんでした。"
+
+msgid "This disc has no installable fonts."
+msgstr "このディスクにはインストールできるフォントがありません。"
+
+msgid "The user Fonts folder could not be created."
+msgstr "ユーザのフォントフォルダを作成できませんでした。"
+
+msgid "The text shown in the selected font."
+msgstr "選んだフォントで表示する文。"
+
+msgid "Install Style"
+msgstr "スタイルをインストール"
+
+msgid "Copy the selected style into your Fonts folder."
+msgstr "選んだスタイルをフォントフォルダにコピーします。"
+
+msgid "Install Family"
+msgstr "ファミリをインストール"
+
+msgid "Copy every style of the selected family into your Fonts folder."
+msgstr "選んだファミリのすべてのスタイルをフォントフォルダにコピーします。"
+
+msgid "Read the disc again, in case it has changed."
+msgstr "ディスクを読み直します（中身が変わったときに）。"
+
+msgid "The font families on the disc."
+msgstr "ディスクにあるフォントのファミリ。"
+
+msgid "The styles of the selected family."
+msgstr "選んだファミリのスタイル。"
+
+msgid "Fonts on:"
+msgstr "フォントの場所:"
+
+msgid "Choose the disc or image to read."
+msgstr "読むディスクかイメージを選びます。"
+
+msgid "Insert a font disc, or choose a disc image or folder."
+msgstr "フォントのディスクを入れるか、ディスクイメージかフォルダを選んでください。"
+
+msgid "Choose Disk Image…"
+msgstr "ディスクイメージを選択…"
+
+msgid "Choose a Folder…"
+msgstr "フォルダを選択…"
+
+msgid "Choose a font to install."
+msgstr "インストールするフォントを選んでください。"
+
+msgid "Those fonts are already in the Fonts folder."
+msgstr "それらのフォントは、すでにフォントフォルダにあります。"
+
+msgid "Families"
+msgstr "ファミリ"
+
+msgid "Styles"
+msgstr "スタイル"
+
+msgid "This face has no Latin characters to show."
+msgstr "この書体には、表示できる欧文の文字がありません。"
+
+msgid "Reading the disc…"
+msgstr "ディスクを読んでいます…"
+
+msgid "No fonts to show."
+msgstr "表示するフォントがありません。"
+
+msgid "Sample:"
+msgstr "見本:"
+
+msgid "Home Folder…"
+msgstr "ホームフォルダ…"
+
+msgid "Home Folder"
+msgstr "ホームフォルダ"
+
+msgid "Stores this person's home folder on another disk. The move finishes at the next start-up, before the login window."
+msgstr "このユーザのホームフォルダを別のディスクに置きます。移動は、次の起動のときログイン画面の前に終わります。"
+
+msgid "Moving to %1 at next start-up."
+msgstr "次の起動で %1 に移動します。"
+
+msgid "On %1."
+msgstr "%1 にあります。"
+
+msgid "The last move failed; open Home Folder…."
+msgstr "前回の移動は失敗しました。「ホームフォルダ…」を開いてください。"
+
+msgid "Linux disks mounted at start-up that can hold a home folder."
+msgstr "起動時にマウントされ、ホームフォルダを置ける Linux のディスク。"
+
+msgid "%1 — %2 free, %3"
+msgstr "%1 — 空き %2、%3"
+
+msgid "%1 — %2, %3 free"
+msgstr "%1 — %2、空き %3"
+
+msgid "Move at Next Start-up"
+msgstr "次の起動で移動"
+
+msgid "Copies this home folder to the chosen disk at the next start-up."
+msgstr "次の起動のとき、このホームフォルダを選んだディスクにコピーします。"
+
+msgid "Cancel Move"
+msgstr "移動を取り消す"
+
+msgid "Forgets the move scheduled for the next start-up."
+msgstr "次の起動で予定している移動を取り消します。"
+
+msgid "Restart Now"
+msgstr "今すぐ再起動"
+
+msgid "Restarts the computer so the scheduled move can finish."
+msgstr "予定している移動を終えるため、コンピュータを再起動します。"
+
+msgid "The Home Folder helper couldn't be used."
+msgstr "ホームフォルダのヘルパーを使えませんでした。"
+
+msgid "Move scheduled for the next start-up."
+msgstr "次の起動で移動します。"
+
+msgid "To: %1 (%2)"
+msgstr "移動先：%1（%2）"
+
+msgid "Restart to finish. The old folder stays until the copy is checked."
+msgstr "再起動すると移動が終わります。コピーを確かめ終わるまで、元のフォルダは残ります。"
+
+msgid "You can keep using the computer until then."
+msgstr "それまでは、このままコンピュータを使えます。"
+
+msgid "This home folder is on %1."
+msgstr "このホームフォルダは %1 にあります。"
+
+msgid "Moving it back is not available in this version."
+msgstr "この版では、元に戻す移動はできません。"
+
+msgid "The last move didn't finish. The old home is still in use."
+msgstr "前回の移動は終わりませんでした。元のホームをそのまま使っています。"
+
+msgid "Choose the disk again to try, or Cancel."
+msgstr "もう一度ディスクを選んで試すか、キャンセルしてください。"
+
+msgid "This account's home folder can't be moved by this version."
+msgstr "この版では、このアカウントのホームフォルダは移動できません。"
+
+msgid "This home folder is on this computer."
+msgstr "このホームフォルダは、このコンピュータの中にあります。"
+
+msgid "Move it to a Linux data disk. It stays at %1."
+msgstr "Linux のデータ用ディスクに移動できます。場所は %1 のままです。"
+
+msgid "Move %1's home folder to %2 (%3)?\n\nIt will be copied when the computer next starts, before the login window, and checked before the old folder is removed. Caches and the Trash are left behind."
+msgstr "%1 のホームフォルダを %2（%3）に移動しますか？\n\n次にコンピュータを起動したとき、ログイン画面の前にコピーし、確かめてから元のフォルダを削除します。キャッシュとゴミ箱は移動しません。"
+
+msgid " %1 of files; %2 free on the disk."
+msgstr "ファイルは %1、ディスクの空きは %2 です。"
+
+msgid "Restart now to finish moving this home folder?"
+msgstr "今すぐ再起動して、このホームフォルダの移動を終えますか？"
+
+msgid "Move it to:"
+msgstr "移動先:"
+
+msgid "No Linux data disk is mounted at start-up."
+msgstr "起動時にマウントされる Linux のデータ用ディスクがありません。"
+
+msgid "Caches and the Trash are left behind."
+msgstr "キャッシュとゴミ箱は移動しません。"
+
+msgid "Apple Platinum was built, but your Mac OS 9 System Resources file was not found, so the desktop hard disk keeps the Finder's older drive icon.\n\nTo get the Mac OS 9 drive:\n1. Open Startup Disk and choose your Old Dog startup disk, or copy the complete System Folder from it.\n2. Choose Apple Platinum in Appearance again.\n\nZacOS could not copy it automatically: %1"
+msgstr "Apple Platinum を作りましたが、Mac OS 9 の System Resources ファイルが見つからなかったため、デスクトップのハードディスクは Finder の古いドライブのアイコンのままです。\n\nMac OS 9 のドライブにするには：\n1. 起動ディスクを開いて Old Dog の起動ディスクを選ぶか、そこから完全なシステムフォルダをコピーします。\n2. アピアランスでもう一度 Apple Platinum を選びます。\n\nZacOS は自動でコピーできませんでした：%1"
+
+msgid "Open Startup Disk..."
+msgstr "起動ディスクを開く..."
+
+msgid "System Resources was not found on Old Dog's startup disk."
+msgstr "Old Dog の起動ディスクに System Resources が見つかりませんでした。"

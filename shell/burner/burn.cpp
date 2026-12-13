@@ -320,7 +320,7 @@ void BurnJob::processFinished(int code, QProcess::ExitStatus status) {
 			? QString::fromUtf8(m_stdout).trimmed() : m_stderr.trimmed();
 		error = error.section('\n', -1);
 		if (error.isEmpty()) {
-			error = QString("The writer stopped with status %1.").arg(code);
+			error = tr9("The writer stopped with status %1.").arg(code);
 		}
 		finish(false, error);
 		return;

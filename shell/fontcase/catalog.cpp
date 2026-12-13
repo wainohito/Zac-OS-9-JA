@@ -13,6 +13,7 @@
 #include <algorithm>
 
 #include "fonts.h"
+#include "tr.h"
 
 namespace {
 /* Regular first, then the usual next styles; the rest alphabetically. */
@@ -129,7 +130,7 @@ bool catalogLoadManifest(const QString &manifestPath, Catalog *catalog, QString 
 	QFile file(manifestPath);
 	if (!file.open(QIODevice::ReadOnly)) {
 		if (error) {
-			*error = "The font catalog could not be read: " + manifestPath;
+			*error = tr9("The font catalog could not be read: %1").arg(manifestPath);
 		}
 		return false;
 	}
@@ -137,7 +138,7 @@ bool catalogLoadManifest(const QString &manifestPath, Catalog *catalog, QString 
 	const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &parse);
 	if (document.isNull() || !document.isObject()) {
 		if (error) {
-			*error = "The font catalog is damaged: " + parse.errorString();
+			*error = tr9("The font catalog is damaged: %1").arg(parse.errorString());
 		}
 		return false;
 	}
@@ -203,7 +204,7 @@ bool catalogScanFolder(const QString &path, Catalog *catalog, QString *error) {
 	const QFileInfo info(path);
 	if (!info.isDir()) {
 		if (error) {
-			*error = "This font source is not a folder: " + path;
+			*error = tr9("This font source is not a folder: %1").arg(path);
 		}
 		return false;
 	}
@@ -238,7 +239,7 @@ bool catalogScanFolder(const QString &path, Catalog *catalog, QString *error) {
 	}
 	if (catalog->fonts.empty()) {
 		if (error) {
-			*error = "No installable fonts were found in " + info.fileName() + ".";
+			*error = tr9("No installable fonts were found in %1.").arg(info.fileName());
 		}
 		return false;
 	}
@@ -276,7 +277,7 @@ bool catalogInstall(const QStringList &files, QStringList *installed,
 		const QFileInfo info(file);
 		if (!info.isFile() || !info.isReadable()) {
 			if (error) {
-				*error = "This font is no longer available: " + file;
+				*error = tr9("This font is no longer available: %1").arg(file);
 			}
 			return false;
 		}
@@ -291,13 +292,13 @@ bool catalogInstall(const QStringList &files, QStringList *installed,
 			const QString target = uniqueTarget(directory, info.fileName());
 			if (!QFile::copy(file, target)) {
 				if (error) {
-					*error = "This font could not be installed: " + info.fileName();
+					*error = tr9("This font could not be installed: %1").arg(info.fileName());
 				}
 				return false;
 			}
 		} else if (!QFile::copy(file, wanted)) {
 			if (error) {
-				*error = "This font could not be installed: " + info.fileName();
+				*error = tr9("This font could not be installed: %1").arg(info.fileName());
 			}
 			return false;
 		}
