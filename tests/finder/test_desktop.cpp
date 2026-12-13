@@ -629,26 +629,16 @@ int main(int argc, char **argv) {
 		desktop.m_disk->isVirtual && !desktop.m_trash->path.isEmpty(),
 		"startup disk and Trash remain separate from real Desktop files");
 	{
-		/* Mac OS 9 keeps an icon's name on one line, however long; the
-		 * white box may run past the icon and the grid rows stay put. */
+		/* A long name wraps whole under its icon; the rows make room
+		 * (ZacOS 9 JA; upstream keeps it on one line). */
 		const int rows = desktop.cellH();
-		const QString longName = "A desktop file with a rather long name that stays on one line";
+		const QString longName = "A desktop file with a rather long name that wraps";
 		write(path + "/" + longName);
-		check(waitFor([&] { return hasFile(desktop, longName); }) && desktop.cellH() == rows,
-			"a long name on the desktop stays on one line and the rows do not grow");
-		Item *item = nullptr;
-		for (auto &candidate : desktop.m_files) {
-			if (candidate->name == longName) {
-				item = candidate.get();
-			}
-		}
-		const Text whole(longName, 100000, PL_FONT_VIEWS);
-		check(item && item->label.lines == 1 &&
-				item->labelText().inkWidth() == whole.inkWidth(),
-			"the whole name is drawn, not wrapped or shortened");
+		check(waitFor([&] { return hasFile(desktop, longName); }) && desktop.cellH() > rows,
+			"a long name on the desktop wraps and its rows grow to fit");
 		QFile::remove(path + "/" + longName);
 		check(waitFor([&] { return !hasFile(desktop, longName); }) && desktop.cellH() == rows,
-			"and the rows stay put when it goes");
+			"and close up again when it goes");
 	}
 	{
 		/* A click on a selected name, then a move with the button up,

@@ -43,11 +43,15 @@ static constexpr int LABEL_BASELINE = 10;
 static constexpr const char *CUSTOM_ICON_ATTR = "user.zacos9.custom-icon";
 static constexpr ssize_t CUSTOM_ICON_MAX = 64 * 1024;
 
-/* An icon's name is one line, however long: Mac OS 9 never wrapped or
- * shortened it under the icon. It may run past the icon (the white label
- * box keeps it readable); a name too long for this much ink is cut only at
- * the absurd end of a file name's length. */
-static constexpr int ICON_LABEL_MAX_INK = 10000;
+/* A large icon's name wraps to its grid cell's width (Wide 80 px, Tight
+ * 64 px), less room between neighbours. ZacOS 9 JA keeps this, where
+ * upstream (1.18.69) puts the name on one line as Mac OS 9 did: Japanese
+ * names have no spaces and run long, and on one line they run into the
+ * next icon's name. */
+static int labelWrapInk() {
+	char v[16]; /* viewoptions.h's tightGrid(), which the file portal lacks */
+	return pl_setting("grid-spacing", v, sizeof(v)) && strcmp(v, "tight") == 0 ? 56 : 72;
+}
 
 /* `name` broken into lines whose ink (`ink`) fits `maxInk`: at spaces and
  * after hyphens where it can (Unicode line breaks), else between characters
@@ -162,7 +166,7 @@ static const Text &wrapped(const Item &item, Item::WrappedLabel &cache, int ink,
 }
 
 const Text &Item::labelText() {
-	return wrapped(*this, label, ICON_LABEL_MAX_INK, true);
+	return wrapped(*this, label, labelWrapInk(), true);
 }
 
 const Text &Item::sideLabelText(int ink) {

@@ -12887,3 +12887,24 @@ msgstr "（イメージ）"
 
 msgid "Disc in %1"
 msgstr "%1 のディスク"
+
+msgid "Lavender"
+msgstr "ラベンダー"
+
+msgid "Graphite"
+msgstr "グラファイト"
+
+msgid "Bronze"
+msgstr "ブロンズ"
+
+msgid "Ivy"
+msgstr "アイビー"
+
+msgid "Ocean"
+msgstr "オーシャン"
+
+msgid "Rose"
+msgstr "ローズ"
+
+msgid "Plum"
+msgstr "プラム"
