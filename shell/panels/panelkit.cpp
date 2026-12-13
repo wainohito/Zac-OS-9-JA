@@ -191,8 +191,10 @@ bool PanelList::key(int key, const QString &text) {
 
 /* ---- push buttons ------------------------------------------------------------ */
 
+/* ZacOS 9 JA: the label keeps 7 pixels clear of each side; with only 4 a
+ * label tightened to fit touched the bevel and looked cut off. */
 PanelButton::PanelButton(const QString &text, QRect r, bool def)
-	: rect(r), label(std::make_unique<Text>(Text::fitted(text, r.width() - 8, PL_FONT_SYSTEM))),
+	: rect(r), label(std::make_unique<Text>(Text::fitted(text, r.width() - 14, PL_FONT_SYSTEM))),
 	  isDefault(def) {}
 
 void PanelButton::paint(pl_canvas *c) const {
