@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/desktop.png" alt="ZacOS 9 のデスクトップ：Zacintosh HD のウインドウ、Scribble の書類、計算機、アピアランス・コントロールパネル">
+  <img src="docs/screenshots/ja/desktop.png" alt="ZacOS 9 のデスクトップ（1.5 倍の HiDPI）：Zacintosh HD のウインドウ、Scribble の書類、計算機、アピアランス・コントロールパネル">
 </p>
 
 English: [README.en.md](README.en.md)（原文）
@@ -133,8 +133,8 @@ Mac OS 9 のアピアランス・テーマや Kaleidoscope のスキームを、
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/zac-menu.png" alt="Zac メニューを開いたところ：コントロールパネル、最近使った項目、デスクアクセサリ"></td>
-    <td width="50%"><img src="docs/screenshots/control-panels.png" alt="システムフォルダとコントロールパネル・フォルダ：アピアランス、Bluetooth、日付と時刻、モニタ、マウス、サウンド、ユーザなど 30 のコントロールパネル"></td>
+    <td width="50%"><img src="docs/screenshots/ja/zac-menu.png" alt="Zac メニューを開いたところ：コントロールパネル、最近使った項目、デスクアクセサリ、ヘルプの吹き出し"></td>
+    <td width="50%"><img src="docs/screenshots/ja/control-panels.png" alt="システムフォルダとコントロールパネル・フォルダ：アピアランス、Bluetooth、日付と時刻、モニタ、マウス、サウンド、ユーザなど 32 のコントロールパネル"></td>
   </tr>
   <tr>
     <td><b>Zac メニュー</b>：デスクアクセサリ（計算機、メモ帳、Stash、Dog Ears、
@@ -185,8 +185,8 @@ ZacOS 9 付属のアプリのメニューも日本語で表示されます。
 
 <table>
   <tr>
-    <td width="55%"><img src="docs/screenshots/software.png" alt="ソフトウェアのウインドウ：検索欄、Flathub を含める、おすすめから Extras までのカテゴリ、Firefox、GIMP、LibreOffice、VLC"></td>
-    <td width="45%"><img src="docs/screenshots/about.png" alt="このコンピュータについて：ZacOS 9 のバージョン、プロセッサ、グラフィックス、メモリ"></td>
+    <td width="55%"><img src="docs/screenshots/ja/software.png" alt="ソフトウェアのウインドウ：検索欄、Flathub を含める、おすすめからエクストラまでのカテゴリ、Firefox、GIMP、LibreOffice、VLC"></td>
+    <td width="45%"><img src="docs/screenshots/ja/about.png" alt="このコンピュータについて：ZacOS 9 JA のバージョン、プロセッサ、グラフィックス、メモリ"></td>
   </tr>
   <tr>
     <td><b>数千のプログラム</b>を Debian のアーカイブと Flathub から。ZacOS Extras
