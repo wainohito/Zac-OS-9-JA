@@ -32,6 +32,9 @@ struct PanelList {
 	/* The font its rows are drawn in (and measured with); most lists use
 	 * the system font, while body text such as What's New uses views. */
 	pl_font font = PL_FONT_SYSTEM;
+	/* ZacOS 9 JA: rows are names to show as they are (font families and
+	 * styles), not labels to look up in the catalog when drawn. */
+	bool verbatim = false;
 	std::vector<std::unique_ptr<Text>> texts;
 	std::vector<int> icons;
 	std::vector<int> flags; /* enum pl_flag per row; text starts after it */

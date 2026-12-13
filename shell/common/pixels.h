@@ -95,6 +95,13 @@ struct Text {
 	Text(const QString &s, int max_width, pl_font font) {
 		t = text_render_font(zacos9_label(s.toUtf8().constData()), max_width, font);
 	}
+	/* ZacOS 9 JA: text shown as it is, never looked up in the catalog (a
+	 * font's own style names: "Bold" must not become ボールド beside "Book"). */
+	static Text verbatim(const QString &s, int max_width, pl_font font) {
+		Text text;
+		text.t = text_render_font(s.toUtf8().constData(), max_width, font);
+		return text;
+	}
 	/* ZacOS 9 JA: a button's label, set tighter or smaller to fit before
 	 * it is cut (text_render_fit). */
 	static Text fitted(const QString &s, int max_width, pl_font font) {

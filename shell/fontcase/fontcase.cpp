@@ -73,9 +73,11 @@ FontCaseWindow::FontCaseWindow() {
 	m_families.frame = QRect(22, 80, 295, 251);
 	m_families.hint = "The font families on the disc.";
 	m_families.picked = [this](int row) { selectFamily(row); };
+	m_families.verbatim = true;
 	m_styles.frame = QRect(344, 80, 295, 95);
 	m_styles.hint = "The styles of the selected family.";
 	m_styles.picked = [this](int row) { selectStyle(row); };
+	m_styles.verbatim = true;
 
 	m_sources.rect = QRect(76, 12, 494, PL_POPUP_H);
 	m_sources.label = "Fonts on:";
@@ -146,7 +148,7 @@ void FontCaseWindow::fillSources() {
 		}
 		QString name = volume.name;
 		if (volume.kind == MediaKind::OpticalData) {
-			name += " (CD)";
+			name += tr9(" (CD)");
 		}
 		m_sourcePaths << path;
 		m_sources.items.emplace_back(name);
@@ -160,12 +162,12 @@ void FontCaseWindow::fillSources() {
 			continue;
 		}
 		m_sourcePaths << path;
-		m_sources.items.emplace_back("Disc in " + drive);
+		m_sources.items.emplace_back(tr9("Disc in %1").arg(drive));
 	}
 	if (!m_source.isEmpty() && !m_sourcePaths.contains(m_source)) {
 		m_sourcePaths.prepend(m_source);
 		m_sources.items.insert(m_sources.items.begin(),
-			PopupItem(m_sourceName + (QFileInfo(m_source).isDir() ? " (folder)" : " (image)")));
+			PopupItem(m_sourceName + (QFileInfo(m_source).isDir() ? tr9(" (folder)") : tr9(" (image)"))));
 	}
 	m_sources.items.emplace_back(QString(), false, true);
 	m_sources.items.emplace_back("Choose Disk Image…");
@@ -556,7 +558,8 @@ void FontCaseWindow::paintEvent(QPaintEvent *) {
 			.arg(m_catalog.familyCount)
 			.arg(m_catalog.familyCount == 1 ? tr9("family") : tr9("families"));
 	}
-	panelText(c, info, MARGIN, 52, PL_FONT_VIEWS, C_BLACK, W - 2 * MARGIN);
+	/* ZacOS 9 JA: 48, not 52: Japanese touched the Families box's title. */
+	panelText(c, info, MARGIN, 48, PL_FONT_VIEWS, C_BLACK, W - 2 * MARGIN);
 
 	panelGroup(c, 12, 64, 326, 340, "Families", FACE);
 	panelGroup(c, 334, 64, 648, 184, "Styles", FACE);

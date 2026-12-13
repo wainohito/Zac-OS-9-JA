@@ -12875,3 +12875,15 @@ msgstr "ショートネーム: %1"
 
 msgid "Home folder: %1"
 msgstr "ホームフォルダ: %1"
+
+msgid " (CD)"
+msgstr "（CD）"
+
+msgid " (folder)"
+msgstr "（フォルダ）"
+
+msgid " (image)"
+msgstr "（イメージ）"
+
+msgid "Disc in %1"
+msgstr "%1 のディスク"
