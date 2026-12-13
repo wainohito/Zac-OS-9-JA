@@ -170,32 +170,57 @@ uint32_t *hint_paint(const char *text, bool tail_right, int *w, int *h, struct p
 	int n = 0, width = 0;
 	char line[512] = "";
 	const char *p = text;
+	/* ZacOS 9 JA: lines break at spaces and also between Japanese letters,
+	 * which have no spaces; one ASCII word stays whole. A closing mark
+	 * (、。」 and the like) never starts a line: it stays on the one
+	 * before, a little past the width. */
+	bool space_before = false;
 	while (*p && n < HINT_MAX_LINES) {
-		const char *end = strchr(p, ' ');
-		size_t len = end ? (size_t)(end - p) : strlen(p);
-		char trial[512];
-		size_t used = strlen(line) + (*line ? 1 : 0);
-		if (used + len >= sizeof(trial)) {
-			len = sizeof(trial) - used - 1;
+		size_t len = 0;
+		if ((unsigned char)*p < 0x80) {
+			while (p[len] && p[len] != ' ' && (unsigned char)p[len] < 0x80) {
+				len++;
+			}
+		} else {
+			len = 1;
+			while ((p[len] & 0xC0) == 0x80) {
+				len++;
+			}
 		}
-		memcpy(trial, line, strlen(line));
-		if (*line) {
-			trial[used - 1] = ' ';
+		char trial[512];
+		size_t used = strlen(line);
+		const bool gap = space_before && *line;
+		if (used + (gap ? 1 : 0) + len >= sizeof(trial)) {
+			len = sizeof(trial) - used - (gap ? 1 : 0) - 1;
+		}
+		memcpy(trial, line, used);
+		if (gap) {
+			trial[used++] = ' ';
 		}
 		memcpy(trial + used, p, len);
 		trial[used + len] = '\0';
+		static const char *const closers[] = { "、", "。", "，", "．", "」", "』", "）", "】",
+			"！", "？", "ー", "…", "・", "ゃ", "ゅ", "ょ", "っ", "ャ", "ュ", "ョ", "ッ" };
+		bool closer = false;
+		for (size_t i = 0; i < sizeof(closers) / sizeof(closers[0]); i++) {
+			if (strlen(closers[i]) == len && memcmp(p, closers[i], len) == 0) {
+				closer = true;
+			}
+		}
 		struct plat_text *t = text_render_font(trial, 10000, PL_FONT_VIEWS);
-		bool fits = !t || ink_width(t) <= HINT_MAX_W || !*line;
+		bool fits = !t || ink_width(t) <= HINT_MAX_W || !*line || closer;
 		text_destroy(t);
 		if (fits) {
 			snprintf(line, sizeof(line), "%s", trial);
 			p += len;
+			space_before = false;
 			while (*p == ' ') {
 				p++;
+				space_before = true;
 			}
 		}
 		if (!fits || !*p) {
-			lines[n] = text_render_font(line, HINT_MAX_W, PL_FONT_VIEWS);
+			lines[n] = text_render_font(line, HINT_MAX_W + 16, PL_FONT_VIEWS);
 			if (lines[n]) {
 				if (ink_width(lines[n]) > width) {
 					width = ink_width(lines[n]);
@@ -203,6 +228,7 @@ uint32_t *hint_paint(const char *text, bool tail_right, int *w, int *h, struct p
 				n++;
 			}
 			line[0] = '\0';
+			space_before = false;
 		}
 	}
 	if (n == 0) {
