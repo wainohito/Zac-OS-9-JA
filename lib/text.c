@@ -34,6 +34,7 @@ struct style {
 	double fallback_px;
 	bool fallback_bold;
 	int quarters; /* a 1.25x, 1.5x or 1.75x screen's font (5, 6, 7); 0 at 1x */
+	double tracking; /* ZacOS 9 JA: pixels added between letters (text_render_fit) */
 };
 
 static struct style styles[] = {
@@ -1150,6 +1151,9 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 		const struct pl_glyph *g = prefs.outline ? NULL : find_glyph(f, cp);
 		if (g) {
 			pen_f = pen_ceil(pen_f) + g->advance;
+			if (*s) {
+				pen_f += st->tracking;
+			}
 			continue;
 		}
 		const bool big = prefs.outline || cjk_cp(cp);
@@ -1158,6 +1162,9 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 		const struct fallback *fb = render_fallback(cp, st, face, &prefs, smooth, big,
 			pen_f - pen_floor(pen_f));
 		pen_f = smooth ? pen_f + fb->advance_f : pen_ceil(pen_f) + fb->advance;
+		if (*s) {
+			pen_f += st->tracking;
+		}
 	}
 	const int advance = (int)pen_ceil(pen_f);
 	const int slant = st->italic ? (f->baseline + 1) / 2 : 0;
@@ -1198,6 +1205,9 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 				}
 			}
 			pen_f += g->advance;
+			if (*s) {
+				pen_f += st->tracking;
+			}
 			continue;
 		}
 		const struct fallback_face *face = fallback_face_for(cp, st->fallback_bold, &prefs);
@@ -1211,6 +1221,9 @@ static struct plat_text *render_exact(const char *utf8, const struct style *st) 
 			}
 		}
 		pen_f += smooth ? fb->advance_f : fb->advance;
+		if (*s) {
+			pen_f += st->tracking;
+		}
 	}
 
 	/* Where the ink is, for aligning and centring. Smoothed letters have
@@ -1321,6 +1334,10 @@ struct plat_text *text_render_scaled(const struct plat_text *text, int quarters)
 	}
 	struct style st;
 	style_for(text->font, quarters, &st);
+	if (text->fit_scale > 0) {
+		st.fallback_px *= text->fit_scale;
+		st.tracking = text->fit_tracking * quarters / 4.0;
+	}
 	if (text->stacked) {
 		struct plat_text *scaled = render_stacked(text, &st);
 		if (scaled) {
@@ -1331,6 +1348,8 @@ struct plat_text *text_render_scaled(const struct plat_text *text, int quarters)
 	struct plat_text *scaled = render_exact(text->utf8, &st);
 	if (scaled) {
 		scaled->font = text->font;
+		scaled->fit_scale = text->fit_scale;
+		scaled->fit_tracking = text->fit_tracking;
 	}
 	return scaled;
 }
@@ -1420,6 +1439,37 @@ static struct plat_text *render(const char *utf8, int max_ink_width, enum pl_fon
 
 struct plat_text *text_render(const char *utf8, int max_ink_width) {
 	return text_render_font(utf8, max_ink_width, PL_FONT_SYSTEM);
+}
+
+struct plat_text *text_render_fit(const char *utf8, int max_ink_width, enum pl_font font) {
+	if (!outline_text() || !utf8) {
+		return text_render_font(utf8, max_ink_width, font);
+	}
+	theme_fonts_once();
+	struct style base;
+	style_for(font, 0, &base);
+	/* Tighter first, as typesetters do; then smaller, but not below 85%,
+	 * where button labels stop reading as the system font. */
+	static const struct { double scale, tracking; } steps[] = {
+		{ 1.0, 0.0 }, { 1.0, -0.5 }, { 1.0, -1.0 }, { 0.92, -0.5 }, { 0.92, -1.0 },
+		{ 0.85, -0.5 }, { 0.85, -1.0 },
+	};
+	for (size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++) {
+		struct style st = base;
+		st.fallback_px *= steps[i].scale;
+		st.tracking = steps[i].tracking;
+		struct plat_text *text = render_exact(utf8, &st);
+		if (text && ink_width(text) <= max_ink_width) {
+			text->font = font;
+			if (i > 0) {
+				text->fit_scale = steps[i].scale;
+				text->fit_tracking = steps[i].tracking;
+			}
+			return text;
+		}
+		text_destroy(text);
+	}
+	return text_render_font(utf8, max_ink_width, font);
 }
 
 void text_destroy(struct plat_text *text) {

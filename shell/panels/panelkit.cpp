@@ -191,7 +191,8 @@ bool PanelList::key(int key, const QString &text) {
 /* ---- push buttons ------------------------------------------------------------ */
 
 PanelButton::PanelButton(const QString &text, QRect r, bool def)
-	: rect(r), label(std::make_unique<Text>(text, r.width() - 8, PL_FONT_SYSTEM)), isDefault(def) {}
+	: rect(r), label(std::make_unique<Text>(Text::fitted(text, r.width() - 8, PL_FONT_SYSTEM))),
+	  isDefault(def) {}
 
 void PanelButton::paint(pl_canvas *c) const {
 	unsigned flags = 0;

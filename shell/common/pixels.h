@@ -95,6 +95,13 @@ struct Text {
 	Text(const QString &s, int max_width, pl_font font) {
 		t = text_render_font(zacos9_label(s.toUtf8().constData()), max_width, font);
 	}
+	/* ZacOS 9 JA: a button's label, set tighter or smaller to fit before
+	 * it is cut (text_render_fit). */
+	static Text fitted(const QString &s, int max_width, pl_font font) {
+		Text text;
+		text.t = text_render_fit(zacos9_label(s.toUtf8().constData()), max_width, font);
+		return text;
+	}
 	Text(const Text &) = delete;
 	Text &operator=(const Text &) = delete;
 	Text(Text &&o) noexcept : t(o.t) { o.t = nullptr; }

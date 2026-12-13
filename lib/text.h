@@ -32,6 +32,10 @@ struct plat_text {
 	 * separated by '\n', each centred (2) or from the left (1); 0 for one
 	 * line. Redrawn line by line at another scale. */
 	int stacked;
+	/* ZacOS 9 JA: drawn smaller and tighter to fit (text_render_fit), so
+	 * text_render_scaled draws it the same way: the size's factor (0 for
+	 * none) and the space added between letters, in 1x pixels. */
+	double fit_scale, fit_tracking;
 };
 
 enum pl_font {
@@ -45,6 +49,11 @@ enum pl_font {
 struct plat_text *text_render_font(const char *utf8, int max_ink_width, enum pl_font font);
 /* The system font. */
 struct plat_text *text_render(const char *utf8, int max_ink_width);
+/* ZacOS 9 JA: as text_render_font, but a text too wide for max_ink_width is
+ * first set tighter, then a little smaller (outline text only), and cut
+ * with an ellipsis only when even that doesn't fit. For a button's label,
+ * which has a fixed width that Japanese often overflows. */
+struct plat_text *text_render_fit(const char *utf8, int max_ink_width, enum pl_font font);
 /* The same text in the font for a 1.25x, 1.5x or 1.75x screen (quarters
  * 5, 6 or 7: assets/fonts/platinum-*-125|150|175.pfont), at the screen's
  * pixels: its pen and baseline where the 1x text's fall on that screen
