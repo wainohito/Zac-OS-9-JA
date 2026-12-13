@@ -132,8 +132,11 @@ def test_sound_set_from_theme_file():
         with open(path, "wb") as f:
             f.write(fork)
         out = os.path.join(src, "out")
+        env = dict(os.environ)
+        env["HOME"] = src
+        env.pop("ZACOS9_CLASSIC_DIR", None)
         r = subprocess.run([sys.executable, sys.argv[1], "--file", path,
-                            "--output", out, "--name", "Scheme"],
+                            "--output", out, "--name", "Scheme"], env=env,
                            capture_output=True, text=True)
         assert r.returncode == 0, r.stderr
         with open(os.path.join(out, "soundset", "theme.json")) as f:
@@ -338,10 +341,10 @@ def test_apple_menu():
 def test_standard_icon_ids():
     # Apple's Icons.h: kGenericHardDiskIconResource -3995 and
     # kGenericFileServerIconResource -3972. -3970 is the Suitcase.
-    # Finder family 400 is the desktop printer; the disk is -3995. Its
-    # 4-bit small member is decoded on the 16-grey table.
+    # -3995 is only the flat generic disk; the Finder's desktop drive is
+    # family 29010 and wins when the theme supplies no disk art.
     kinds = {kind: rid for kind, _rtype, rid in tool.THEME_ICON_MAP}
-    assert kinds["disk"] == -3995, "the hard disk is Apple's generic icon"
+    assert kinds["disk"] == -3995, "the theme's own hard disk is -3995"
     assert kinds["network-disk"] == -3972, "the file server is Apple's standard icon"
     print("ok    hard disk and file server use Apple's standard icon ids")
 
@@ -403,13 +406,13 @@ def test_scen():
 
 
 def test_theme_icons_share_system_palette():
-    # The gray-ramp rule is gone: every icon decodes against the System
-    # tables, so a photo-sized table is fine anywhere in the order.
+    # The gray-ramp rule is gone: every icon decodes through the standard
+    # Mac tables, so a photo-sized clut cannot change its colours.
     photo = [(i, (i, 255 - i, 128)) for i in range(256)]
     gray = [(i, (10, 10, 10)) for i in range(8)]
     assert tool.macicons.resolve_palette([(9, photo)])[42][1] == (204, 204, 255), \
-        "the System palette calibrates folder fill whatever the table"
-    print("ok    icons share the System palette")
+        "the standard table gives the folder fill whatever clut is nearby"
+    print("ok    icons share the standard System palette")
 
 
 def test_theme_art_writes_no_boot():
@@ -561,11 +564,11 @@ def test_file_mode_finds_apple_menu():
     assert "Inherits=ZacOS9" in index_theme, "unmapped cursors fall back to ZacOS9"
     with open(os.path.join(out, "cursors", "Macintosh", "cursors", "xterm"), "rb") as _xf:
         assert _xf.read(4) == b"Xcur", "pointers ship as real Xcursor files"
-    # The calibration applies: index 42 decodes to the desktop folder's
+    # The standard table applies: index 42 is the desktop folder's
     # periwinkle even against a gray clut.
     gray = tool.parse_clut(_gray_clut_body())
     table = dict(tool.macicons.resolve_palette([(9, gray)]))
-    assert table[42] == (204, 204, 255), "folder fill calibrates to periwinkle"
+    assert table[42] == (204, 204, 255), "folder fill is the standard periwinkle"
     # The mask cuts transparency: opaque top rows, clear bottom rows.
     rows = tool.decode_theme_icon({(b"icl8", -3999): [b"\x2a" * 1024],
         (b"ICN#", -3999): [b"\x00" * 128 + b"\xff" * 64 + b"\x00" * 64]},
@@ -724,9 +727,9 @@ def test_theme_own_icons_win():
         head = f.read(26)
     w, h = struct.unpack(">II", head[16:24])
     assert (w, h) == (32, 32)
-    # Palette check: the theme's ink (index 1) renders as the System
-    # table's gray 1, not the theme file's red and not the System
-    # file's decoy ink (index 9).
+    # Palette check: the theme's ink (index 1) renders through the
+    # standard Mac 256-colour table (255, 255, 204), not the theme file's
+    # red nor the System file's decoy gray clut.
     import zlib as _z
     with open(folder, "rb") as f:
         blob = f.read()
@@ -739,8 +742,8 @@ def test_theme_own_icons_win():
         pos += 12 + length
     px = _z.decompress(raw)
     # First row: filter byte + 32 RGBA pixels; all ink is index 1.
-    assert px[1:5] == bytes((1, 1, 1, 255)), px[1:9].hex()
-    print("ok    a theme file's own icons win, via the System palette")
+    assert px[1:5] == bytes((255, 255, 204, 255)), px[1:9].hex()
+    print("ok    a theme file's own icons win, via the standard palette")
 
 
 def test_write_unique_reuses_identical():
@@ -892,6 +895,58 @@ def test_pattern_chrome_approximates():
     print("ok    desktop tile approximates missing chrome, flags win")
 
 
+def test_fonts_dir_follows_system_folder():
+    # Older installs keep a bare System file in ~/Classic/System while the
+    # Fonts folder is in ~/Classic/System Folder. The extractor must find
+    # it there instead of leaving the theme without its own faces.
+    old_home = os.environ.get("HOME")
+    root = tempfile.mkdtemp()
+    os.environ["HOME"] = root
+    try:
+        os.makedirs(os.path.join(root, "Classic", "System"))
+        os.makedirs(os.path.join(root, "Classic", "System Folder", "Fonts"))
+        system = os.path.join(root, "Classic", "System", "._System")
+        with open(system, "wb") as f:
+            f.write(b"\x00" * 16)
+        fonts = tool.fonts_dir_for(system)
+        assert fonts == os.path.join(root, "Classic", "System Folder", "Fonts"), fonts
+    finally:
+        if old_home is None:
+            os.environ.pop("HOME", None)
+        else:
+            os.environ["HOME"] = old_home
+    print("ok    a bare System file still finds the System Folder's Fonts")
+
+
+def test_file_mode_uses_explicit_fonts_without_pillow():
+    # --fonts feeds both the installable faces and the scaled pfonts. A
+    # missing Pillow must skip rasterising, not abort the import and leave
+    # a half-written bundle. The TTF still installs either way.
+    root = tempfile.mkdtemp()
+    fonts = os.path.join(root, "Fonts")
+    os.makedirs(os.path.join(fonts, ".rsrc"))
+    with open(os.path.join(fonts, ".rsrc", "Charcoal"), "wb") as f:
+        f.write(build_resource_fork([(b"sfnt", 1, _sfnt_resource("Charcoal", "Regular"))]))
+    scen = build_scen([
+        (b"lgsf", bytes((8,)) + b"Charcoal"),
+        (b"vfnt", bytes((6,)) + b"Geneva"),
+        (b"vfsz", struct.pack(">h", 10)),
+    ])
+    theme = build_resource_fork([(b"scen", 2000, scen), (b"icl8", 1024, b"\x00" * 1024)])
+    theme_path = os.path.join(root, "Theme")
+    with open(theme_path, "wb") as f:
+        f.write(theme)
+    out = os.path.join(root, "out")
+    r = subprocess.run([sys.executable, sys.argv[1], "--file", theme_path,
+                        "--output", out, "--name", "T", "--fonts", fonts],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert os.path.isfile(os.path.join(out, "theme.conf")), "the bundle is completed"
+    assert os.path.isfile(os.path.join(out, "fonts", "Charcoal.ttf")), \
+        "the explicitly named Fonts folder is collected"
+    print("ok    --fonts is collected and a missing Pillow does not abort")
+
+
 def test_theme_system_folder():
     # The System Folder's own icon family (-3983) rides along like the
     # other mapped desktop icons.
@@ -923,8 +978,91 @@ def test_theme_system_folder():
             raw += blob[pos + 8:pos + 8 + length]
         pos += 12 + length
     px = _z.decompress(raw)
-    assert px[1:5] == bytes((200, 16, 16, 255)), px[1:9].hex()
+    assert px[1:5] == bytes((255, 255, 204, 255)), px[1:9].hex()
     print("ok    the System Folder's own icon maps like the rest")
+
+
+def _icns_rgb_icon(rgb, size=32):
+    """A 24-bit icon suite with one solid colour, for the System Resources
+    path: the il32 channel data is RLE, eight literal runs per channel."""
+    runs = (size * size) // 128
+    payload = b""
+    for value in rgb:
+        payload += (b"\x7f" + bytes([value]) * 128) * runs
+    def chunk(tag, data):
+        return tag + struct.pack(">I", len(data) + 8) + data
+    body = chunk(b"il32", payload) + chunk(b"l8mk", b"\xff" * (size * size))
+    return b"icns" + struct.pack(">I", len(body) + 8) + body
+
+
+def _icns_indexed_icon(index, size=16):
+    def chunk(tag, data):
+        return tag + struct.pack(">I", len(data) + 8) + data
+    body = chunk(b"ics8", bytes([index]) * (size * size))
+    # ics# holds the 1-bit bitmap and the mask: two bits per pixel row.
+    body += chunk(b"ics#", b"\xff" * (size * size // 8 * 2))
+    return b"icns" + struct.pack(">I", len(body) + 8) + body
+
+
+def test_system_resources_icons_win():
+    # Mac OS 9 keeps the icon suites the desktop draws in System Resources,
+    # beside the System and Finder files. Its icns art must beat the System
+    # file's older low-depth members; reading only System left the hard
+    # disk a blank grey box and the Apple menu's stripes olive.
+    root = tempfile.mkdtemp()
+    os.environ["HOME"] = root
+    sys_dir = os.path.join(root, "Classic", "System Folder", ".rsrc")
+    os.makedirs(sys_dir)
+    with open(os.path.join(sys_dir, "System"), "wb") as f:
+        f.write(build_resource_fork([
+            (b"ics4", -3995, bytes([2]) * 128),
+            (b"ics#", -3995, b"\xff" * 64),
+            (b"ics8", -16386, bytes([2]) * 256),
+            (b"ics#", -16386, b"\xff" * 64),
+        ]))
+    with open(os.path.join(sys_dir, "System Resources"), "wb") as f:
+        f.write(build_resource_fork([
+            (b"icns", -3995, _icns_rgb_icon((0, 200, 0))),
+            (b"icns", -16386, _icns_indexed_icon(1)),
+        ]))
+    theme = build_resource_fork([(b"thme", 1, b"thmedata")])
+    theme_path = os.path.join(root, "Theme")
+    with open(theme_path, "wb") as f:
+        f.write(theme)
+    out = tempfile.mkdtemp() + "/theme"
+    r = subprocess.run(
+        [sys.executable, sys.argv[1], "--file", theme_path, "--output", out, "--name", "T"],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    disk = _png_pixels(os.path.join(out, "icons", "disk-32.png"))
+    assert disk[1:5] == bytes((0, 200, 0, 255)), \
+        "System Resources' 32px hard disk must win: " + disk[1:5].hex()
+    apple = _png_pixels(os.path.join(out, "apple-menu.png"))
+    assert apple[1:5] == bytes((255, 255, 204, 255)), \
+        "the Apple menu must decode through the standard 256-colour table: " + apple[1:5].hex()
+    # A --source tree takes the same System Resources helper route.
+    tree_out = tempfile.mkdtemp() + "/tree"
+    r = subprocess.run(
+        [sys.executable, sys.argv[1], "--source",
+         os.path.join(root, "Classic", "System Folder"),
+         "--output", tree_out, "--name", "Tree"],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    tree_disk = _png_pixels(os.path.join(tree_out, "icons", "disk-32.png"))
+    assert tree_disk[1:5] == bytes((0, 200, 0, 255)), \
+        "--source must collect System Resources too: " + tree_disk[1:5].hex()
+    # Apple Platinum's own path (--platinum) takes the same helper route.
+    platinum_out = tempfile.mkdtemp() + "/platinum"
+    r = subprocess.run(
+        [sys.executable, sys.argv[1], "--platinum",
+         "--system", os.path.join(sys_dir, "System"),
+         "--output", platinum_out, "--name", "P"],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    platinum_disk = _png_pixels(os.path.join(platinum_out, "icons", "disk-32.png"))
+    assert platinum_disk[1:5] == bytes((0, 200, 0, 255)), \
+        "--platinum must collect System Resources too: " + platinum_disk[1:5].hex()
+    print("ok    System Resources' icon suites beat the System file's low-depth art")
 
 
 def _png_pixels(path):
@@ -968,7 +1106,7 @@ def test_file_icon_decodes():
     icon = os.path.join(out, "file-icon.png")
     assert os.path.isfile(icon), "the theme file's own icon decodes"
     assert _png_pixels(icon)[1:5] == bytes((255, 255, 0, 255)), \
-        "index 5 calibrates to caution yellow through the System palette"
+        "index 5 is caution yellow in the standard table"
     # No 1024 family: no file icon, no failure.
     bare = build_resource_fork([(b"clut", 800, _red_clut())])
     bare_path = os.path.join(root, "Bare")
@@ -1444,6 +1582,43 @@ def test_frame_pxm_bottom_rail():
     print("ok    a pxm# bottom rail fills the themed window's bottom")
 
 
+def test_frame_corners_are_caps_not_rails():
+    # Hi-Tech draws a "Document Window Corners" pxm# beside the plut/ppat
+    # edge strips. The picture is the bottom-left/right corner art, not a
+    # tile: using it as the rail repeated a corner along the bottom and
+    # right edges. The strip fills the rail; the picture becomes the caps.
+    pxm = {7565: [_pxm_edged(16, 12)]}
+    ppats = [(9001, _ppat_body_wide(16, 8)), (9002, _ppat_body_wide(8, 16))]
+    plut = {387: _plut_body({0: (9001, (255, 255, 255)),
+                             1: (9002, (255, 255, 255))})}
+    names = {7565: "Document Window Corners"}
+    coords = [
+        (0, 6, -1, 0, 0, 0),  # 1: top + 6
+        (0, 6, -2, 0, 0, 0),  # 2: left + 6
+        (0, 6, -3, 0, 0, 0),  # 3: bottom + 6
+        (0, 7, -4, 0, 0, 0),  # 4: right + 7 (corner art)
+        (0, 6, -4, 0, 0, 0),  # 5: right + 6 (edge strip)
+    ]
+    layo = {128: _layo_resource(coords, [
+        (0, 0, 0, (-3, -4, 3, 4), b"pxm#", 7565, 4, 0),
+        (0, 0, 0, (-1, -4, -3, 5), b"plut", -1, 1, 0),
+        (0, 0, 0, (-3, 2, 3, -2), b"pxm#", 7565, 3, 0),
+        (0, 0, 0, (-3, -2, 3, -4), b"plut", -2, 1, 0),
+    ])}
+    out = tempfile.mkdtemp() + "/theme"
+    keys = tool.write_theme_chrome("Corners", pxm, ppats, out, [], layo,
+        plut, names)
+    assert keys.get("frame-right") == "6", keys
+    assert keys.get("frame-bottom") == "6", keys
+    assert _png_size(os.path.join(out, "chrome", "document-right.png")) == (6, 1)
+    # The 16 px corner picture is 6 px left cap + 4 px bottom fill +
+    # 6 px right cap; only the 4 px middle may tile.
+    assert _png_size(os.path.join(out, "chrome", "document-bottom.png")) == (4, 6)
+    assert _png_size(os.path.join(out, "chrome", "document-left-cap.png")) == (6, 6)
+    assert _png_size(os.path.join(out, "chrome", "document-right-cap.png")) == (6, 6)
+    print("ok    corner art becomes the frame caps, not the tiled rail")
+
+
 def test_small_grow_box():
     # System 7 does not list its grow box in layo 128/129. Its right-hand
     # corner art is pxm# 458 "SmallGrowBoxRight", with an active and an
@@ -1763,7 +1938,10 @@ test_theme_own_icons_win()
 test_write_unique_reuses_identical()
 test_auto_colours_need_true_gray()
 test_pattern_chrome_approximates()
+test_fonts_dir_follows_system_folder()
+test_file_mode_uses_explicit_fonts_without_pillow()
 test_theme_system_folder()
+test_system_resources_icons_win()
 test_file_icon_decodes()
 test_theme_chrome_decodes()
 test_theme_chrome_twopart()
@@ -1772,6 +1950,7 @@ test_bar_tiles_fit_window()
 test_frame_left_rail()
 test_frame_rails_trim_clear_outer_edge()
 test_frame_pxm_bottom_rail()
+test_frame_corners_are_caps_not_rails()
 test_small_grow_box()
 
 
@@ -1867,12 +2046,40 @@ def test_theme_icons_scale_and_clear_stale():
     tool.write_theme_icons({}, [(9, palette)], out)
     assert not os.path.exists(stale), "a stale icon is removed when the source lacks it"
     assert not os.path.exists(os.path.join(icons, "disk-16.png"))
-    tool.write_theme_icons({(b"ics4", -3995): [bytes([1]) * 128],
-                            (b"ics#", -3995): [b"\xff" * 64]}, [(9, palette)], out)
+    # Without System Resources, the System file has only the flat 16px
+    # generic -3995 disk; the Finder's desktop drive (29010) fills in.
+    tool.write_theme_icons({
+        (b"icl8", 29010): [bytes([1]) * 1024],
+        (b"ics8", 29010): [bytes([2]) * 256],
+        (b"ics4", -3995): [bytes([3]) * 128],
+    }, [(9, palette)], out)
     assert _png_size(os.path.join(icons, "disk-16.png")) == (16, 16)
     assert _png_size(os.path.join(icons, "disk-32.png")) == (32, 32), \
-        "the System's small hard disk scales to the desktop"
-    print("ok    the System file's 16px hard disk fills both sizes and stale icons clear")
+        "the Finder's desktop drive fills the disk kind"
+    assert _png_pixels(os.path.join(icons, "disk-32.png"))[1:4] == bytes((255, 255, 204)), \
+        "the Finder's desktop drive is used when -3995 has only 16px art"
+    # System Resources' high-depth -3995 icon suite is the drive Mac OS 9
+    # actually draws; it wins over the Finder's low-depth 29010.
+    tool.write_theme_icons({
+        (b"icl8", -3995): [bytes([4]) * 1024],
+        (b"icl8", 29010): [bytes([1]) * 1024],
+    }, [(9, palette)], out)
+    assert _png_pixels(os.path.join(icons, "disk-32.png"))[1:4] == \
+        bytes(tool.macicons.resolve_palette([])[4][1]), \
+        "System Resources' hard disk suite wins over the Finder's drive"
+    # A theme's own -3995 art still wins over both helpers.
+    tool.write_theme_icons({
+        (b"icl4", -3995): [bytes([0x33]) * 512],
+        (b"icl8", 29010): [bytes([1]) * 1024],
+    }, [(9, palette)], out, theme_keys={(b"icl4", -3995)})
+    assert _png_pixels(os.path.join(icons, "disk-32.png"))[1:4] == bytes((221, 0, 0)), \
+        "the theme's own hard disk art wins"
+    # Without the Finder family, the System's 16px disk still scales up.
+    tool.write_theme_icons({(b"ics4", -3995): [bytes([1]) * 128],
+                            (b"ics#", -3995): [b"\xff" * 64]}, [(9, palette)], out)
+    assert _png_size(os.path.join(icons, "disk-32.png")) == (32, 32), \
+        "the System's small hard disk is the fallback"
+    print("ok    System Resources' hard disk wins; 29010 and the 16px icon fall back")
 
 
 def test_resource_map_bounds():

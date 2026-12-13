@@ -10,9 +10,26 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools"))
 from hfs_fixture import make_hfs_image
+import macicons
 
 binary = sys.argv[1]
+
+
+def png_first_rgb(path):
+    """The RGB of a PNG's first pixel (the writers use filter 0)."""
+    import zlib
+    blob = open(path, "rb").read()
+    pos, raw = 8, b""
+    while pos + 8 <= len(blob):
+        length = struct.unpack(">I", blob[pos:pos + 4])[0]
+        if blob[pos + 4:pos + 8] == b"IDAT":
+            raw += blob[pos + 8:pos + 8 + length]
+        pos += 12 + length
+    pixels = zlib.decompress(raw)
+    return pixels[1:4]
+
 
 # A valid HFS resource fork: 16-byte header, the resource data section
 # (each resource prefixed by a 4-byte length), then the resource map whose
@@ -140,6 +157,12 @@ print("ok    Apple Platinum stub is explained, not installed")
 # built-in chrome and Pewter desktop, with the System's own artwork.
 src = tempfile.mkdtemp()
 system = make_system_file(src)
+# System Resources' -3995 suite is the Mac OS 9 desktop drive. The
+# Finder's 29010 is only the fallback for older copies without it.
+with open(os.path.join(src, "System Resources"), "wb") as f:
+    f.write(build_fork([(b"icl8", -3995, b"\x04" * 1024)]))
+with open(os.path.join(src, "Finder"), "wb") as f:
+    f.write(build_fork([(b"icl8", 29010, b"\x01" * 1024)]))
 envp = dict(os.environ)
 pconfig = tempfile.mkdtemp()
 pdata = tempfile.mkdtemp()
@@ -156,6 +179,9 @@ assert "name=Apple Platinum" in conf and "pattern=pewter" in conf, conf
 assert "source=" not in conf, "a built theme must not be rebuilt as an imported one"
 assert os.path.isfile(os.path.join(bundle, "apple-menu.png")), "Apple menu icon written"
 assert os.path.isfile(os.path.join(bundle, "menu-icon.png")), "Zac menu icon written"
+assert png_first_rgb(os.path.join(bundle, "icons", "disk-32.png")) == \
+    bytes(macicons.resolve_palette([])[4][1]), \
+    "System Resources' drive icon wins over the Finder's 29010"
 presets = glob.glob(os.path.join(pdata, "zacos9", "appearance", "Theme Files", "*.json"))
 platinum = [json.load(open(p)) for p in presets]
 platinum = [p for p in platinum if p.get("name") == "Apple Platinum"]
@@ -166,6 +192,79 @@ desktop = open(os.path.join(pconfig, "zacos9", "desktop.conf")).read()
 assert "theme-bundle=Apple Platinum" in desktop and "pattern=pewter" in desktop, desktop
 assert "appearance-theme=" in desktop, desktop
 print("ok    Apple Platinum is built from the System Folder with Pewter")
+
+# 1c-2. An older copy can have the System file but no System Resources.
+# Apple Platinum merges the missing fork out of Old Dog's startup disk,
+# then draws the drive from its -3995 suite instead of the Finder's 29010.
+homeSR = tempfile.mkdtemp()
+os.makedirs(os.path.join(homeSR, "Classic"))
+bareSR = os.path.join(homeSR, "Classic", "System")
+os.replace(make_system_file(os.path.join(homeSR, "Classic")), bareSR)
+with open(os.path.join(homeSR, "Classic", "Finder"), "wb") as f:
+    f.write(build_fork([(b"icl8", 29010, b"\x01" * 1024)]))
+# A data-only System Resources is no better than none: its fork must be
+# merged from the disk too.
+with open(os.path.join(homeSR, "Classic", "System Resources"), "wb") as f:
+    f.write(b"data fork only")
+with open(os.path.join(homeSR, "Classic", "Macintosh HD.dsk"), "wb") as f:
+    f.write(b"\x00" * 1024 + b"BD" + b"\x00" * 2048)
+mountSR = tempfile.mkdtemp()
+macsfSR = os.path.join(mountSR, "System Folder")
+os.makedirs(os.path.join(macsfSR, ".rsrc"))
+with open(os.path.join(macsfSR, ".rsrc", "System"), "wb") as f:
+    f.write(open(bareSR, "rb").read())
+with open(os.path.join(macsfSR, ".rsrc", "System Resources"), "wb") as f:
+    f.write(build_fork([(b"icl8", -3995, b"\x04" * 1024)]))
+fakebinSR = tempfile.mkdtemp()
+toolSR = os.path.join(fakebinSR, "zacos9-mac-disks")
+with open(toolSR, "w") as f:
+    f.write('#!/bin/sh\nif [ "$1" = mount ]; then\n'
+            '  printf \'{"paths":["%s"],"devices":["fake0"]}\\n\' "$FAKE_MOUNT"\nfi\nexit 0\n')
+os.chmod(toolSR, 0o755)
+envSR = dict(os.environ)
+configSR = tempfile.mkdtemp()
+envSR["HOME"] = homeSR
+envSR["XDG_CONFIG_HOME"] = configSR
+envSR["XDG_DATA_HOME"] = tempfile.mkdtemp()
+envSR["PATH"] = fakebinSR + ":" + envSR["PATH"]
+envSR["FAKE_MOUNT"] = mountSR
+envSR["QT_QPA_PLATFORM"] = "offscreen"
+r = subprocess.run([binary, "--platinum", "--system", bareSR, "--batch"],
+                   env=envSR, capture_output=True, text=True, timeout=120)
+assert r.returncode == 0, r.stderr
+copiedSR = os.path.join(homeSR, "Classic", "System Folder")
+assert os.path.isfile(os.path.join(copiedSR, ".rsrc", "System Resources")), \
+    "the missing System Resources fork is copied from Old Dog's disk"
+bundleSR = os.path.join(configSR, "zacos9", "themes", "Apple Platinum")
+assert png_first_rgb(os.path.join(bundleSR, "icons", "disk-32.png")) == \
+    bytes(macicons.resolve_palette([])[4][1]), \
+    "the copied System Resources drive wins over the Finder's 29010"
+assert "without System Resources" not in r.stderr, r.stderr
+print("ok    a missing System Resources fork is merged from Old Dog's disk")
+
+# 1c-3. When Old Dog's disk is not available either, the theme still builds
+# with the Finder fallback, but says so and points at Startup Disk.
+homeWarn = tempfile.mkdtemp()
+os.makedirs(os.path.join(homeWarn, "Classic"))
+bareWarn = os.path.join(homeWarn, "Classic", "System")
+os.replace(make_system_file(os.path.join(homeWarn, "Classic")), bareWarn)
+with open(os.path.join(homeWarn, "Classic", "Finder"), "wb") as f:
+    f.write(build_fork([(b"icl8", 29010, b"\x01" * 1024)]))
+envWarn = dict(os.environ)
+configWarn = tempfile.mkdtemp()
+envWarn["HOME"] = homeWarn
+envWarn["XDG_CONFIG_HOME"] = configWarn
+envWarn["XDG_DATA_HOME"] = tempfile.mkdtemp()
+envWarn["QT_QPA_PLATFORM"] = "offscreen"
+r = subprocess.run([binary, "--platinum", "--system", bareWarn, "--batch"],
+                   env=envWarn, capture_output=True, text=True, timeout=120)
+assert r.returncode == 0, r.stderr
+assert "System Resources" in r.stderr and "Startup Disk" in r.stderr, r.stderr
+bundleWarn = os.path.join(configWarn, "zacos9", "themes", "Apple Platinum")
+assert png_first_rgb(os.path.join(bundleWarn, "icons", "disk-32.png")) == \
+    bytes(macicons.resolve_palette([])[1][1]), \
+    "without either source the Finder's 29010 remains the fallback"
+print("ok    a missing System Resources warns and points at Startup Disk")
 
 # 1d. A Netatalk/Old Dog copy: System and Finder are data forks with their
 # resource forks in .rsrc. The resource fork must win, or the Apple menu
@@ -219,6 +318,31 @@ def theme_bytes():
     clut = struct.pack(">I", 0) + struct.pack(">HH", 0, 0)
     clut += struct.pack(">HHHH", 0, 0, 0, 0)
     return build_fork([(b"icl8", 1024, icl8), (b"ICN#", 1024, icn), (b"clut", 200, clut)])
+
+# 2a. --no-apply rebuilds a bundle without making it the current theme:
+# the Appearance catalogue uses it when an extractor update rebuilds the
+# installed themes, so one import cannot cycle the desktop through them.
+srcNo = tempfile.mkdtemp()
+themeNo = make_theme_file(srcNo)
+configNo = tempfile.mkdtemp()
+dataNo = tempfile.mkdtemp()
+envNo = dict(os.environ)
+envNo["XDG_CONFIG_HOME"] = configNo
+envNo["XDG_DATA_HOME"] = dataNo
+envNo["HOME"] = tempfile.mkdtemp()
+envNo["QT_QPA_PLATFORM"] = "offscreen"
+r = subprocess.run([binary, "--file", themeNo, "--name", "No Apply",
+                    "--no-apply"], env=envNo, capture_output=True, text=True,
+                   timeout=120)
+assert r.returncode == 0, r.stderr
+assert os.path.isfile(os.path.join(configNo, "zacos9", "themes", "No Apply",
+                                   "theme.conf")), "the bundle is rebuilt"
+desktopNo = os.path.join(configNo, "zacos9", "desktop.conf")
+if os.path.exists(desktopNo):
+    with open(desktopNo) as f:
+        desktop_text = f.read()
+    assert "theme-bundle=No Apply" not in desktop_text, desktop_text
+    assert "appearance-theme=" not in desktop_text, desktop_text
 
 envN = dict(os.environ)
 configN = tempfile.mkdtemp()
@@ -487,6 +611,48 @@ assert settings.get("font-family") == "Charcoal", "theme font picked from system
 with open(os.path.join(config3, "zacos9", "desktop.conf")) as f:
     assert "font-family=Charcoal" in f.read(), "program font applies at install"
 print("ok    imported fonts install and the program font applies")
+
+# 3a. An older layout splits the System file (~/Classic/System/._System)
+# from the full System Folder's Fonts. The theme must still get the
+# program font and the views font from the full folder.
+root3a = tempfile.mkdtemp()
+os.makedirs(os.path.join(root3a, "Classic", "System"))
+with open(os.path.join(root3a, "Classic", "System", "._System"), "wb") as f:
+    f.write(build_fork([(b"ics8", -16386, b"\x07" * 256),
+                        (b"ics#", -16386, b"\x00" * 64)]))
+fonts3a = os.path.join(root3a, "Classic", "System Folder", "Fonts")
+os.makedirs(fonts3a)
+with open(os.path.join(fonts3a, "Charcoal"), "wb") as f:
+    f.write(build_fork([(b"sfnt", 1, build_sfnt("Charcoal", "Regular"))]))
+themedir3a = os.path.join(root3a, "Classic", "System Folder", "Appearance", "Theme Files")
+os.makedirs(themedir3a)
+scen3a = build_scen([
+    (b"name", b"\x0aSplit Font"),
+    (b"lgsf", b"\x08Charcoal"),
+    (b"vfnt", b"\x06Geneva"),
+    (b"vfsz", struct.pack(">h", 10)),
+])
+theme3a = os.path.join(themedir3a, "Split Font")
+with open(theme3a, "wb") as f:
+    f.write(build_fork([(b"icl8", 1024, b"\x00" * 1024),
+                        (b"ICN#", 1024, b"\xff" * 256),
+                        (b"scen", 2000, scen3a)]))
+env3a = dict(os.environ)
+config3a = tempfile.mkdtemp()
+data3a = tempfile.mkdtemp()
+env3a["HOME"] = root3a
+env3a["XDG_CONFIG_HOME"] = config3a
+env3a["XDG_DATA_HOME"] = data3a
+env3a["QT_QPA_PLATFORM"] = "offscreen"
+r = subprocess.run([binary, "--file", theme3a], env=env3a,
+                   capture_output=True, text=True, timeout=120)
+assert r.returncode == 0, r.stderr
+bundle3a = os.path.join(config3a, "zacos9", "themes", "Split Font")
+assert os.path.isfile(os.path.join(bundle3a, "fonts", "Charcoal.ttf")), \
+    "a bare System file still uses the full System Folder's Fonts"
+with open(os.path.join(bundle3a, "theme.conf")) as f:
+    assert "views-font-size=10" in f.read(), "the theme's own views size is kept"
+print("ok    split System file and System Folder still supply the fonts")
 
 # 3b. A theme file inside Theme Files keeps its preset next to itself.
 import shutil as _shutil

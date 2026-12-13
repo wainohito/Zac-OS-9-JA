@@ -259,26 +259,25 @@ int main(int argc, char **argv) {
 				differs, "archives get their own zipped-page icon");
 	}
 	{
-		/* Mac OS 9 dims an open volume's desktop icon: at half strength
-		 * the pattern shows through until its window closes. */
-		Pixels solid(48, 48), dim(48, 48);
+		/* Mac OS 9 marks an open item's icon with black dots on alternate
+		 * pixels; the icon's own colours stay behind them. */
+		Pixels solid(48, 48), open(48, 48);
 		pl_fill(&solid.c, 0, 0, 47, 47, 0xFF808080u);
-		pl_fill(&dim.c, 0, 0, 47, 47, 0xFF808080u);
+		pl_fill(&open.c, 0, 0, 47, 47, 0xFF808080u);
 		paintIconItem(&solid.c, regularDisk, 8, 8, true, false, false);
-		paintIconItem(&dim.c, regularDisk, 8, 8, true, false, true);
-		int solidFromBackground = 0, dimFromBackground = 0;
+		paintIconItem(&open.c, regularDisk, 8, 8, true, false, true);
+		int mismatches = 0;
 		for (int y = 8; y < 8 + PL_ICON_LARGE; y++) {
 			for (int x = 8; x < 8 + PL_ICON_LARGE; x++) {
-				const QRgb s = solid.img.pixel(x, y);
-				const QRgb d = dim.img.pixel(x, y);
-				solidFromBackground += qAbs(qRed(s) - 0x80) + qAbs(qGreen(s) - 0x80) +
-					qAbs(qBlue(s) - 0x80);
-				dimFromBackground += qAbs(qRed(d) - 0x80) + qAbs(qGreen(d) - 0x80) +
-					qAbs(qBlue(d) - 0x80);
+				const QRgb base = solid.img.pixel(x, y);
+				const bool covered = base != 0xFF808080u;
+				const QRgb want = covered && (((x - 8) + (y - 8)) & 1) != 0
+					? 0xFF000000u : base;
+				mismatches += open.img.pixel(x, y) != want;
 			}
 		}
-		check(dimFromBackground < solidFromBackground,
-			"an open volume's desktop icon is drawn at half strength");
+		check(mismatches == 0,
+			"an open desktop icon keeps its colours and gets black dots");
 	}
 	for (bool selected : { false, true }) {
 		Pixels desktopDisk(PL_ICON_LARGE, PL_ICON_LARGE);
@@ -630,19 +629,59 @@ int main(int argc, char **argv) {
 		desktop.m_disk->isVirtual && !desktop.m_trash->path.isEmpty(),
 		"startup disk and Trash remain separate from real Desktop files");
 	{
-		/* A long name wraps whole under its icon; the rows make room. */
+		/* Mac OS 9 keeps an icon's name on one line, however long; the
+		 * white box may run past the icon and the grid rows stay put. */
 		const int rows = desktop.cellH();
-		const QString longName = "A desktop file with a rather long name that wraps";
+		const QString longName = "A desktop file with a rather long name that stays on one line";
 		write(path + "/" + longName);
-		check(waitFor([&] { return hasFile(desktop, longName); }) && desktop.cellH() > rows,
-			"a long name on the desktop wraps and its rows grow to fit");
+		check(waitFor([&] { return hasFile(desktop, longName); }) && desktop.cellH() == rows,
+			"a long name on the desktop stays on one line and the rows do not grow");
+		Item *item = nullptr;
+		for (auto &candidate : desktop.m_files) {
+			if (candidate->name == longName) {
+				item = candidate.get();
+			}
+		}
+		const Text whole(longName, 100000, PL_FONT_VIEWS);
+		check(item && item->label.lines == 1 &&
+				item->labelText().inkWidth() == whole.inkWidth(),
+			"the whole name is drawn, not wrapped or shortened");
 		QFile::remove(path + "/" + longName);
 		check(waitFor([&] { return !hasFile(desktop, longName); }) && desktop.cellH() == rows,
-			"and close up again when it goes");
+			"and the rows stay put when it goes");
 	}
 	{
-		/* A disk and a file whose remembered places overlap: the disk must
-		 * take a free cell instead of disappearing under the file. */
+		/* A click on a selected name, then a move with the button up,
+		 * starts renaming as Mac OS 9 did; no hold or second click. */
+		desktop.selectByName("External file");
+		Item *item = nullptr;
+		for (auto &candidate : desktop.m_files) {
+			if (candidate->name == "External file") {
+				item = candidate.get();
+			}
+		}
+		check(item && item->selected, "select a desktop file name for renaming");
+		if (item) {
+			const QPoint label(item->pos.x() + PL_ICON_LARGE / 2,
+				item->pos.y() + PL_ICON_LARGE + 6);
+			QMouseEvent press(QEvent::MouseButtonPress, QPointF(label), QPointF(label),
+				Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+			desktop.mousePressEvent(&press);
+			desktop.mouseReleaseEvent(nullptr);
+			const QPoint moved = label + QPoint(QApplication::startDragDistance() + 4, 0);
+			QMouseEvent move(QEvent::MouseMove, QPointF(moved), QPointF(moved),
+				Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+			desktop.mouseMoveEvent(&move);
+			check(desktop.m_editor.active() && desktop.m_editor.item() == item,
+				"clicking a selected name and moving the mouse starts renaming");
+			desktop.m_editor.cancel();
+			desktop.selectByName(QString());
+		}
+	}
+	{
+		/* A disk and a file may share a remembered spot: the person put
+		 * them there, so both stay, and the disk is drawn in front. A
+		 * disk dragged to any point keeps exactly that point. */
 		fixtureVolumes.clear();
 		LocalVolume dataDisk;
 		dataDisk.name = "ZacData";
@@ -666,14 +705,25 @@ int main(int argc, char **argv) {
 			desktop.m_state.icons.insert(file->key(), QPoint(200, 200));
 			desktop.m_state.icons.insert(volume->key(), QPoint(208, 223));
 			desktop.placeIcons();
-			const int w = tightGrid() ? 64 : 80;
-			const int inset = (w - PL_ICON_LARGE) / 2;
-			const auto footprint = [&](const Item &item) {
-				return QRect(item.pos.x() - inset, item.pos.y(),
-					w, desktop.cellH());
-			};
-			check(!footprint(*volume).intersects(footprint(*file)),
-				"a disk whose saved place overlaps a file's takes a free cell");
+			check(volume->pos == QPoint(208, 223) && file->pos == QPoint(200, 200),
+				"a disk keeps a remembered place even when it overlaps a file");
+			desktop.selectByName(QString());
+			volume->selected = true;
+			const QPoint dropped(196, 214);
+			desktop.placeSelection(dropped - volume->pos, Qt::NoModifier);
+			check(volume->pos == dropped &&
+					desktop.m_state.icons.value(volume->key()) == dropped,
+				"a disk can be dragged to any point on the desktop and stays there");
+			desktop.placeIcons();
+			check(volume->pos == dropped,
+				"and a later refresh leaves it exactly there");
+			/* Drawn last, the Trash is in front where a volume overlaps it. */
+			desktop.m_state.icons.insert(volume->key(), desktop.m_trash->pos);
+			desktop.placeIcons();
+			check(desktop.itemAt(desktop.m_trash->pos +
+					QPoint(PL_ICON_LARGE / 2, PL_ICON_LARGE / 2)) == desktop.m_trash.get(),
+				"the Trash is clicked where a volume overlaps it");
+			desktop.selectByName(QString());
 			desktop.m_state.icons = saved;
 			desktop.placeIcons();
 		}

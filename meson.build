@@ -129,10 +129,53 @@ test('mac-hfs-malformed', find_program('python3'),
   args: [files('tests/tools/test_mac_hfs_malformed.py'),
     meson.project_source_root() / 'tools' / 'mac-hfs.py'])
 
+# The font reader behind Font Case: Type 1 POST resources to PFB.
+test('mac-fonts', find_program('python3'),
+  args: [files('tests/tools/test_mac_fonts.py'),
+    meson.project_source_root() / 'tools' / 'mac-fonts.py'])
+
+# The cursor repair, with only the generated Pen/Pencil/Measure images replaced.
+test('ai9-cursors', find_program('python3'),
+  args: [files('tests/ai9/test_cursors.py'),
+    meson.project_source_root() / 'tools' / 'ai9' / 'ai9-cursors.py'])
+
+# The AI9 keymap reader, and the workspace's Illustrator keymap.
+test('ai9-shortcuts', find_program('python3'),
+  args: [files('tests/ai9/test_shortcuts.py'),
+    meson.project_source_root() / 'tools' / 'ai9' / 'ai9-shortcuts.py',
+    meson.project_source_root() / 'tools' / 'ai9' / 'adobe-illustrator-ai9.xml'])
+
+# The Photoshop 6 tool shortcuts, and the workspace keymap.
+test('ps6-shortcuts', find_program('python3'),
+  args: [files('tests/tools/test_ps6_shortcuts.py'),
+    meson.project_source_root() / 'tools' / 'photoshop6' / 'ps6-shortcuts.py'])
+
+# Each Photoshop 6 tool key in a live GIMP workspace, when GIMP, Xvfb and
+# the user's Photoshop 6 profile are installed.
+test('ps6-tool-keys', find_program('python3'),
+  args: [files('tools/photoshop6/ps6-live-check.py'),
+    '--template',
+    meson.project_source_root() / 'tools' / 'photoshop6' / 'shortcutsrc-template'],
+  is_parallel: false,
+  timeout: 240)
+
+# Each AI9 tool key in a live workspace, when the app and Xvfb are installed.
+test('ai9-tool-keys', find_program('python3'),
+  args: [files('tests/ai9/test_tool_shortcuts.py')],
+  is_parallel: false,
+  timeout: 180)
+
+# What the drawing, node, paint, mesh, pages and view tools produce.
+test('ai9-tool-behavior', find_program('python3'),
+  args: [files('tests/ai9/test_tool_behavior.py')],
+  is_parallel: false,
+  timeout: 240)
+
 # The extractor the Theme Installer runs, and its decoder modules.
 install_data(
   'tools/extract-macos9-theme.py',
   'tools/mac-hfs.py',
+  'tools/mac-fonts.py',
   'tools/macicons.py',
   'tools/cursors/build_cursors.py',
   'tools/macfont.py',
@@ -141,7 +184,12 @@ install_data(
   'tools/macpat.py',
   'tools/macfont.py',
   'tools/pngwrite.py',
+  'tools/fonts/t1_to_ttf.py',
   install_dir: get_option('datadir') / 'zacos9' / 'tools')
+
+install_data('tools/fonts/zacos9-type1-to-ttf',
+  install_dir: get_option('datadir') / 'zacos9' / 'tools',
+  install_mode: 'rwxr-xr-x')
 
 install_data(
   'tools/ai9/ai9-assets.py',

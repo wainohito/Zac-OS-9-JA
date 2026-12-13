@@ -99,7 +99,8 @@ jobs:
               raise SystemExit("Meson test log is empty")
           # Fcitx is not a build dependency: its smoke test skips without it.
           allowed = {"menudraw", "widgets", "decor", "screen-sharing-session", "afp-disconnect",
-                     "input-method-fcitx", "classic-sandbox"}
+                     "input-method-fcitx", "classic-sandbox",
+                     "ai9-tool-behavior", "ai9-tool-keys", "ps6-tool-keys"}
           skipped = {test["name"] for test in results if test["result"] == "SKIP"}
           unexpected = skipped - allowed
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
@@ -149,6 +150,13 @@ jobs:
           cp /tmp/zacos9-debian/source/build/packages/zacos9-emulators_*.deb \
             /tmp/zacos9-debian/source/build/packages/zacos9-emulators_*.source.tar.gz \
             ci-artifacts/
+          # GitHub turns "~" in an asset's filename into ".", while the
+          # emulators' Debian version uses "~". Name the files as they will
+          # be published, so SHA256SUMS matches the downloaded asset.
+          for f in ci-artifacts/zacos9-emulators_*; do
+            dot=$(printf '%s' "$f" | tr '~' '.')
+            [ "$f" = "$dot" ] || mv "$f" "$dot"
+          done
           version=$(dpkg-parsechangelog -S Version)
           # amd64's keeps the name it always had; another architecture's
           # SBOM says which it is.
@@ -251,7 +259,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           name: "ZacOS 9 ${{ github.ref_name }}"
           body_path: release-notes.txt
-          overwrite: true
+          overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
 

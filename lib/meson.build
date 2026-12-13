@@ -137,6 +137,12 @@ test('menudraw',
 test('text', executable('test-text', '../tests/lib/test_text.c', dependencies: [platinum_dep],
   build_by_default: false,
 ), env: ['ZACOS9_UI_TEXT=bitmap'])
+test('theme-fonts', executable('test-theme-fonts', '../tests/lib/test_theme_fonts.c',
+    dependencies: [platinum_dep],
+    build_by_default: false,
+  ),
+  timeout: 10,
+)
 test('draw', executable('test-draw', '../tests/lib/test_draw.c', dependencies: [platinum_dep],
   build_by_default: false,
 ), env: ['ZACOS9_UI_TEXT=bitmap'])
@@ -197,6 +203,12 @@ if python3.found()
   # The TrueType copies too (skipped without python3-fonttools).
   test('fonts-ttf-current', python3,
     args: [meson.project_source_root() / 'tools/fonts/build_ttf.py', '--check'])
+  # Their outlines trace each glyph's ink as one contour per piece, so
+  # fractional sizes cannot show seams between the old per-run rectangles.
+  test('fonts-ttf-contours', python3,
+    args: [files('../tests/tools/test_ttf_contours.py'),
+      meson.project_source_root() / 'assets' / 'fonts'],
+    timeout: 60)
   # The gettext pipeline, end to end: a pseudo-locale from the strings
   # marked in po/POTFILES.in, then the strict text-fit warning.
   i18n_test = executable('test-i18n', '../tests/lib/test_i18n.c',

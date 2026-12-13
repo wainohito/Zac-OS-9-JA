@@ -12,6 +12,10 @@ It walks the tree and, for each file, extracts artwork and sounds:
 
 Usage:
     tools/extract-macos9-theme.py --output ~/.config/zacos9/themes/MyTheme
+
+Revision 2: NFNT strikes honor kernMax, so views.pfont keeps its strokes
+(issue 349). The Appearance panel rebuilds a bundle when this file's hash
+changes, so bump this note when a helper (macfont.py) changes the bundle.
 """
 
 import argparse
@@ -116,19 +120,27 @@ CURSOR_MAP = [
 ]
 CURSOR_IDS = frozenset((rtype, rid) for _kind, _src, rtype, rid in CURSOR_MAP)
 
+# Mac OS 9 System Folder files that supply the desktop's own art: the
+# System and Finder files, plus System Resources, which holds the icon
+# suites (icns) the Finder and menu bar actually draw. A copy without
+# System Resources falls back to the System file's low-depth families.
+HELPER_FILES = ("System", "Finder", "System Resources")
+
 # Mac OS 9 icon families that become the desktop's icons, as
 # (bundle kind name, colour type, id). Decoded at 32 and 16 px from the
-# System file (and the Finder file, for alerts) in both modes; every entry
-# was verified against a running Mac OS 9 desktop (docs/themes.md).
+# System Resources icon suites, then the System file (and the Finder file,
+# for alerts), in both modes; every entry was verified against a running
+# Mac OS 9 desktop (docs/themes.md).
 THEME_ICON_MAP = [
     ("folder", b"icl8", -3999),
     ("system-folder", b"icl8", -3983),
     ("trash-empty", b"icl8", -3993),
     ("trash-full", b"icl8", -3984),
     ("document", b"icl8", -4000),
-    # Apple's generic hard disk. Finder 400 is the desktop printer; a
-    # theme without its own -3995 art uses this System icon, whose 4-bit
-    # small member needs the 16-grey table.
+    # Apple's generic hard disk. Finder 400 is the desktop printer; the
+    # Finder's own desktop drive is family 29010, used when the theme
+    # supplies no -3995 art of its own. The System's -3995 is only the
+    # flat generic disk (and, on Old Dog's System file, 16px only).
     ("disk", b"icl8", -3995),
     ("network-disk", b"icl8", -3972),
     ("disk-image", b"icl8", -3998),
@@ -167,17 +179,21 @@ THEME_ICON_IDS = frozenset(
     [(b"icns", rid) for _kind, _rtype, rid in THEME_ICON_MAP] +
     [(b"ics8", rid) for _kind, _rtype, rid in THEME_ICON_MAP] +
     [(b"ics4", rid) for _kind, _rtype, rid in THEME_ICON_MAP] +
-    [(b"ics#", rid) for _kind, _rtype, rid in THEME_ICON_MAP]
+    [(b"ics#", rid) for _kind, _rtype, rid in THEME_ICON_MAP] +
+    # The Finder's desktop drive family (hard disk 29010, floppy 29011,
+    # CD 29012, locked 29013), not in THEME_ICON_MAP.
+    [(t, 29010) for t in (b"icl8", b"icl4", b"icns", b"ics8", b"ics4", b"ics#", b"ICN#")]
 )
 
 
-def decode_standard_icon(theme_icons, palette, rid, size, grey16=False):
+def decode_standard_icon(theme_icons, palette, rid, size):
 	"""One standard icon at `size` (16 or 32) from whatever the file holds.
 
 	A Mac OS 9 file may carry an icon suite (icns) or any of the colour
 	families (icl8/icl4, ics8/ics4) for the same id; the maps name one
 	type, but the art can be in another. Same order everywhere: suite,
-	then the colour family, then 4-bit, each with its 1-bit mask."""
+	then the colour family, then 4-bit, each with its 1-bit mask.
+	The decoders pick the standard 8- or 16-colour table by depth."""
 	if (b"icns", rid) in theme_icons:
 		try:
 			return macicons.decode_icns(theme_icons[(b"icns", rid)][0], palette, size=size)
@@ -192,13 +208,7 @@ def decode_standard_icon(theme_icons, palette, rid, size, grey16=False):
 		if not bodies or len(bodies[0]) != expect:
 			continue
 		try:
-			# The System's generic hard disk has only its 4-bit small
-			# member. Decode that on the 16-grey table; the 256-colour
-			# icon table turns it purple and red.
-			use = palette
-			if grey16 and rtype in (b"icl4", b"ics4"):
-				use = list(enumerate(macicons.gray_ramp(16)))
-			rows = decode(bodies[0], use, size=size)
+			rows = decode(bodies[0], palette, size=size)
 		except (ValueError, IndexError):
 			continue
 		mask = theme_icons.get((ICON_MASKS[rtype], rid))
@@ -278,12 +288,12 @@ def write_file_icon(file_icon, cluts, theme_cluts, out):
 def write_theme_icons(theme_icons, cluts, out, theme_keys=frozenset(), theme_cluts=()):
 	"""Decode the mapped Mac icon families into the bundle's icons/.
 
-	All icon art — a Kaleidoscope scheme's own as well as the System
-	and Finder kinds — decodes against the System palette (calibrated):
-	Mac icon families are authored against the palette they display
-	through, and a scheme file's own colour tables describe its window
-	chrome, not its icons (using one dyed Aqua's folder brown).
-	Without a System file the theme's own tables stand in, uncalibrated.
+	All icon art — a Kaleidoscope scheme's own as well as the System,
+	Finder and System Resources kinds — decodes through the standard Mac
+	tables: icon families are authored against the palette they display
+	through, and a file's own colour tables describe its window chrome,
+	not its icons (using one dyed Aqua's folder brown or turned the
+	Apple menu's stripes olive).
 	"""
 	sys_palette = macicons.resolve_palette(cluts[len(theme_cluts):] or cluts)
 	icons_dir = os.path.join(out, "icons")
@@ -297,19 +307,33 @@ def write_theme_icons(theme_icons, cluts, out, theme_keys=frozenset(), theme_clu
 			except FileNotFoundError:
 				pass
 	for kind, _rtype, rid in THEME_ICON_MAP:
-		big = decode_standard_icon(theme_icons, sys_palette, rid, 32)
+		use = rid
+		if kind == "disk":
+			# A theme's own hard disk art (family -3995) wins. Then the
+			# System Folder's System Resources icon suite (-3995 icns),
+			# the drive Mac OS 9 actually draws. Only an older copy
+			# without System Resources, whose System file holds just the
+			# flat 16px generic disk, falls back to the Finder's desktop
+			# drive family 29010.
+			theme_disk = any((t, rid) in theme_keys for t in
+				(b"icns", b"icl8", b"icl4", b"ics8", b"ics4", b"ics#"))
+			suite_disk = any((t, rid) in theme_icons for t in
+				(b"icns", b"icl8", b"icl4"))
+			finder_disk = any((t, 29010) in theme_icons for t in
+				(b"icns", b"icl8", b"icl4", b"ics8", b"ics4", b"ics#"))
+			if not theme_disk and not suite_disk and finder_disk:
+				use = 29010
+		big = decode_standard_icon(theme_icons, sys_palette, use, 32)
 		if big is None and kind == "disk":
-			# Old Dog's System file supplies only the 16px generic hard
-			# disk; give it the desktop's 32px size from that small art,
-			# decoded on the 16-grey table (the icon table is purple).
-			small = decode_standard_icon(theme_icons, sys_palette, rid, 16, grey16=True)
+			# Older System files supply only the 16px generic hard disk;
+			# give it the desktop's 32px size from that small art.
+			small = decode_standard_icon(theme_icons, sys_palette, use, 16)
 			if small is not None:
 				big = pngwrite.nearest_scale(small, 16, 16, 32, 32)
 		if big is None:
 			continue
 		pngwrite.write_png(os.path.join(icons_dir, kind + "-32.png"), 32, 32, big)
-		small = decode_standard_icon(theme_icons, sys_palette, rid, 16,
-			grey16=(kind == "disk"))
+		small = decode_standard_icon(theme_icons, sys_palette, use, 16)
 		if small is None:
 			small = pngwrite.nearest_scale(big, 32, 32, 16, 16)
 		pngwrite.write_png(os.path.join(icons_dir, kind + "-16.png"), 16, 16, small)
@@ -804,8 +828,8 @@ def _existing_fork(path):
 # the disk image directly: the kernel's HFS driver exposes only data forks,
 # so a mounted System Folder has no Apple menu icon or standard icons.
 def find_mac_file(fork_path, name):
-	"""Locate a Mac OS 9 System Folder file (System, Finder, ...) for a
-	theme file's fork.
+	"""Locate a Mac OS 9 System Folder file (System, Finder, System
+	Resources, ...) for a theme file's fork.
 
 	Climbs from the theme file to a folder holding `name`, then falls back
 	to the places Old Dog keeps a Mac OS 9 install: ~/Classic/System
@@ -842,12 +866,28 @@ def find_mac_file(fork_path, name):
 
 
 def fonts_dir_for(system_fork):
-	"""The System Folder's Fonts folder next to a System fork, or None."""
+	"""The System Folder's Fonts folder, or None.
+
+	First beside the System fork; older installs keep a bare System file in
+	~/Classic/System while the Fonts folder sits in ~/Classic/System Folder,
+	so the usual System Folder roots are searched as well."""
 	d = os.path.dirname(os.path.abspath(system_fork))
 	if os.path.basename(d) == ".rsrc" or os.path.basename(system_fork) == "rsrc":
 		d = os.path.dirname(d)
-	candidate = os.path.join(d, "Fonts")
-	return candidate if os.path.isdir(candidate) else None
+	home = os.path.expanduser("~")
+	classic = os.environ.get("ZACOS9_CLASSIC_DIR") or os.path.join(home, "Classic")
+	roots = [d, os.path.join(classic, "System Folder"),
+		os.path.join(home, "System Folder"),
+		os.path.join(classic, "System"), classic]
+	seen = set()
+	for root in roots:
+		candidate = os.path.join(root, "Fonts")
+		if candidate in seen:
+			continue
+		seen.add(candidate)
+		if os.path.isdir(candidate):
+			return candidate
+	return None
 
 
 def collect_fonts_dir(fonts_dir, assets):
@@ -873,9 +913,10 @@ def collect_fonts_dir(fonts_dir, assets):
 
 
 def collect_helper_fork(path, cluts, apple_menu, theme_icons, cursors):
-	"""Add a System/Finder file's Apple menu icon (ics -16386), colour
-	tables, theme icon families and pointer shapes, for --file mode which
-	otherwise never sees them."""
+	"""Add a System/Finder/System Resources file's Apple menu icon
+	(ics -16386), colour tables, theme icon families and pointer shapes,
+	for --file mode which otherwise never sees them. System Resources is
+	where Mac OS 9 keeps the icon suites the desktop actually draws."""
 	try:
 		fork = _fork_from_path(path)
 	except OSError:
@@ -901,16 +942,15 @@ def collect_helper_fork(path, cluts, apple_menu, theme_icons, cursors):
 def write_apple_menu(apple_menu, cluts, out, theme_apple=None, theme_cluts=()):
 	"""Write apple-menu.png from the menu-bar Apple icon (id -16386).
 
-	Whoever supplies the icon, it decodes against the System tables
-	(the largest wins: a gray ramp would flatten the rainbow stripes)."""
-	# The icon decodes against the System tables even when the theme
-	# file supplies it (a scheme's own tables describe its chrome).
-	# The rainbow stripes need the fullest table: gray ramps flatten them.
+	Whoever supplies the icon, it decodes through the standard 256-colour
+	system table; a gray ramp or file clut would flatten the rainbow
+	stripes."""
+	# The icon decodes through the standard system tables even when the
+	# theme file supplies it (a scheme's own tables describe its chrome).
+	# The rainbow stripes need the standard 256-colour table; a file clut
+	# turns them olive and dark red.
 	helpers = cluts[len(theme_cluts):] or cluts
-	palette = None
-	for _res_id, cols in helpers:
-		if cols and (palette is None or len(cols) > len(palette)):
-			palette = cols
+	palette = macicons.resolve_palette(helpers)
 	# The theme's own Apple menu icon (an icon suite, usually) wins, as it
 	# does for every other standard icon; the System's low-depth ics8/ics4
 	# is the fallback. One resolver for both.
@@ -2464,7 +2504,14 @@ def write_theme_chrome(name, pxm, ppats, out, cluts=(), layo=None, plut=None, px
 			and tiled it in both directions, which turned the strip into
 			a checker. Take the strip's cross-section (one column of the
 			pattern, one pixel per thickness) and repeat it along the
-			edge."""
+			edge.
+
+			A theme can also draw a "Document Window Corners" picture
+			(a pxm# named for corners) beside the strip. That is the
+			corner cap, not a tile: using it as the rail repeats its
+			corner/bevel along the whole edge (Hi-Tech). Prefer the
+			plut/ppat strip for the rail and keep the picture's bottom
+			left and right pieces as document-left-cap/right-cap."""
 			body = (layo or {}).get(lid)
 			if not body:
 				return
@@ -2476,7 +2523,7 @@ def write_theme_chrome(name, pxm, ppats, out, cluts=(), layo=None, plut=None, px
 					(True, "document-right", "frame-right", -4, "right"),
 					(True, "document-left", "frame-left", -2, "left"),
 					(False, "document-bottom", "frame-bottom", -3, "bottom")):
-				found = None
+				candidates = []
 				for item in items:
 					if item["type"] not in (b"plut", b"ppat", b"pxm#"):
 						continue
@@ -2492,8 +2539,69 @@ def write_theme_chrome(name, pxm, ppats, out, cluts=(), layo=None, plut=None, px
 							continue
 						thickness = layo_coord(bottom, coords) - layo_coord(top, coords)
 					if 1 <= thickness <= (8 if vertical else 32):
-						found = (item, thickness)
-						break
+						name = (pxm_names or {}).get(item["id"] & 0xFFFF, "").lower() \
+							if item["type"] == b"pxm#" else ""
+						candidates.append((item, thickness, name))
+				brushes = [c for c in candidates if c[0]["type"] in (b"plut", b"ppat")]
+				# Hi-Tech's "Document Window Corners" is one picture with
+				# both bottom corners and the fill between them. Gizmo's
+				# "Doc Win Bottom Corners" is a different three-piece
+				# record handled by save_frame_bottom(); leave that path
+				# alone by asking for the full window-corner name.
+				corners = [c for c in candidates
+					if c[0]["type"] == b"pxm#" and "window corner" in c[2]]
+				if brushes and corners:
+					if not vertical:
+						# The named corner picture is the bottom edge's
+						# cap-and-fill art. Its ends are the caps; the
+						# middle tiles between them. Using the whole
+						# picture as the rail repeated a corner along the
+						# bottom (Hi-Tech). The vertical sides use the
+						# plut/ppat strip instead.
+						cap_item = corners[0][0]
+						bodies = pxm.get(cap_item["id"] & 0xFFFF)
+						if bodies:
+							try:
+								cap_rows = decode_pxm(bodies[0], cap_item["index"], clut_map)
+							except (ValueError, IndexError, struct.error):
+								cap_rows = None
+							if cap_rows and len(cap_rows) >= thickness:
+								cap_rows = cap_rows[-thickness:]
+								left_w = int(keys.get("frame-left", str(thickness)))
+								right_w = int(keys.get("frame-right", str(thickness)))
+								if len(cap_rows[0]) > left_w + right_w:
+									for cap_item, _cap_thickness, _cap_name in corners:
+										bodies = pxm.get(cap_item["id"] & 0xFFFF)
+										if not bodies:
+											continue
+										try:
+											cap = decode_pxm(bodies[0],
+												cap_item["index"], clut_map)
+										except (ValueError, IndexError, struct.error):
+											continue
+										if len(cap) < thickness:
+											continue
+										cap = cap[-thickness:]
+										right_side = cap_item["rect"][1] == -4
+										if right_side:
+											cap = [row[-right_w:] for row in cap]
+											cap_key = "document-right-cap"
+										else:
+											cap = [row[:left_w] for row in cap]
+											cap_key = "document-left-cap"
+										if cap and not os.path.exists(
+												os.path.join(chrome_dir, cap_key + ".png")):
+											save_tile(cap_key, cap)
+									mid = [row[left_w:len(row) - right_w] for row in cap_rows]
+									if mid and mid[0]:
+										save_tile(tile_key, mid)
+										keys[key] = str(len(mid))
+										continue
+					found = (brushes[0][0], brushes[0][1])
+				elif candidates:
+					found = (candidates[0][0], candidates[0][1])
+				else:
+					found = None
 				if not found:
 					continue
 				item, thickness = found
@@ -3526,9 +3634,8 @@ def write_theme_art(icons, apple_rows, cluts, out, theme_cluts=()):
 	their built-ins until a real Happy Mac / logo source from the user's
 	own install is wired up (no Happy Mac ships with ZacOS). Hand-placed
 	bundle files (boot/happy-zac-Nx.png, boot/zacos-logo-Nx.png) still
-	override them. The fallback icon decodes against the System palette
-	like every other icon; without a System file the theme's own tables
-	stand in."""
+	override them. The fallback icon decodes through the standard table
+	like every other icon."""
 	if apple_rows is not None:
 		pngwrite.write_png(os.path.join(out, "menu-icon.png"), 20, 15,
 			pngwrite.fit_scale(apple_rows, 16, 16, 20, 15))
@@ -3671,7 +3778,8 @@ def main():
 	parser.add_argument("--list-cluts", action="store_true", help="Print colour tables from clut resources and exit")
 	parser.add_argument("--auto-colours", action="store_true", help="Heuristically pick chrome colours from the clut resources")
 	parser.add_argument("--fonts", help="The Fonts folder (its .rsrc folder holds the font resource forks)")
-	parser.add_argument("--system", help="The System file, for its busy, resize, move and hand pointers")
+	parser.add_argument("--system",
+		help="The System file, for its pointers and the System Resources icons beside it")
 	parser.add_argument("--pictures", help="Desktop Pictures folder, for the theme's dpnm wallpaper")
 	parser.add_argument("--dump-icons", action="store_true", help="Decode cicn/crsr/CURS resources to PNG and a text dump")
 	parser.add_argument("--platinum", action="store_true",
@@ -3734,9 +3842,12 @@ def main():
 		src = system
 		name = args.name or "Apple Platinum"
 		collect_helper_fork(system, cluts, apple_menu, theme_icons, cursors)
-		finder = find_mac_file(system, "Finder")
-		if finder:
-			collect_helper_fork(finder, cluts, apple_menu, theme_icons, cursors)
+		# System Resources holds the icon suites Mac OS 9 draws for the
+		# Apple menu, folders, disks and Trash; the Finder adds alerts.
+		for helper_name in ("Finder", "System Resources"):
+			helper = find_mac_file(system, helper_name)
+			if helper:
+				collect_helper_fork(helper, cluts, apple_menu, theme_icons, cursors)
 		# Mac OS 9's default interface fonts. The user's Fonts folder holds
 		# them; write_theme_fonts decodes the faces the theme names.
 		scen_tags.setdefault("lgsf", "Charcoal")
@@ -3791,16 +3902,27 @@ def main():
 			system = args.system or find_mac_file(filepath, "System")
 			if system:
 				collect_helper_fork(system, cluts, apple_menu, theme_icons, cursors)
-				fonts = fonts_dir_for(system)
-				if fonts:
-					collect_fonts_dir(fonts, assets)
+				# The discovered System file also supplies the 1x
+				# pointers and alert sounds, not just its icons.
+				args.system = system
+			# --fonts names the Fonts folder explicitly (the installer
+			# finds it even when the System file itself is a bare
+			# ~/Classic/System). It feeds both the 1x .pfont and the
+			# scaled theme-*.pfont faces.
+			fonts = args.fonts or (fonts_dir_for(system) if system else None)
+			if fonts:
+				collect_fonts_dir(fonts, assets)
+				args.fonts = fonts
 			# The Finder sits beside the System file, at the same level
 			# (or under the same .rsrc folder); it holds the desktop's
-			# volume icons.
-			finder = (find_mac_file(system, "Finder") if system else None) or \
-				find_mac_file(filepath, "Finder")
-			if finder:
-				collect_helper_fork(finder, cluts, apple_menu, theme_icons, cursors)
+			# volume icons. System Resources sits there too and holds the
+			# icon suites Mac OS 9 actually draws for the Apple menu,
+			# folders, disks and Trash.
+			for helper_name in ("Finder", "System Resources"):
+				helper = (find_mac_file(system, helper_name) if system else None) or \
+					find_mac_file(filepath, helper_name)
+				if helper:
+					collect_helper_fork(helper, cluts, apple_menu, theme_icons, cursors)
 	else:
 		src = args.source
 		if not src:
@@ -3828,7 +3950,7 @@ def main():
 						fork = extract_apple_double(raw)
 						if fork:
 							base = fn[2:]
-							helper = base in ("System", "Finder")
+							helper = base in HELPER_FILES
 							process_resource_fork(fork, out, counts, cluts, icons, assets, scen_tags, apple_menu, wctb, raw_icons, epics,
 								theme_icons, helper, cursors if helper else None, file_icon, pxm, layo, plut, frme)
 							continue
@@ -3838,7 +3960,7 @@ def main():
 
 					# A raw resource fork (not an AppleDouble) when the tail maps back.
 					if looks_like_resource_fork(raw) and not fn.startswith("._"):
-						helper = fn in ("System", "Finder")
+						helper = fn in HELPER_FILES
 						process_resource_fork(raw, out, counts, cluts, icons, assets, scen_tags, apple_menu, wctb, raw_icons, epics,
 							theme_icons, helper, cursors if helper else None, file_icon, pxm, layo, plut, frme)
 						continue
@@ -3864,7 +3986,7 @@ def main():
 					with open(full, "rb") as f:
 						raw = f.read()
 					if looks_like_resource_fork(raw):
-						helper = fn in ("System", "Finder")
+						helper = fn in HELPER_FILES
 						process_resource_fork(raw, out, counts, cluts, icons, assets, scen_tags, apple_menu, wctb, raw_icons, epics,
 							theme_icons, helper, cursors if helper else None, file_icon, pxm, layo, plut, frme)
 

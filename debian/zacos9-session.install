@@ -9,6 +9,7 @@ usr/bin/zacos9-autostart
 usr/bin/zacos9-barkrecorder
 usr/bin/zacos9-bloodhound
 usr/bin/zacos9-bluetooth
+usr/bin/zacos9-burner
 usr/bin/zacos9-calculator
 usr/bin/zacos9-capture
 usr/bin/zacos9-classic
@@ -27,6 +28,7 @@ usr/bin/zacos9-fileexchange
 usr/bin/zacos9-filesharing
 usr/bin/zacos9-finder
 usr/bin/zacos9-finder-ctl
+usr/bin/zacos9-fontcase
 usr/bin/zacos9-fontsettings
 usr/bin/zacos9-gpu-report
 usr/bin/zacos9-help
@@ -75,6 +77,7 @@ usr/lib/modules-load.d/zacos9-floppy.conf
 usr/lib/systemd/system/macipgw.service.d/zacos9.conf
 usr/lib/systemd/system/zacos9-gpe-guard.service
 usr/lib/systemd/system/zacos9-gpe-guard.timer
+usr/lib/systemd/system/zacos9-home-move.service
 usr/lib/systemd/system/zacos9-memory-reserve.service
 usr/lib/systemd/system/zacos9-ramdisk.service
 usr/lib/systemd/system/zacos9-wakealarm.service
@@ -90,6 +93,8 @@ usr/libexec/zacos9/zacos9-disk-helper
 usr/libexec/zacos9/zacos9-gpe-guard
 usr/libexec/zacos9/zacos9-hda-load
 usr/libexec/zacos9/zacos9-hdmi-watchdog
+usr/libexec/zacos9/zacos9-home-check
+usr/libexec/zacos9/zacos9-home-helper
 usr/libexec/zacos9/zacos9-intel-graphics
 usr/libexec/zacos9/zacos9-mac-mount
 usr/libexec/zacos9/zacos9-memory-helper
@@ -120,6 +125,7 @@ usr/share/applications/zacos9-barkrecorder.desktop
 usr/share/applications/zacos9-bloodhound.desktop
 usr/share/applications/zacos9-bluetooth-collar.desktop
 usr/share/applications/zacos9-bluetooth.desktop
+usr/share/applications/zacos9-burner.desktop
 usr/share/applications/zacos9-brightness-collar.desktop
 usr/share/applications/zacos9-calculator.desktop
 usr/share/applications/zacos9-collarpanel.desktop
@@ -131,6 +137,7 @@ usr/share/applications/zacos9-fileexchange.desktop
 usr/share/applications/zacos9-filesharing-collar.desktop
 usr/share/applications/zacos9-filesharing.desktop
 usr/share/applications/zacos9-finder.desktop
+usr/share/applications/zacos9-fontcase.desktop
 usr/share/applications/zacos9-fontsettings.desktop
 usr/share/applications/zacos9-general.desktop
 usr/share/applications/zacos9-help.desktop
@@ -193,9 +200,11 @@ usr/share/locale/it/LC_MESSAGES/zacos9.mo
 usr/share/locale/ja/LC_MESSAGES/zacos9.mo
 usr/share/locale/pt/LC_MESSAGES/zacos9.mo
 usr/share/locale/ru/LC_MESSAGES/zacos9.mo
+usr/share/pam-configs/zacos9-home
 usr/share/polkit-1/actions/org.zacos9.accounts.policy
 usr/share/polkit-1/actions/org.zacos9.antivirus.policy
 usr/share/polkit-1/actions/org.zacos9.disks.policy
+usr/share/polkit-1/actions/org.zacos9.home.policy
 usr/share/polkit-1/actions/org.zacos9.mac-mount.policy
 usr/share/polkit-1/actions/org.zacos9.memory.policy
 usr/share/polkit-1/actions/org.zacos9.modules.policy
@@ -245,6 +254,7 @@ usr/share/zacos9/themes/Default/theme.conf
 usr/share/zacos9/themes/Silver?Coat?Dark
 usr/share/zacos9/tools/build_cursors.py
 usr/share/zacos9/tools/extract-macos9-theme.py
+usr/share/zacos9/tools/mac-fonts.py
 usr/share/zacos9/tools/mac-hfs.py
 usr/share/zacos9/tools/macfont.py
 usr/share/zacos9/tools/macicons.py
@@ -252,6 +262,8 @@ usr/share/zacos9/tools/macpat.py
 usr/share/zacos9/tools/macpict.py
 usr/share/zacos9/tools/macsnd.py
 usr/share/zacos9/tools/pngwrite.py
+usr/share/zacos9/tools/t1_to_ttf.py
+usr/share/zacos9/tools/zacos9-type1-to-ttf
 usr/share/zacos9/tools/appleworks/appleworks-starting-points.py
 usr/share/zacos9/tools/appleworks/aw-assets.py
 usr/share/zacos9/tools/appleworks/configure-profile.py

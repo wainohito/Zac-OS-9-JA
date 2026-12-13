@@ -68,14 +68,14 @@ reads the Appearance theme's resource fork and produces a **theme bundle** in
   double-lower-right) and `scroll-bar-thumb` (normal or proportional). The raw `scen` resources are kept under
   `theme/` for later decoding of scroll-bar geometry.
 - `menu-icon.png` — 20×15, replaces the Zac menu icon: Mac OS 9's Apple
-  menu icon when the user's System file supplied one, else the theme
-  file's own icon.
-- `apple-menu.png` — 16×16, the System file's menu-bar Apple icon
-  (`ics8`/`ics4` id -16386), decoded when the user's own Mac OS 9 System
-  file is present (single-file mode reads it from the System file above
-  the theme file, else `~/Classic`); kept separate so a theme can use it
-  explicitly. The menubar shows it centred in the logo slot while the theme
-  is active, falling back to `menu-icon.png`.
+  menu icon when the user's System Resources or System file supplied one,
+  else the theme file's own icon.
+- `apple-menu.png` — 16×16, the menu-bar Apple icon (`ics` id -16386),
+  decoded when the user's own Mac OS 9 System Folder is present
+  (single-file mode reads it from System Resources or the System file
+  above the theme file, else `~/Classic`); kept separate so a theme can
+  use it explicitly. The menubar shows it centred in the logo slot while
+  the theme is active, falling back to `menu-icon.png`.
 - `file-icon.png` — 32x32, the theme file's own Finder icon (family 1024)
   where it has one; the Sniffer stamps it onto the dropped file.
 - `index.theme` and `cursors/` — the pointers as Xcursor themes, each
@@ -120,7 +120,8 @@ reads the Appearance theme's resource fork and produces a **theme bundle** in
   size, and the system font at 12 points. A family's bitmap strike is used
   when it has one for that size (NFNT); otherwise its TrueType font is
   rasterised at that size (Charcoal, for example). Bitmap strikes keep their
-  offset/width-table advances and side bearings, including the space width.
+  offset/width-table advances and side bearings (the table's offset plus the
+  strike's kernMax, which is often negative), including the space width.
   Alongside them, `fonts/*.ttf` holds the decoded TrueType faces and
   `fonts/theme-*.pfont` the window-chrome bitmaps rasterized from them: the
   theme's system font at text sizes (`theme-system-12/15/18/21`, covering 1x
@@ -197,7 +198,9 @@ reads the Appearance theme's resource fork and produces a **theme bundle** in
   the bar. A short tiled pattern is repeated to the 22 px row instead of
   stretched, keeping its pinstripe pitch. RTL and tab variants are
   ignored; named left and right frame strips become the document edge
-  skins, and a named bottom-corner group supplies the bottom edge. The
+  skins, and a named bottom-corner group supplies the bottom edge. Hi-Tech's
+  `Document Window Corners` picture is split into its two caps and the
+  middle tile, so its corner is not repeated along the edge. The
   extractor writes the active rails; an inactive window reuses that art
   unless the bundle names its own `document-…-inactive` skin. The
   bottom-right grow box comes from `pxm#` 450 (`GrowBoxRight`) or, for
@@ -236,24 +239,35 @@ reads the Appearance theme's resource fork and produces a **theme bundle** in
   list, so a theme's set appears once, in Sound Sets. Theme `snd`s without
   an event identity stay in `sounds/` as alert sounds.
 - `icons/<kind>-32.png` and `icons/<kind>-16.png` — the desktop's icons,
-  decoded at both sizes against the user's System palette, through one
-  resolver: the theme's icon suite (`icns`) first, then the colour family
-  (`icl8`/`ics8`), then 4-bit, each with its 1-bit mask; the Apple menu
-  icon uses the same order. A theme
-  file's own art wins where it supplies a family (Kaleidoscope schemes
-  draw against the palette they display through), and the System and
-  Finder files fill the kinds it lacks: folder, the System Folder,
-  trash empty and full, document, hard disk, network disk, disk
-  image and the caution sign. The Sniffer and
-  the alert box use them while the theme is active; every other icon
-  keeps ZacOS's own art. Custom folders (System Folder, Applications,
-  Home, Control Panels and the System Folder's emblem folders) keep
+  decoded at both sizes through one resolver: the theme's icon suite
+  (`icns`) first, then the colour family (`icl8`/`ics8`), then 4-bit,
+  each with its 1-bit mask; the Apple menu icon uses the same order. A
+  theme file's own art wins where it supplies a family (Kaleidoscope
+  schemes draw against the palette they display through), and the
+  System Folder's **System Resources** file supplies the icon suites
+  Mac OS 9 actually draws; the System and Finder files fill the kinds it
+  lacks: folder, the System Folder, trash empty and full, document, hard
+  disk, network disk, disk image and the caution sign. The desktop's
+  hard disk is System Resources' `-3995` icon suite (the drive Mac OS 9
+  draws), not the System file's flat generic disk; a theme's own
+  hard-disk art still wins. An older copy without System Resources
+  falls back to the Finder's `29010` desktop drive, then to the flat
+  generic icon. When Apple Platinum is built and neither the System
+  Folder nor Old Dog's startup disk supplies System Resources, it says
+  so, keeps the Finder fallback, and offers to open Startup Disk so the
+  complete System Folder can be chosen before rebuilding. The Sniffer
+  and the alert box use them while the theme is active; every other icon
+  keeps ZacOS's own art. Custom folders
+  (System Folder, Applications, Home, Control Panels and the System
+  Folder's emblem folders) keep
   their built-in center symbols, drawn over the theme's folder shape.
-  8-bit Mac icons index the ROM's default palette,
-  which survives in no resource fork: entries checked pixel-against-pixel
-  with a running Mac OS 9 are corrected in the extractor
-  (`CALIBRATED_SYSTEM_COLORS` in `tools/macicons.py`). The raw resources
-  stay under `icons/` (`<type>_<id>.bin`) for reference.
+  8-bit and 4-bit Mac icons index the standard 256- and 16-colour system
+  tables, which survive in no resource fork; the extractor generates the
+  same tables as `shell/files/macicons.cpp` rather than reading the
+  nearby `clut` resources, whose colours belong to the theme's chrome
+  (reading an icon through one turns the Apple menu's stripes olive and
+  the hard disk blank). The raw resources stay under `icons/`
+  (`<type>_<id>.bin`) for reference.
 - `cursors/<name>-16.png` and `cursors/cursors.json` — the pointer
   shapes decoded from the user's own System and Finder files (I-beam,
   crosshair, move, watch, two hands), 16x16 with hot spots recorded in
@@ -296,18 +310,20 @@ has artwork of its own and imports normally.
 **Apple Platinum…** (or `zacos9-themeinstaller --platinum`) builds a theme
 named Apple Platinum from the System Folder: Silver Coat's built-in Platinum
 chrome and the Pewter desktop, with the user's own Apple menu icon, desktop
-icons, pointers, alert sounds and fonts. It reads the System and Finder
-**resource** forks (`.rsrc/System`, `.rsrc/Finder`, not the data forks a
-Netatalk/Old Dog copy also has), copying them out of Old Dog's disk image
-when the folder's forks are missing. The Mac OS 9 system font (Charcoal)
+icons, pointers, alert sounds and fonts. It reads the **resource** forks of
+System Resources, System and Finder (`.rsrc/System Resources`,
+`.rsrc/System`, `.rsrc/Finder`, not the data forks a Netatalk/Old Dog copy
+also has), copying them out of Old Dog's disk image when the folder's forks
+are missing. The Mac OS 9 system font (Charcoal)
 becomes the program font, and the interface's `.pfont`s come from it too;
 log out and back in to give the menu bar and open programs the new fonts.
 Nothing from Apple ships: the theme is built on the user's own machine from
 their own System Folder.
 
 **Resource forks.** Old Dog is only needed for the parts that live in resource
-forks: the theme's own artwork, and the System Folder's Apple menu icon,
-desktop pictures, sounds and fonts. A theme file whose resource fork survived
+forks: the theme's own artwork, and the System Folder's Apple menu and
+standard desktop icons (System Resources), desktop pictures, sounds and
+fonts. A theme file whose resource fork survived
 (a `.rsrc` or AppleDouble `._` companion, or a theme dropped from the Mac disk
 image) imports without Old Dog. A plain `cp -r` to an ext4 disk drops the
 fork, leaving only the data fork; the installer then says the file has no Mac
@@ -321,7 +337,14 @@ in `~/Classic`, and reads a copy whose fork is kept as `System/rsrc` by Old
 Dog's Unix volume. It reads the Apple menu icon, the busy pointers, the
 alert sounds, the desktop pictures and the fonts from it; without one, the
 theme still installs but keeps ZacOS's Apple, pointers, sounds and fonts,
-and takes no desktop picture. It also copies every sound set from
+and takes no desktop picture. When an older install keeps the bare System
+file in `~/Classic/System`, the Fonts, Desktop Pictures and Sound Sets are
+still taken from the full `~/Classic/System Folder`, so the theme gets its
+views font and scaled window fonts rather than only the System file's
+built-in strikes. If Pillow is not installed, the TrueType-derived
+`theme-*.pfont` files are skipped (the bitmap `views.pfont`/`system.pfont`
+and the installed `.ttf` faces still work) instead of failing the import.
+It also copies every sound set from
 `Appearance/Sound Sets` (or `Appearance add-ons/Sound Sets`) into Sound
 Themes, taking the set's resource fork from a `.rsrc/NAME` companion,
 `NAME/rsrc` or an AppleDouble `._` file so its sounds survive the copy.
@@ -353,6 +376,9 @@ because one of its optional pieces did not import.
 A bundle records the extractor that built it, so when a ZacOS
 update learns to decode more, the Appearance panel rebuilds the bundles
 from the copies in Theme Files rather than leaving the old, partial ones.
+A rebuild only replaces the installed bundle's art; it does not make that
+theme current, so opening Appearance after an update cannot cycle the
+desktop through every installed theme or change the user's selection.
 The dropped file wears the theme's own Finder icon (its mini window art) where
 one exists, and the folder it is filed into wears the same icon. A theme
 without a Finder icon gives its folder the theme's folder art, then its Apple

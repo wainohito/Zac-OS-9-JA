@@ -34,8 +34,12 @@ This page is what's true now and what's next. What changed and when is in
 - **Removable media is built**: data and audio CDs/DVDs, blank discs, PC and
   USB floppy drives, Iomega Zip/Jaz, generic and Mac disk images,
   single-data-track CUE/BIN images, one eject path, and VLC AutoPlay
-  ([Removable media](docs/removable-media.md)). Hardware validation remains
-  (see Next).
+  ([Removable media](docs/removable-media.md)).
+- **Disc Burner writes images to optical and USB media**: ISO/UDF images
+  with `xorriso`, CUE/BIN with `cdrdao`, and raw ISO/IMG images to USB whole
+  disks through the disk helper, with optional verification. A real DVD burn
+  has been checked; USB, CD-R/RW and DVD±RW remain (see Next)
+  ([Burning](docs/burning.md)).
 - **Installing next to another system** (Windows, Haiku, another Linux) came
   in 1.0.21, with a partition map in Disk Setup and the installer
   ([Installer](docs/installer.md)). It was tested in virtual machines with
@@ -49,8 +53,9 @@ This page is what's true now and what's next. What changed and when is in
   icons and kind names), and the Game Player extra (in ZacOS Extras) runs them
   through RetroArch, mednafen and mupen64plus.
 - **1.5 to 1.7 add Mac OS 9 theming.** The Theme Installer builds a theme from
-  your own Mac OS 9 System Folder (Apple menu icon, window chrome, desktop
-  picture, alert sounds, fonts), a theme file dropped on the System Folder
+  your own Mac OS 9 System Folder (Apple menu and standard desktop icons from
+  System Resources, window chrome, desktop picture, alert sounds, fonts), a
+  theme file dropped on the System Folder
   files itself into Appearance ▸ Theme Files, and the Appearance panel wears
   Mac OS 9's six tabs with a gallery of previews. A one-time What's New window
   explains the drop after an update.
@@ -184,6 +189,25 @@ Frames** inserts or deletes those frames. Database is still a Calc list
 because Base cannot be embedded. `.cwk` round-trip saving remains open; a
 text-only writer was prototyped, but Classic AppleWorks 6 rejects its output
 ([AppleWorks](docs/appleworks.md)).
+
+**Home folder on another disk**: the Users panel's **Home Folder…** sheet
+lists the Linux data disks mounted at start-up with their free space, and
+moves a person's home while keeping `/home/NAME`, through a bind mount
+written to fstab. It shows **Move scheduled**, **on ZacData** and **move
+failed**, with **Cancel Move** and **Restart Now**. `zacos9-home-move.service`
+copies and checks the home before the login window; a PAM profile and the
+login window refuse a missing or read-only disk with a message instead of
+starting an empty home. The helper, guard, sheet, detach and
+account-deletion paths are in place; Setup Assistant/installer choice and
+one-click move back remain ([Home on another disk](docs/home-disk.md)).
+
+**Font Case**: the Application menu's **Font Case** reads the fonts on a
+Mac OS 9 font disc such as Adobe Font Folio through its resource forks,
+lists families and styles, previews a face, and installs the chosen faces
+into the user's Fonts folder. A disc or image that looks like a font
+collection offers to open it under the Media preference; Type 1 fonts
+become PFB and TrueType/OpenType resources become TTF/OTF. See
+[Font Case](docs/font-case.md).
 
 **Themes**: the Appearance panel's Themes tab has **New Theme…** and **Edit
 Theme…**, and the built-in **Silver Coat Dark** alongside Silver Coat. The
@@ -329,16 +353,18 @@ All of them are [on GitHub](https://github.com/chromasystemprofessional/Zac-OS-9
 - **Get Info** on a curated folder (System Folder, Applications) opens
   nothing: there's no file behind it to describe.
 - **Removable media hardware checks**: PC/USB floppy and Zip media-change
-  polling, loop-image teardown, and real-disc AutoPlay have not been verified
-  on hardware. Audio and multi-track CUE/BIN images and Blu-ray are not
-  supported ([Removable media](docs/removable-media.md)).
+  polling, loop-image teardown, real-disc AutoPlay, and USB writing have not
+  been verified on hardware; DVD writing has. Audio and multi-track CUE/BIN
+  images and Blu-ray are not supported
+  ([Removable media](docs/removable-media.md), [Burning](docs/burning.md)).
 
 ## Next
 
 1. **Check on real hardware** what was tested only headless or in a VM:
    Mirror Displays switched on and off, a Limited account logging in, a disc
    in a USB drive (AutoPlay), a floppy and a Zip disk (insertion and Put
-   Away), a UDF DVD and a FAT floppy image, Disk Setup's partition map and
+   Away), a UDF DVD and a FAT floppy image, Disc Burner on a CD-R/RW and a
+   DVD±RW and writing an ISO to a USB stick, Disk Setup's partition map and
    the installer's "next to what's on it" on a real disk, and a real Windows
    starting after its partition was made smaller.
 2. **SMB**: a server to test against, then the share-list dialog.

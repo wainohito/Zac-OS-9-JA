@@ -176,6 +176,9 @@ bool isSharedFolder(const QString &path);
 /* A disk image that can be mounted read-only: ISO 9660, UDF, FAT/exFAT,
  * ext, NTFS, MBR/GPT, or a Mac HFS/APFS image. */
 bool isDiskImage(const QString &path);
+/* An image a CD/DVD writer can take as a disc: ISO 9660, UDF, or a CUE
+ * sheet with tracks. Other disk images are for USB. */
+bool isOpticalImage(const QString &path);
 bool isMacDiskImage(const QString &path);
 /* A Windows .exe or .msi: opening one runs it via Wine. */
 bool isWindowsExecutable(const QString &path);
@@ -205,10 +208,11 @@ QString favoritesPath();
 QString toyBoxPath();
 
 /* Paint an icon with its label; `onDesktop` labels get a white box when
- * unselected (desktop pattern behind them). `dimmed` draws the icon at
- * half strength, as Mac OS 9 did for an open volume's desktop icon. */
+ * unselected (desktop pattern behind them). `open` gives the icon Mac OS
+ * 9's open-window look: black dots on its alternate pixels, still opaque,
+ * until its window closes. */
 void paintIconItem(pl_canvas *c, Item &item, int x, int y, bool onDesktop,
-		bool showLabel = true, bool dimmed = false);
+		bool showLabel = true, bool open = false);
 /* The icon alone, at `size` (32 or 16): an application's own icon if one
  * was resolved, a picture file's preview once it is ready, a document
  * bearing the icon of the application that opens it, else the compiled

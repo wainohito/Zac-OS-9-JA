@@ -78,6 +78,126 @@ zacos9 (1.18.46+ja1) trixie; urgency=medium
     リリースと書く。
 
  -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 06 Dec 2026 16:54:11 +0900
+zacos9 (1.18.69) trixie; urgency=medium
+
+  * Editing a theme that carries a large imported font set no longer stops
+    with "The theme has a setting that is too long: font-families": the
+    Theme Editor keeps the bundle's family list, which can be longer than an
+    ordinary setting, and saves the theme. Software's Extras now calls the
+    browser Netzac Navigator.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Sat, 12 Dec 2026 23:02:17 -0500
+
+zacos9 (1.18.68) trixie; urgency=medium
+
+  * Font Case reads the fonts on a Mac OS 9 font disc such as Adobe Font
+    Folio: browse families and styles, preview a face, and install the
+    chosen Type 1 or TrueType/OpenType fonts into the user Fonts folder. A
+    disc that looks like a font collection offers to open Font Case under
+    the Media preference. Home on another disk moves a person's home to a
+    data disk while it stays at /home/NAME, with a planned move in Users, a
+    checked start-up swap, a login guard, and detach. Desktop disk and file
+    icons stay exactly where they are dropped; an open folder gets Mac OS
+    9's black-dot marker instead of showing the desktop through it, icon
+    names stay on one line, and clicking a selected name then moving the
+    mouse starts renaming. The Photoshop 6 workspace gains the missing
+    Photoshop tool shortcuts.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Fri, 11 Dec 2026 10:47:31 -0500
+
+zacos9 (1.18.67) trixie; urgency=medium
+
+  * Small text in Mac OS 9 themes keeps its strokes: the theme extractor
+    now honors the bitmap font's kernMax offset, so labels, list rows,
+    dialogs and icon names no longer lose their left strokes and crossbars
+    (issue #349). Re-import a theme built by an older ZacOS 9 to repair its
+    stored views font.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Fri, 11 Dec 2026 01:18:06 -0500
+
+zacos9 (1.18.66) trixie; urgency=medium
+
+  * Disc Burner writes ISO/UDF images to a blank CD or DVD with xorriso,
+    CUE/BIN with cdrdao, and ISO/IMG images to a USB disk through the disk
+    helper with optional verification. Choose an image in the Sniffer File
+    or Special menu, or open Applications > Utilities > Disc Burner. A real
+    DVD burn has been checked.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Thu, 10 Dec 2026 01:27:34 -0500
+
+zacos9 (1.18.65) trixie; urgency=medium
+
+  * Program text is cleaner at sizes between the built-in pixel sizes: the
+  TrueType faces trace each glyph's ink as one outline instead of internal
+  pixel runs, so striped edges are gone, and the font builder can write a
+  combined .ttc. The desktop shows the background through an open disk's
+  icon as Mac OS 9 did, instead of fading it.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Wed, 09 Dec 2026 17:51:12 -0500
+
+zacos9 (1.18.64) trixie; urgency=medium
+
+  * Netzac and other programs now fall back to Noto Color Emoji, which the
+  session fontconfig had hidden; emoji no longer appear as missing or
+  monochrome glyphs, and Latin text keeps its chosen face.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Wed, 09 Dec 2026 12:17:12 -0500
+
+zacos9 (1.18.63) trixie; urgency=medium
+
+  * Apple Platinum now warns when it cannot find System Resources and the
+  desktop hard disk falls back to the Finder's older drive; the warning
+  explains the fallback, offers Startup Disk, and asks the user to choose
+  Apple Platinum again after setting a complete System Folder. Batch
+  builds print the same warning.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 08 Dec 2026 23:24:09 -0500
+
+zacos9 (1.18.62) trixie; urgency=medium
+
+  * Apple Platinum now draws the desktop hard disk from System Resources'
+  -3995 icon suite and merges a missing or data-only System Resources fork
+  from Old Dog's startup disk before building the theme; copies without
+  System Resources keep the Finder's 29010 drive as a fallback. Choose
+  Apple Platinum in Appearance once after updating to rebuild an installed
+  theme.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 08 Dec 2026 22:25:55 -0500
+
+zacos9 (1.18.61) trixie; urgency=medium
+
+  * Fixes Appearance switching themes after an update. Rebuilding an
+  installed theme's artwork no longer makes it current, so the desktop
+  keeps the theme you chose; new theme drops still apply. The Appearance
+  theme gallery keeps its cached previews while themes rebuild and no
+  longer scrolls back to the current theme while you browse.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 08 Dec 2026 21:19:48 -0500
+
+zacos9 (1.18.60) trixie; urgency=medium
+
+  * Hi-Tech's window frame no longer repeats a corner: the theme's Document
+    Window Corners art supplies the caps, its middle tiles the bottom edge,
+    and the vertical sides use the theme's strips. The theme extractor now
+    finds the full System Folder's Fonts, Desktop Pictures and Sound Sets
+    even when the System file is kept separately, uses the Finder's desktop
+    drive icon, and no longer aborts without Pillow. About This Computer
+    and Thanks and Credits now credit Lucas Guimarães (G3Pix) for Netzac.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 08 Dec 2026 17:00:05 -0500
+
+zacos9 (1.18.59) trixie; urgency=medium
+
+  * Appearance now draws Mac OS 9 themes' standard icons from the System
+    Folder's System Resources file, through the standard Mac 256- and
+    16-colour tables. Apple Platinum's hard disk, Apple menu and Trash
+    match Mac OS 9 again, and folders and documents use the real icon
+    suites. Open Appearance once to rebuild an installed theme. This
+    release also includes the latest HyperCard 2.4 workspace and ZacCard
+    0.4.1.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 08 Dec 2026 15:22:12 -0500
+
 zacos9 (1.18.58) trixie; urgency=medium
 
   * LibreOffice, Inkscape (the Illustrator 9 workspace) and GIMP (the

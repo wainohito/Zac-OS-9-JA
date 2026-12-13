@@ -8,6 +8,7 @@
 {prefix}/bin/zacos9-barkrecorder
 {prefix}/bin/zacos9-bloodhound
 {prefix}/bin/zacos9-bluetooth
+{prefix}/bin/zacos9-burner
 {prefix}/bin/zacos9-calculator
 {prefix}/bin/zacos9-capture
 {prefix}/bin/zacos9-classic
@@ -27,6 +28,7 @@
 {prefix}/bin/zacos9-filesharing
 {prefix}/bin/zacos9-finder
 {prefix}/bin/zacos9-finder-ctl
+{prefix}/bin/zacos9-fontcase
 {prefix}/bin/zacos9-fontsettings
 {prefix}/bin/zacos9-gpu-report
 {prefix}/bin/zacos9-help
@@ -84,6 +86,7 @@
 {prefix}/lib/systemd/system/zacos9-boot-handoff.service
 {prefix}/lib/systemd/system/zacos9-gpe-guard.service
 {prefix}/lib/systemd/system/zacos9-gpe-guard.timer
+{prefix}/lib/systemd/system/zacos9-home-move.service
 {prefix}/lib/systemd/system/zacos9-memory-reserve.service
 {prefix}/lib/systemd/system/zacos9-parade.service
 {prefix}/lib/systemd/system/zacos9-ramdisk.service
@@ -107,6 +110,8 @@
 {prefix}/libexec/zacos9/zacos9-greeter
 {prefix}/libexec/zacos9/zacos9-hda-load
 {prefix}/libexec/zacos9/zacos9-hdmi-watchdog
+{prefix}/libexec/zacos9/zacos9-home-check
+{prefix}/libexec/zacos9/zacos9-home-helper
 {prefix}/libexec/zacos9/zacos9-install
 {prefix}/libexec/zacos9/zacos9-intel-graphics
 {prefix}/libexec/zacos9/zacos9-login
@@ -132,6 +137,7 @@
 {prefix}/share/applications/zacos9-bloodhound.desktop
 {prefix}/share/applications/zacos9-bluetooth-collar.desktop
 {prefix}/share/applications/zacos9-bluetooth.desktop
+{prefix}/share/applications/zacos9-burner.desktop
 {prefix}/share/applications/zacos9-brightness-collar.desktop
 {prefix}/share/applications/zacos9-calculator.desktop
 {prefix}/share/applications/zacos9-collarpanel.desktop
@@ -143,6 +149,7 @@
 {prefix}/share/applications/zacos9-filesharing-collar.desktop
 {prefix}/share/applications/zacos9-filesharing.desktop
 {prefix}/share/applications/zacos9-finder.desktop
+{prefix}/share/applications/zacos9-fontcase.desktop
 {prefix}/share/applications/zacos9-fontsettings.desktop
 {prefix}/share/applications/zacos9-general.desktop
 {prefix}/share/applications/zacos9-help.desktop
@@ -218,6 +225,7 @@
 {prefix}/share/locale/ja/LC_MESSAGES/zacos9.mo
 {prefix}/share/locale/pt/LC_MESSAGES/zacos9.mo
 {prefix}/share/locale/ru/LC_MESSAGES/zacos9.mo
+{prefix}/share/pam-configs/zacos9-home
 {prefix}/share/plymouth/themes/zacos9/parade-1x.png
 {prefix}/share/plymouth/themes/zacos9/parade-2x.png
 {prefix}/share/plymouth/themes/zacos9/parade-3x.png
@@ -245,6 +253,7 @@
 {prefix}/share/polkit-1/actions/org.zacos9.antivirus.policy
 {prefix}/share/polkit-1/actions/org.zacos9.appstore.policy
 {prefix}/share/polkit-1/actions/org.zacos9.disks.policy
+{prefix}/share/polkit-1/actions/org.zacos9.home.policy
 {prefix}/share/polkit-1/actions/org.zacos9.installer.policy
 {prefix}/share/polkit-1/actions/org.zacos9.mac-mount.policy
 {prefix}/share/polkit-1/actions/org.zacos9.memory.policy
@@ -360,6 +369,7 @@
 {prefix}/share/zacos9/tools/hypercard2/extract_hypercard2.py
 {prefix}/share/zacos9/tools/hypercard2/hc2_assets.py
 {prefix}/share/zacos9/tools/hypercard2/install-hypercard2.sh
+{prefix}/share/zacos9/tools/mac-fonts.py
 {prefix}/share/zacos9/tools/mac-hfs.py
 {prefix}/share/zacos9/tools/macfont.py
 {prefix}/share/zacos9/tools/macicons.py
@@ -374,6 +384,8 @@
 {prefix}/share/zacos9/tools/photoshop6/themes/Photoshop6/gimp-light.css
 {prefix}/share/zacos9/tools/photoshop6/toolrc-template
 {prefix}/share/zacos9/tools/pngwrite.py
+{prefix}/share/zacos9/tools/t1_to_ttf.py
+{prefix}/share/zacos9/tools/zacos9-type1-to-ttf
 {prefix}/share/zacos9/whatsnew/1.11.0.txt
 {prefix}/share/zacos9/whatsnew/1.12.0.txt
 {prefix}/share/zacos9/whatsnew/1.13.0.txt
@@ -453,6 +465,17 @@
 {prefix}/share/zacos9/whatsnew/1.18.56.txt
 {prefix}/share/zacos9/whatsnew/1.18.57.txt
 {prefix}/share/zacos9/whatsnew/1.18.58.txt
+{prefix}/share/zacos9/whatsnew/1.18.59.txt
+{prefix}/share/zacos9/whatsnew/1.18.60.txt
+{prefix}/share/zacos9/whatsnew/1.18.61.txt
+{prefix}/share/zacos9/whatsnew/1.18.62.txt
+{prefix}/share/zacos9/whatsnew/1.18.63.txt
+{prefix}/share/zacos9/whatsnew/1.18.64.txt
+{prefix}/share/zacos9/whatsnew/1.18.65.txt
+{prefix}/share/zacos9/whatsnew/1.18.66.txt
+{prefix}/share/zacos9/whatsnew/1.18.67.txt
+{prefix}/share/zacos9/whatsnew/1.18.68.txt
+{prefix}/share/zacos9/whatsnew/1.18.69.txt
 {prefix}/share/zacos9/whatsnew/1.18.6.txt
 {prefix}/share/zacos9/whatsnew/1.18.7.txt
 {prefix}/share/zacos9/whatsnew/1.18.8.txt

@@ -17,6 +17,7 @@
 #include <QInputDialog>
 #include <QMessageBox>
 #include <QProcess>
+#include <QPushButton>
 #include <QStandardPaths>
 #include <QCryptographicHash>
 #include <QJsonArray>
@@ -63,22 +64,35 @@ static bool isResourceFork(const QString &path) {
 		head == QByteArray("\x00\x05\x16\x07", 4);
 }
 
-/* A folder holding a usable System resource fork in any copy layout: raw,
- * Netatalk `.rsrc`, AppleDouble, or the kernel HFS/Old Dog Unix volume's
- * NAME/rsrc. A data-only System copy is incomplete and needs its forks. */
-static bool hasSystemFile(const QString &dir) {
-	return isResourceFork(dir + "/System") ||
-		QFileInfo(dir + "/.rsrc/System").isFile() ||
-		QFileInfo(dir + "/._System").isFile() ||
-		QFileInfo(dir + "/System/rsrc").isFile();
+/* A named file's resource fork in any copy layout: raw, Netatalk `.rsrc`,
+ * AppleDouble, or the kernel HFS/Old Dog Unix volume's NAME/rsrc. A
+ * data-only copy is incomplete and needs its forks. */
+static bool hasNamedFork(const QString &dir, const QString &name) {
+	return isResourceFork(dir + "/" + name) ||
+		QFileInfo(dir + "/.rsrc/" + name).isFile() ||
+		QFileInfo(dir + "/._" + name).isFile() ||
+		QFileInfo(dir + "/" + name + "/rsrc").isFile();
 }
 
-/* The Mac OS 9 System Folder the user copied out of Old Dog. Old Dog
- * shares the home folder as the Mac's "Unix" volume, so a copy dragged
- * onto it lands at ~/System Folder; the launcher keeps its Mac files in
- * ~/Classic, and older installs used ~/Classic/System. The Theme
- * Installer reads the System file, Desktop Pictures and Fonts from it. */
-static QString macSystemFolder() {
+static bool hasSystemFile(const QString &dir) {
+	return hasNamedFork(dir, "System");
+}
+
+/* System Resources holds the icon suites Mac OS 9 draws, including the
+ * desktop's hard disk. A data-only copy is no use: the drive would fall
+ * back to the Finder's low-depth icon, so ask for the resource fork. */
+static bool hasSystemResources(const QString &dir) {
+	return isResourceFork(dir + "/System Resources") ||
+		isResourceFork(dir + "/.rsrc/System Resources") ||
+		isResourceFork(dir + "/._System Resources") ||
+		isResourceFork(dir + "/System Resources/rsrc");
+}
+
+/* Where a copied Mac OS 9 System Folder may live. Old Dog shares the home
+ * folder as the Mac's "Unix" volume, so a copy dragged onto it lands at
+ * ~/System Folder; the launcher keeps its Mac files in ~/Classic, and older
+ * installs used ~/Classic/System. */
+static QStringList macSystemFolderCandidates() {
 	const QString home = QDir::homePath();
 	const QString classic = qEnvironmentVariable("ZACOS9_CLASSIC_DIR");
 	QStringList candidates { home + "/Classic/System Folder" };
@@ -92,7 +106,45 @@ static QString macSystemFolder() {
 	if (!classic.isEmpty() && classic != home + "/Classic") {
 		candidates << classic;
 	}
-	for (const QString &dir : candidates) {
+	candidates.removeDuplicates();
+	return candidates;
+}
+
+/* The folder holding the System file's artwork companions (Fonts, Desktop
+ * Pictures, Sound Sets). An older install can keep a bare System file in
+ * ~/Classic/System while those folders live in ~/Classic/System Folder; the
+ * theme should still get its fonts and pictures from the full folder. */
+static QString macSystemAssetsFolder(const QString &systemFolder) {
+	auto full = [](const QString &dir) {
+		return QDir(dir + "/Fonts").exists() || QDir(dir + "/Appearance").exists();
+	};
+	if (full(systemFolder)) {
+		return systemFolder;
+	}
+	for (const QString &dir : macSystemFolderCandidates()) {
+		if (dir != systemFolder && full(dir)) {
+			return dir;
+		}
+	}
+	return systemFolder;
+}
+
+/* Whether the extractor can find System Resources anywhere it searches:
+ * beside the chosen System file or in the usual Classic folders. */
+static bool systemResourcesAvailable(const QString &systemFolder) {
+	if (hasSystemResources(systemFolder)) {
+		return true;
+	}
+	for (const QString &dir : macSystemFolderCandidates()) {
+		if (hasSystemResources(dir)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+static QString macSystemFolder() {
+	for (const QString &dir : macSystemFolderCandidates()) {
 		if (hasSystemFile(dir)) {
 			return dir;
 		}
@@ -372,12 +424,15 @@ static bool runExtractor(const QString &file, const QString &name, const QString
 	if (!systemFolder.isEmpty()) {
 		/* Everything the theme takes from the user's own Mac OS 9
 		 * install: the Apple menu icon, the busy pointers, the alert
-		 * sounds, the desktop pictures and the fonts. */
-		const QString pictures = systemFolder + "/Appearance/Desktop Pictures";
+		 * sounds, the desktop pictures and the fonts. The System file
+		 * and those folders can be split across two copies (a bare
+		 * ~/Classic/System and the full ~/Classic/System Folder). */
+		const QString assets = macSystemAssetsFolder(systemFolder);
+		const QString pictures = assets + "/Appearance/Desktop Pictures";
 		if (QDir(pictures).exists()) {
 			args << "--pictures" << pictures;
 		}
-		const QString fonts = systemFolder + "/Fonts";
+		const QString fonts = assets + "/Fonts";
 		if (QDir(fonts).exists()) {
 			args << "--fonts" << fonts;
 		}
@@ -1007,6 +1062,22 @@ static int platinumTheme(bool batch, const QString &systemArg) {
 		return fail(tr9("A Mac OS 9 System Folder is needed. Put one in ~/Classic, "
 			"or set Old Dog's startup disk first."));
 	}
+	/* System Resources holds the icon suites the desktop draws, including
+	 * the hard disk. An older copy can have the System file but not this
+	 * fork; merge it out of Old Dog's disk before building, so the drive
+	 * is the Mac OS 9 icon rather than the Finder's low-depth fallback. */
+	const QString assets = macSystemAssetsFolder(systemFolder);
+	QString resourcesWhy;
+	if (!hasSystemResources(assets)) {
+		QString copied, why;
+		if (!importSystemFolder(&copied, &why, false)) {
+			resourcesWhy = why;
+		}
+	}
+	const bool missingResources = !systemResourcesAvailable(systemFolder);
+	if (missingResources && resourcesWhy.isEmpty()) {
+		resourcesWhy = tr9("System Resources was not found on Old Dog's startup disk.");
+	}
 	const QString system = systemFileIn(systemFolder);
 	if (system.isEmpty()) {
 		return fail(tr9("That folder has no usable System file: its resource fork is "
@@ -1044,8 +1115,34 @@ static int platinumTheme(bool batch, const QString &systemArg) {
 		pl_setting_set("font-family", fontFamily.toUtf8().constData());
 	}
 	zac_theme_apply();
+	if (missingResources && batch) {
+		fprintf(stderr, "zacos9-themeinstaller: Apple Platinum was built without "
+			"System Resources, so the desktop hard disk keeps the Finder's older "
+			"drive icon. %s\n", qPrintable(resourcesWhy));
+	}
 	if (batch) {
 		printf("installed %s\n", qPrintable(outputDir(name)));
+		return 0;
+	}
+	if (missingResources) {
+		QMessageBox box(QMessageBox::Warning, tr9("Apple Platinum"),
+			tr9("Apple Platinum was built, but your Mac OS 9 System Resources file "
+				"was not found, so the desktop hard disk keeps the Finder's older "
+				"drive icon.\n\n"
+				"To get the Mac OS 9 drive:\n"
+				"1. Open Startup Disk and choose your Old Dog startup disk, or copy "
+				"the complete System Folder from it.\n"
+				"2. Choose Apple Platinum in Appearance again.\n\n"
+				"ZacOS could not copy it automatically: %1").arg(resourcesWhy),
+			QMessageBox::NoButton);
+		QPushButton *startup = box.addButton(tr9("Open Startup Disk..."),
+			QMessageBox::ActionRole);
+		box.addButton(QMessageBox::Close);
+		box.exec();
+		if (box.clickedButton() == startup) {
+			QProcess::startDetached(siblingProgram("zacos9-controlpanel"),
+				{ "startupdisk" });
+		}
 		return 0;
 	}
 	QMessageBox::information(nullptr, tr9("Apple Platinum"),
@@ -1067,11 +1164,16 @@ int main(int argc, char *argv[]) {
 	QApplication::setApplicationName(tr9("Theme Installer"));
 	QGuiApplication::setDesktopFileName("zacos9-themeinstaller");
 
-	/* Non-interactive (and testable): --file PATH [--name NAME]. */
+	/* Non-interactive (and testable): --file PATH [--name NAME].
+	 * --no-apply rebuilds an installed theme's bundle without making it
+	 * the current theme: the Appearance catalogue uses it when an update
+	 * gives the extractor more to decode, so a batch rebuild does not
+	 * cycle the desktop through every installed theme. */
 	QString file, name, system;
 	bool batch = false;
 	bool copyFolder = false;
 	bool platinum = false;
+	bool noApply = false;
 	for (int i = 1; i < argc; i++) {
 		const QString a = QString::fromLocal8Bit(argv[i]);
 		if (a == "--file" && i + 1 < argc) { file = QString::fromLocal8Bit(argv[++i]); batch = true; }
@@ -1079,6 +1181,7 @@ int main(int argc, char *argv[]) {
 		else if (a == "--system" && i + 1 < argc) { system = QString::fromLocal8Bit(argv[++i]); }
 		else if (a == "--copy-system-folder") { copyFolder = true; batch = true; }
 		else if (a == "--platinum") { platinum = true; }
+		else if (a == "--no-apply") { noApply = true; batch = true; }
 		else if (a == "--batch") { batch = true; }
 		else if (!a.startsWith("--")) { file = a; }
 	}
@@ -1226,7 +1329,7 @@ int main(int argc, char *argv[]) {
 	installThemeAssets(name, &wallpaper, &pattern, &alert);
 	const QString soundThemes = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) +
 		"/zacos9/appearance/Sound Sets";
-	QString soundSetFolder = systemFolder + "/Appearance/Sound Sets";
+	QString soundSetFolder = macSystemAssetsFolder(systemFolder) + "/Appearance/Sound Sets";
 	if (!QDir(soundSetFolder).exists()) {
 		soundSetFolder = QDir::homePath() + "/Classic/Appearance add-ons/Sound Sets";
 	}
@@ -1265,19 +1368,21 @@ int main(int argc, char *argv[]) {
 	const QByteArray alertBytes = alert.toUtf8();
 	/* A theme's own sound set is applied when it names one; without one,
 	 * the interface sound set the user chose stays. */
-	if (!soundId.isEmpty()) {
-		pl_setting_set("sound-theme", soundId.toUtf8().constData());
+	if (!noApply) {
+		if (!soundId.isEmpty()) {
+			pl_setting_set("sound-theme", soundId.toUtf8().constData());
+		}
+		pl_setting_set("pattern", patternBytes.isEmpty() ? nullptr : patternBytes.constData());
+		pl_setting_set("wallpaper", wallpaperBytes.isEmpty() ? nullptr : wallpaperBytes.constData());
+		pl_setting_set("background", !wallpaper.isEmpty() ? "wallpaper" : "pattern");
+		pl_setting_set("alert-sound", alertBytes.isEmpty() ? nullptr : alertBytes.constData());
+		pl_setting_set("appearance-theme", presetId.toUtf8().constData());
+		pl_setting_set("theme-bundle", name.toUtf8().constData());
+		if (!fontFamily.isEmpty()) {
+			pl_setting_set("font-family", fontFamily.toUtf8().constData());
+		}
 	}
-	pl_setting_set("pattern", patternBytes.isEmpty() ? nullptr : patternBytes.constData());
-	pl_setting_set("wallpaper", wallpaperBytes.isEmpty() ? nullptr : wallpaperBytes.constData());
-	pl_setting_set("background", !wallpaper.isEmpty() ? "wallpaper" : "pattern");
-	pl_setting_set("alert-sound", alertBytes.isEmpty() ? nullptr : alertBytes.constData());
-	pl_setting_set("appearance-theme", presetId.toUtf8().constData());
-	pl_setting_set("theme-bundle", name.toUtf8().constData());
 	stampThemeFileIcon(file, name);
-	if (!fontFamily.isEmpty()) {
-		pl_setting_set("font-family", fontFamily.toUtf8().constData());
-	}
 	/* The desktop background and alert sound live in the preset, not
 	 * theme.conf: apply them here so installing a theme repaints the
 	 * desktop, not just its window chrome. */
@@ -1296,9 +1401,12 @@ int main(int argc, char *argv[]) {
 	if (QDir(outputDir(name) + "/fonts").entryList({ "*.ttf" }, QDir::Files).isEmpty()) {
 		missing << "fonts";
 	}
-	zac_theme_apply();
+	if (!noApply) {
+		zac_theme_apply();
+	}
 	if (batch) {
-		printf("installed %s (%d sound sets", qPrintable(outputDir(name)), soundSets);
+		printf("%s %s (%d sound sets", noApply ? "rebuilt" : "installed",
+			qPrintable(outputDir(name)), soundSets);
 		if (!missing.isEmpty()) {
 			printf("; not found: %s", qPrintable(missing.join(", ")));
 		}
