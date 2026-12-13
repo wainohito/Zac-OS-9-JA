@@ -1325,8 +1325,10 @@ void AboutWindow::paintEvent(QPaintEvent *) {
 		y += 28;
 	}
 	separator(c, 24, W - 25, H - 52);
-	Text thanks(tr9("Netzac by Lucas Guimarães (G3Pix). Thanks to all who "
-		"reported issues."), 480, PL_FONT_SYSTEM);
+	/* ZacOS 9 JA: up to the Credits button, tightened to fit there; at 480
+	 * the Japanese line ran under the button. */
+	const Text thanks = Text::fitted(tr9("Netzac by Lucas Guimarães (G3Pix). Thanks to all who "
+		"reported issues."), m_credits.rect.left() - 10 - 36, PL_FONT_SYSTEM);
 	pl_text(c, thanks.t, 36, H - 31, GRAY(0x3));
 	m_host.paintControls(c, FACE);
 	QPainter p(this);
