@@ -22,6 +22,10 @@ zacos9 (1.18.69+ja1) trixie; urgency=medium
     とおりに出す。
   * ユーザのパネルの「Administrator (you)」「Short name:」「Home folder:」
     と、ホームフォルダのウインドウの題名を日本語にする。
+  * アイコンの名前は、本家が 1 行にしたところを、JA ではこれまでどおり
+    グリッドの幅で折り返す（日本語の長い名前が隣と重なるため）。
+  * HiDPI（1.25〜3 倍）でも字をなめらかに描く。これまではその倍率で描き
+    直す字が白黒になっていた。アクセントカラーの名前も日本語にした。
 
  -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 13 Dec 2026 21:03:27 +0900
 
