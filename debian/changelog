@@ -13,6 +13,15 @@ zacos9 (1.18.69+ja1) trixie; urgency=medium
   * 日本語ヘルプに「ディスクの作成と USB へのイメージの書き込み」を足す。
   * theme-fonts テストを JA 向けに：JA はすべての文字をアウトラインで描く
     ので、テーマのビットマップの字が描かれないことを確かめる。
+  * ボタンの文字が入らないときは、切る前に字間を詰め、少し小さくして
+    収める（text_render_fit）。「オプショ…」のように切れていたボタンも
+    直る。
+  * Font Case とディスク作成のボタンや状態の文字が英語のままだったのを
+    直す（描くときに訳を引く仕組みを入れていなかった）。Font Case の
+    「Fonts on:」が二重に描かれていたのを直す。スタイル名はフォントの
+    とおりに出す。
+  * ユーザのパネルの「Administrator (you)」「Short name:」「Home folder:」
+    と、ホームフォルダのウインドウの題名を日本語にする。
 
  -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 13 Dec 2026 21:03:27 +0900
 
