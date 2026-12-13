@@ -12,6 +12,7 @@ struct pl_text_entry {
 	char *utf8;
 	int font;
 	int stacked; /* plat_text's: lines to stack again when redrawn */
+	double fit_scale, fit_tracking; /* plat_text's: drawn smaller and tighter */
 	int pen_x, baseline_y; /* in the buffer's pixels */
 	int clip_x, clip_y, clip_w, clip_h; /* the canvas it was drawn on, there */
 	uint32_t color;
@@ -73,6 +74,7 @@ static struct pl_text_entry *log_text(struct pl_canvas *c, const struct plat_tex
 	struct pl_text_entry *e = &log->entries[log->n];
 	*e = (struct pl_text_entry){
 		.utf8 = strdup(t->utf8), .font = t->font, .stacked = t->stacked,
+		.fit_scale = t->fit_scale, .fit_tracking = t->fit_tracking,
 		/* render_exact's pen starts at the mask's column 1. */
 		.pen_x = bx + ox + 1, .baseline_y = by + oy + t->baseline, .color = color,
 		.clip_x = bx + c->x, .clip_y = by + c->y, .clip_w = c->width, .clip_h = c->height,
@@ -349,7 +351,8 @@ void pl_snap_scale_canvas(const struct pl_canvas *c, int ux, int uy, int quarter
 	const int dw = pl_snap(ux + w, quarters) - dx0, dh = pl_snap(uy + h, quarters) - dy0;
 	for (int i = 0; i < log->n; i++) {
 		const struct pl_text_entry *e = &log->entries[i];
-		const struct plat_text one = { .utf8 = e->utf8, .font = e->font, .stacked = e->stacked };
+		const struct plat_text one = { .utf8 = e->utf8, .font = e->font, .stacked = e->stacked,
+			.fit_scale = e->fit_scale, .fit_tracking = e->fit_tracking };
 		struct plat_text *t = text_render_scaled(&one, quarters);
 		if (!t) {
 			continue;
@@ -364,11 +367,14 @@ void pl_snap_scale_canvas(const struct pl_canvas *c, int ux, int uy, int quarter
 		for (int y = 0; y < t->height; y++) {
 			for (int x = 0; x < t->width; x++) {
 				const int px = ox + x, py = oy + y;
-				/* 1-bit like the 1x canvas it stands in for: a fractional
-				 * scale redraws only in the colours the 1x picture has. */
-				if (t->mask[y * t->stride + x] >= 128 && px >= 0 && py >= 0 && px < dw && py < dh &&
+				/* Smoothed as the 1x outline letters are (the mask is
+				 * 0 or 255 when "Smooth text" is off). It was 1-bit
+				 * while the 1x letters were bitmaps. */
+				const unsigned m = t->mask[y * t->stride + x];
+				if (m && px >= 0 && py >= 0 && px < dw && py < dh &&
 						px >= cx0 && py >= cy0 && px < cx1 && py < cy1) {
-					dst[(size_t)py * dw + px] = e->color;
+					uint32_t *d = &dst[(size_t)py * dw + px];
+					*d = m == 255 ? e->color : blend_over(*d, e->color, m);
 				}
 			}
 		}

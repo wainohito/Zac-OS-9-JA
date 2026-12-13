@@ -85,7 +85,10 @@ if len(at1) < 4:
 for scale in (1.5, 1.75):
     at = colours(scale)
     extra = at - at1
-    ok = not extra and len(at) >= len(at1) // 2
+    # ZacOS 9 JA: the letters are smoothed outlines at every scale, so the
+    # redrawn ones bring a few edge greys of their own (lib/draw.c); a
+    # picture shrunk from 2x would bring hundreds.
+    ok = len(extra) <= max(8, len(at1) // 100) and len(at) >= len(at1) // 2
     print(("ok: " if ok else "FAIL: ") + f"at {scale}x the lock has only its 1x colours "
           f"({len(at)} of {len(at1)}, {len(extra)} new)")
     if not ok:

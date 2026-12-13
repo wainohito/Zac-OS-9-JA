@@ -154,7 +154,9 @@ for scale in (1.25, 1.5, 1.75):
                 continue
             redrawn += at(px2, w2, dx, dy) != at(px, w, dx, dy)
             new += at(px2, w2, dx, dy) not in colours1
-    ok = redrawn > 500 and new == 0
+    # ZacOS 9 JA: smoothed outline letters blend their edges at every
+    # scale (lib/draw.c), so a few edge pixels are greys of their own.
+    ok = redrawn > 500 and new <= redrawn // 100
     print(("ok: " if ok else "FAIL: ") + f"at {scale}x its text in the font for {scale}x: "
           f"{redrawn} pixels redrawn, {new} in colours the 1x panel hasn't")
     if not ok:
