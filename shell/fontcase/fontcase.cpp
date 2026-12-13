@@ -548,7 +548,6 @@ void FontCaseWindow::paintEvent(QPaintEvent *) {
 	Pixels px(W, H);
 	pl_canvas *c = &px.c;
 	pl_fill(c, 0, 0, W - 1, H - 1, FACE);
-	panelText(c, "Fonts on:", MARGIN, 26, PL_FONT_SYSTEM, C_BLACK);
 	QString info = m_catalog.volume.isEmpty() ? m_sourceName : m_catalog.volume;
 	if (m_catalog.fontCount) {
 		info += tr9(" — %1 %2 in %3 %4")

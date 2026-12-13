@@ -14,6 +14,9 @@ int main(int argc, char *argv[]) {
 	qputenv("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1");
 	QApplication app(argc, argv);
 	zacos9_i18n_init();
+	/* Labels drawn from literals (buttons, hints, status) are looked up
+	 * when drawn, as in the control panels. */
+	zacos9_i18n_labels(1);
 	QApplication::setApplicationName(tr9("Font Case"));
 	QGuiApplication::setDesktopFileName("zacos9-fontcase"); /* Wayland app_id */
 	platinumShellInit();

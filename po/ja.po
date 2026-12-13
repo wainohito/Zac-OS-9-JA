@@ -7704,7 +7704,7 @@ msgstr "新しいパスワード:"
 
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "Leave blank to keep it."
-msgstr "空欄のままにすると変更しません。"
+msgstr "空欄なら変更しません。"
 
 #. Control panel label: looked up at draw time (zacos9_label)
 msgid "The passwords don't match."
@@ -12697,13 +12697,13 @@ msgid "The text shown in the selected font."
 msgstr "選んだフォントで表示する文。"
 
 msgid "Install Style"
-msgstr "スタイルをインストール"
+msgstr "スタイル追加"
 
 msgid "Copy the selected style into your Fonts folder."
 msgstr "選んだスタイルをフォントフォルダにコピーします。"
 
 msgid "Install Family"
-msgstr "ファミリをインストール"
+msgstr "ファミリ追加"
 
 msgid "Copy every style of the selected family into your Fonts folder."
 msgstr "選んだファミリのすべてのスタイルをフォントフォルダにコピーします。"
@@ -12718,7 +12718,7 @@ msgid "The styles of the selected family."
 msgstr "選んだファミリのスタイル。"
 
 msgid "Fonts on:"
-msgstr "フォントの場所:"
+msgstr "場所:"
 
 msgid "Choose the disc or image to read."
 msgstr "読むディスクかイメージを選びます。"
@@ -12835,7 +12835,7 @@ msgid "This home folder is on this computer."
 msgstr "このホームフォルダは、このコンピュータの中にあります。"
 
 msgid "Move it to a Linux data disk. It stays at %1."
-msgstr "Linux のデータ用ディスクに移動できます。場所は %1 のままです。"
+msgstr "Linux のデータ用ディスクに移せます。パスは %1 のまま。"
 
 msgid "Move %1's home folder to %2 (%3)?\n\nIt will be copied when the computer next starts, before the login window, and checked before the old folder is removed. Caches and the Trash are left behind."
 msgstr "%1 のホームフォルダを %2（%3）に移動しますか？\n\n次にコンピュータを起動したとき、ログイン画面の前にコピーし、確かめてから元のフォルダを削除します。キャッシュとゴミ箱は移動しません。"
@@ -12863,3 +12863,15 @@ msgstr "起動ディスクを開く..."
 
 msgid "System Resources was not found on Old Dog's startup disk."
 msgstr "Old Dog の起動ディスクに System Resources が見つかりませんでした。"
+
+msgid " (you)"
+msgstr "（あなた）"
+
+msgid ", can't log in"
+msgstr "、ログインできません"
+
+msgid "Short name: %1"
+msgstr "ショートネーム: %1"
+
+msgid "Home folder: %1"
+msgstr "ホームフォルダ: %1"

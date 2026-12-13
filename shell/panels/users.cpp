@@ -353,11 +353,11 @@ void UsersPanel::reload() {
 void UsersPanel::fill() {
 	QStringList rows;
 	for (const Account &a : d->accounts) {
-		QString row = a.shownName() + "  –  " + (a.admin ? "Administrator" : "Standard");
+		QString row = a.shownName() + "  –  " + (a.admin ? tr9("Administrator") : tr9("Standard"));
 		if (a.uid == qint64(getuid())) {
-			row += " (you)";
+			row += tr9(" (you)");
 		} else if (a.locked) {
-			row += ", can't log in";
+			row += tr9(", can't log in");
 		}
 		rows << row;
 	}
@@ -482,10 +482,11 @@ void UsersPanel::paintEvent(QPaintEvent *) {
 		panelIcon(c, accountPicture(a->iconFile, a->shownName()), M, y - 8);
 		const int x = M + PICTURE + 10;
 		panelText(c, a->shownName(), x, y + 2, PL_FONT_SYSTEM);
-		panelText(c, "Short name: " + a->userName, x, y + 16, PL_FONT_VIEWS);
+		panelText(c, tr9("Short name: %1").arg(a->userName), x, y + 16, PL_FONT_VIEWS);
 		panelText(c, a->admin ? "Can administer this computer." : "A standard account.", x, y + 28,
 			PL_FONT_VIEWS);
-		panelText(c, a->locked ? "Can't log in." : "Home folder: " + a->home, x, y + 40, PL_FONT_VIEWS);
+		panelText(c, a->locked ? tr9("Can't log in.") : tr9("Home folder: %1").arg(a->home), x, y + 40,
+			PL_FONT_VIEWS);
 		QString homeState;
 		if (!a->locked && a->homeState == "pending") {
 			homeState = tr9("Moving to %1 at next start-up.").arg(homeDiskName(a->homeMount));
@@ -1109,7 +1110,7 @@ HomeFolderWindow::HomeFolderWindow(QWidget *parent, const Account &account,
 	d->shown = account.shownName();
 	d->home = account.home;
 	d->changed = std::move(changed);
-	setWindowTitle("Home Folder");
+	setWindowTitle(tr9("Home Folder"));
 	setWindowModality(Qt::WindowModal);
 	setAttribute(Qt::WA_DeleteOnClose);
 	setFixedSize(HW, HH);
@@ -1342,7 +1343,8 @@ void HomeFolderWindow::paintEvent(QPaintEvent *) {
 	for (const QString &paragraph : statusLines()) {
 		for (const QString &line : panelWrap(paragraph, HW - 2 * HM, PL_FONT_VIEWS)) {
 			panelText(c, line, HM, y, PL_FONT_VIEWS);
-			y += 12;
+			/* ZacOS 9 JA: 14, not 12: Japanese lines touched at 12. */
+			y += 14;
 		}
 	}
 	if (d->state == "local" || d->state == "failed") {
