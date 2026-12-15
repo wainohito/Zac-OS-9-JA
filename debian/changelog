@@ -1,3 +1,19 @@
+zacos9 (1.18.69+ja2) trixie; urgency=medium
+
+  * 日本語入力（Fcitx 5）で、キーが押されたままの扱いになり、同じキーが
+    1 秒に 25 回入力され続けることがあったのを直す。入力欄でキーを押した
+    まま入力欄が閉じると（Return でダイアログが閉じる、Ctrl+T でブラウザの
+    新しいタブが開く）、離したことが Fcitx に届かず、Fcitx のキーリピートが
+    止まらなかった。WhiteGate のポップアップメニューが開いてすぐ閉じる、
+    Firefox で文字が続けて入る、という形で出ていた。入力欄が閉じたときの
+    deactivate のあとに done を送り、キーを離したことは押したことが届いた
+    先（入力メソッドかプログラム）に届ける。input-method と
+    input-method-fcitx の試験に、入力欄がキーで閉じる場合を足す。
+  * WhiteGate 0.3.1（閉じたポップアップメニューは、矢印キー・文字・
+    ホイールで値を変えない）。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Tue, 15 Dec 2026 21:33:42 +0900
+
 zacos9 (1.18.69+ja1) trixie; urgency=medium
 
   * 本家の ZacOS 9 1.18.59〜1.18.69 を取り込む：ディスク作成（Disc
