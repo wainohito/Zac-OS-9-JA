@@ -220,7 +220,7 @@ ISO は x86-64 用だけです）。arm64 版は GitHub Actions で作ってテ�
 
 ### A. インストール用 ISO から入れる（おすすめ）
 
-ISO が付いているリリース（現在は [1.18.58+ja1](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.58%2Bja1)）から
+ISO が付いているリリース（現在は [1.18.69+ja2](https://github.com/wainohito/Zac-OS-9-JA/releases/tag/v1.18.69%2Bja2)）から
 `zacos9-ja-…-netinst-amd64.iso`（約 800 MB）をダウンロードします。Debian 13 の
 公式インストーラ（netinst）に ZacOS 9 JA とファイアウォール WhiteGate を載せたもので、
 Debian 本体と Web ブラウザ（Firefox と Chromium。デスクトップにエイリアスが
