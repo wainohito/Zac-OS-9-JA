@@ -34,6 +34,7 @@ are not sent to us.
 
 | Feature | When it connects | What it contacts | What it sends |
 |---|---|---|---|
+| Installer (ZacOS 9 JA's network install ISO only) | When you click Continue on its Welcome screen, and while it installs | A Debian mirror (`ftp.jp.debian.org`, or `deb.debian.org` when that doesn't answer) and `security.debian.org` | Plain GETs: one to see whether there is a connection, then Debian's package lists and packages. |
 | Software Update | The daily check (on by default; turn it off in Software Update) or when you open it | `api.github.com` for the release list, `github.com` for that same list when the API refuses the request (its hourly limit, or a network that blocks it), and `github.com` for a package you choose to install | A plain GET for release metadata, with `User-Agent: zacos9-update`. No machine ID and no query identifying you. |
 | Software (New Tricks) | When you open or refresh it | `api.github.com`, `raw.githubusercontent.com` for the ZacOS Extras catalog, `github.com` for an extra's releases when the API refuses the request, `dl.flathub.org`, and the apt sources configured on your system | The same catalog request for everyone, plus apt and Flatpak metadata requests. |
 | Web search (Bloodhound) | When you choose a Web search | The search site you chose: `duckduckgo.com`, `www.google.com`, `www.bing.com`, `www.ebay.com`, `www.amazon.com`, `www.bbc.co.uk`, `www.npr.org`, `en.wikipedia.org`, `en.wiktionary.org`, or a search-site file you added | Your search words, as any web search. |

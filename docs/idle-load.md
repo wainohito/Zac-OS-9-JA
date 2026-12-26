@@ -78,7 +78,8 @@ What an idle desktop costs, and what was cut. Measured on a VM (8 GB,
   system without it, turns off printing unless a printer is set up in
   CUPS, and the modem service unless NetworkManager has a gsm or cdma
   connection.
-- **In the installer** (`iso-netinst/zacos9-ja-late.sh`): Debian's
+- **In the installer** (`iso-netinst/zacos9-ja-late.sh`, and
+  `zacos9-netinst` for ZacOS's own): Debian's
   installer configures packages in a chroot with no systemd running. The
   postinst used to skip everything there, so the netinst ISO left all of
   these services on. `zacos9-quiet-services` and the helper now disable
