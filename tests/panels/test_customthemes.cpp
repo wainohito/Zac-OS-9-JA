@@ -193,12 +193,17 @@ int main(int argc, char **argv) {
 	/* A recording dropped into the System Folder's Sounds while the panel
 	 * is open is offered without reopening it: the panel follows the
 	 * folder. The watcher says when the change has been taken in. */
-	const int before = changes;
 	assert(QFile::copy(QString::fromUtf8(argv[1]), userAlertSoundsFolder() + "/Later_Chime.wav"));
-	assert(waitFor([&] { return changes > before; }));
-	QKeyEvent selectLater(QEvent::KeyPress, Qt::Key_L, Qt::NoModifier, "Later_Chime");
-	QApplication::sendEvent(&panel, &selectLater);
-	assert(preference("alert-sound") == "Later_Chime");
+	/* Until it can be chosen. Letters typed within a second of each other
+	 * are one prefix (PanelList::key), so each try waits longer than that:
+	 * right after "Recorded_Chime" it would look for the two together. */
+	assert(waitFor([&] {
+		QThread::msleep(1100);
+		QApplication::processEvents();
+		QKeyEvent selectLater(QEvent::KeyPress, Qt::Key_L, Qt::NoModifier, "Later_Chime");
+		QApplication::sendEvent(&panel, &selectLater);
+		return preference("alert-sound") == "Later_Chime";
+	}));
 	panel.showTab(4);
 	panel.show();
 	QKeyEvent tabToSets(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);

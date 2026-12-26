@@ -588,6 +588,9 @@ int main(int argc, char **argv) {
 	{
 		const int before = static_cast<int>(appList().size());
 		writeEntry(appsDir, "late.desktop", entry("Late Arrival", "/bin/true"));
+		/* GIO's own thread notices the file a moment later; a refresh before
+		 * that reads GIO's old list, and has nothing to ask dpkg. */
+		usleep(100000);
 		int during = -1;
 		bool fired = false;
 		QTimer::singleShot(10, [&during, &fired] {
