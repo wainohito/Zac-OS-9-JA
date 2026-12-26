@@ -610,12 +610,34 @@ struct fallback_face {
 	char *family;
 	FcCharSet *charset;
 	bool bold;
+	bool hidden; /* only in every_font(): drawn through weighted_face */
 };
 
-#define FALLBACK_FACES_MAX 8
+/* Room for every script at once, regular and bold: the installer's language
+ * list alone needs a dozen fonts, and those past the end drew as boxes. */
+#define FALLBACK_FACES_MAX 96
 static struct fallback_face fallback_faces[FALLBACK_FACES_MAX];
 static int fallback_face_count;
 static bool fallback_faces_ready;
+
+/* Every font installed. In a session zacos9-fonts.conf hides all but the
+ * chosen ones, to keep programs' font menus short; a script none of those
+ * has (Thai, Hindi: the installer's language list) is drawn from a hidden
+ * one rather than as boxes. Read the first time it is needed. */
+static FcConfig *every_font(void) {
+	static FcConfig *config;
+	static bool tried;
+	if (!tried) {
+		tried = true;
+		config = FcConfigCreate();
+		if (config && (!FcConfigParseAndLoad(config, (const FcChar8 *)"/etc/fonts/fonts.conf", FcTrue) ||
+				!FcConfigBuildFonts(config))) {
+			FcConfigDestroy(config);
+			config = NULL;
+		}
+	}
+	return config;
+}
 
 /* Kana, Han, CJK punctuation and full-width forms: scripts for which a
  * Japanese face is the right default. */
@@ -674,7 +696,7 @@ static void remember_family(const char *family, bool bold) {
  * searched for the first face whose charset really covers it. A CJK
  * character asks for a Japanese face first, then for any face at all, so a
  * Chinese or Korean font is better than a box. */
-static const struct fallback_face *find_face(uint32_t cp, bool bold) {
+static const struct fallback_face *find_face_in(FcConfig *config, uint32_t cp, bool bold) {
 	const char *langs[] = { cjk_cp(cp) ? "ja" : arabic_cp(cp) ? "ar" : NULL, NULL };
 	for (size_t i = 0; i < sizeof(langs) / sizeof(langs[0]); i++) {
 		if (i > 0 && !langs[0]) {
@@ -686,10 +708,10 @@ static const struct fallback_face *find_face(uint32_t cp, bool bold) {
 		if (langs[i]) {
 			FcPatternAddString(pat, FC_LANG, (const FcChar8 *)langs[i]);
 		}
-		FcConfigSubstitute(NULL, pat, FcMatchPattern);
+		FcConfigSubstitute(config, pat, FcMatchPattern);
 		FcDefaultSubstitute(pat);
 		FcResult result;
-		FcFontSet *set = FcFontSort(NULL, pat, FcFalse, NULL, &result);
+		FcFontSet *set = FcFontSort(config, pat, FcFalse, NULL, &result);
 		FcPatternDestroy(pat);
 		if (!set) {
 			continue;
@@ -707,11 +729,35 @@ static const struct fallback_face *find_face(uint32_t cp, bool bold) {
 			const int before = fallback_face_count;
 			remember_face((const char *)family, FcCharSetCopy(charset), bold);
 			FcFontSetDestroy(set);
-			return fallback_face_count > before ? &fallback_faces[before] : NULL;
+			if (fallback_face_count == before) {
+				return NULL;
+			}
+			fallback_faces[before].hidden = config != NULL;
+			return &fallback_faces[before];
 		}
 		FcFontSetDestroy(set);
 	}
 	return NULL;
+}
+
+static const struct fallback_face *find_face(uint32_t cp, bool bold) {
+	/* What no font at all has, so as not to search them all again. */
+	static uint32_t missing[64];
+	static unsigned missing_count;
+	const struct fallback_face *face = find_face_in(NULL, cp, bold);
+	if (face) {
+		return face;
+	}
+	for (unsigned i = 0; i < missing_count && i < 64; i++) {
+		if (missing[i] == cp) {
+			return NULL;
+		}
+	}
+	face = every_font() ? find_face_in(every_font(), cp, bold) : NULL;
+	if (!face) {
+		missing[missing_count++ % 64] = cp;
+	}
+	return face;
 }
 
 /* Appearance ▸ Fonts (font-family, font-smoothing in desktop.conf) for the
@@ -925,7 +971,7 @@ static const struct fallback_face *fallback_face_for(uint32_t cp, bool bold,
 
 /* The face for a family at a Fontconfig weight and slant; cairo's own
  * selection only knows normal and bold, and searches Fontconfig every time. */
-static cairo_font_face_t *weighted_face(const char *family, int weight, bool italic) {
+static cairo_font_face_t *weighted_face(const char *family, int weight, bool italic, bool hidden) {
 	static struct { char *family; int weight; bool italic; cairo_font_face_t *face; } faces[16];
 	static int next;
 	for (int i = 0; i < 16; i++) {
@@ -942,10 +988,11 @@ static cairo_font_face_t *weighted_face(const char *family, int weight, bool ita
 		FcPatternAddInteger(pat, FC_SLANT, FC_SLANT_ITALIC);
 	}
 	FcPatternAddString(pat, FC_LANG, (const FcChar8 *)"ja");
-	FcConfigSubstitute(NULL, pat, FcMatchPattern);
+	FcConfig *config = hidden ? every_font() : NULL;
+	FcConfigSubstitute(config, pat, FcMatchPattern);
 	FcDefaultSubstitute(pat);
 	FcResult result;
-	FcPattern *match = FcFontMatch(NULL, pat, &result);
+	FcPattern *match = FcFontMatch(config, pat, &result);
 	FcPatternDestroy(pat);
 	if (!match) {
 		return NULL;
@@ -989,9 +1036,9 @@ static double glyph_px(const struct style *st, uint32_t cp, bool big, const stru
  * bitmap font's missing European letter, at its old size and look. */
 static void fallback_font(cairo_t *cr, const struct style *st, const struct fallback_face *face,
 		bool smooth, bool big, const struct text_prefs *prefs, double px) {
-	cairo_font_face_t *weighted = big && face && face->family[0] ?
+	cairo_font_face_t *weighted = face && (big || face->hidden) && face->family[0] ?
 		weighted_face(face->family, st->fallback_bold ? prefs->bold_weight : FC_WEIGHT_REGULAR,
-			false) : NULL;
+			false, face->hidden) : NULL;
 	if (weighted) {
 		cairo_set_font_face(cr, weighted);
 	} else {

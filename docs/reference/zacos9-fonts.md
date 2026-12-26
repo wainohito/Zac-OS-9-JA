@@ -74,6 +74,14 @@ Portuguese accents (`ã`, `õ`, `ç`, `é`). It is an outline face, not a
 replacement for the built-in bitmap fonts unless chosen. See
 `debian/copyright` for its licensing.
 
+## Letters no chosen font has (ZacOS 9 JA)
+
+A session's `zacos9-fonts.conf` hides every font but the chosen ones, which
+keeps programs' font menus short. The desktop's own text (`lib/text.c`) asks
+those first; for a script none of them has it then looks through every font
+installed (`every_font()`), so the installer's language list shows Thai or
+Amharic letters, not boxes. Tests `text-scripts` and `text-scripts-session`.
+
 ## Coverage and fallback
 
 Both fonts cover:

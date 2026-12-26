@@ -151,6 +151,14 @@ test('draw', executable('test-draw', '../tests/lib/test_draw.c', dependencies: [
 test('text-outline', executable('test-text-outline', '../tests/lib/test_text_outline.c', dependencies: [platinum_dep],
   build_by_default: false,
 ))
+# Many scripts in one list, each from a font that has it.
+test_text_scripts = executable('test-text-scripts', '../tests/lib/test_text_scripts.c',
+  dependencies: [platinum_dep, dependency('fontconfig')],
+  build_by_default: false,
+)
+test('text-scripts', test_text_scripts)
+# The same in a session, which hides most fonts from programs.
+test('text-scripts-session', test_text_scripts, args: files('../share/fontconfig/zacos9-fonts.conf'))
 test('welcome', executable('test-welcome', '../tests/lib/test_welcome.c', dependencies: [platinum_dep],
   build_by_default: false,
 ), env: ['ZACOS9_UI_TEXT=bitmap'])
