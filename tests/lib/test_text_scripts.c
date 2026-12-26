@@ -12,14 +12,21 @@
 
 #include "text.h"
 
+/* Whether any font installed has it, a session's hidden ones too. */
 static int has_font(FcChar32 cp) {
+	static FcConfig *every;
+	if (!every) {
+		every = FcConfigCreate();
+		FcConfigParseAndLoad(every, (const FcChar8 *)"/etc/fonts/fonts.conf", FcTrue);
+		FcConfigBuildFonts(every);
+	}
 	FcCharSet *set = FcCharSetCreate();
 	FcCharSetAddChar(set, cp);
 	FcPattern *pat = FcPatternCreate();
 	FcPatternAddCharSet(pat, FC_CHARSET, set);
 	FcPatternAddBool(pat, FC_SCALABLE, FcTrue);
 	FcObjectSet *os = FcObjectSetBuild(FC_FAMILY, NULL);
-	FcFontSet *fonts = FcFontList(NULL, pat, os);
+	FcFontSet *fonts = FcFontList(every, pat, os);
 	const int n = fonts ? fonts->nfont : 0;
 	if (fonts) {
 		FcFontSetDestroy(fonts);
@@ -96,7 +103,7 @@ int main(int argc, char **argv) {
 		alone[i] = sum_alone(S[i].letter); /* before this program knows any font */
 	}
 	for (size_t i = 0; i < sizeof(S) / sizeof(S[0]); i++) {
-		if (argc == 1 && !has_font(S[i].cp)) {
+		if (!has_font(S[i].cp)) {
 			printf("skip %s: no font here\n", S[i].name);
 			continue;
 		}
