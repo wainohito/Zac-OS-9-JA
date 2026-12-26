@@ -1,0 +1,4 @@
+# Debian mirrors, tried in order (zacos9-netinst). The first is the one
+# zacos9-ja.preseed uses too.
+http://ftp.jp.debian.org/debian
+http://deb.debian.org/debian

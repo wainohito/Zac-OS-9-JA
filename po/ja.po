@@ -12912,3 +12912,127 @@ msgstr "プラム"
 #. Software: a category name, looked up at draw time (zacos9_label)
 msgid "Extras"
 msgstr "エクストラ"
+
+#: shell/installer/installer.cpp
+msgid "Japanese (JIS)"
+msgstr "日本語（JIS）"
+
+#: shell/installer/installer.cpp
+msgid "U.S."
+msgstr "英語（US）"
+
+#: shell/installer/installer.cpp
+msgid "Keyboard:"
+msgstr "キーボード："
+
+#: shell/installer/installer.cpp
+msgid "TCP/IP…"
+msgstr "TCP/IP…"
+
+#: shell/installer/installer.cpp
+msgid "Checking the internet connection…"
+msgstr "インターネットへの接続を確認しています…"
+
+#: shell/installer/installer.cpp
+msgid "This computer isn't on the internet. Connect a network cable, or join a Wi-Fi network in TCP/IP, then click Continue again."
+msgstr "このコンピュータはインターネットに接続されていません。ネットワークケーブルをつなぐか、「TCP/IP」で Wi-Fi に接続してから、もう一度「続ける」をクリックしてください。"
+
+#: shell/installer/installer.cpp
+msgid "ZacOS 9 is downloaded from the internet while it installs (about 1 GB), so keep this computer connected."
+msgstr "ZacOS 9 JA は、インストール中にインターネットからダウンロードします（約 1 GB）。接続したままにしてください。"
+
+#: shell/installer/installer.cpp
+msgid "This takes a while: over 1,000 packages are downloaded and installed. How long depends on the internet connection."
+msgstr "1,000 個以上のパッケージをダウンロードしてインストールするため、しばらくかかります。かかる時間は、インターネットの回線によって変わります。"
+
+#: shell/installer/installer.cpp
+msgid "Partitioning disk..."
+msgstr "ディスクを区切っています…"
+
+#: shell/installer/installer.cpp
+msgid "Checking disk layout..."
+msgstr "ディスクの構成を調べています…"
+
+#: shell/installer/installer.cpp
+msgid "Making room..."
+msgstr "空きを作っています…"
+
+#: shell/installer/installer.cpp
+msgid "Formatting partition..."
+msgstr "パーティションを初期化しています…"
+
+#: shell/installer/installer.cpp
+msgid "Formatting partitions..."
+msgstr "パーティションを初期化しています…"
+
+#: shell/installer/installer.cpp
+msgid "Copying system files..."
+msgstr "システムをコピーしています…"
+
+#: shell/installer/installer.cpp
+msgid "Configuring system..."
+msgstr "システムを設定しています…"
+
+#: shell/installer/installer.cpp
+msgid "Installing boot loader..."
+msgstr "起動プログラムをインストールしています…"
+
+#: shell/installer/installer.cpp
+msgid "Finishing..."
+msgstr "仕上げをしています…"
+
+#: shell/installer/installer.cpp
+msgid "Checking the installed system..."
+msgstr "インストール済みのシステムを調べています…"
+
+#: shell/installer/installer.cpp
+msgid "Getting the latest software lists..."
+msgstr "最新のソフトウェアの一覧を取得しています…"
+
+#: shell/installer/installer.cpp
+msgid "Updating Debian software..."
+msgstr "Debian のソフトウェアをアップデートしています…"
+
+#: shell/installer/installer.cpp
+msgid "Getting Debian's base system..."
+msgstr "Debian の基本システムを取得しています…"
+
+#: shell/installer/installer.cpp
+msgid "Downloading software..."
+msgstr "ソフトウェアをダウンロードしています…"
+
+#: shell/installer/installer.cpp
+msgid "Installing software..."
+msgstr "ソフトウェアをインストールしています…"
+
+#: shell/installer/installer.cpp
+msgid "Finishing the software..."
+msgstr "ソフトウェアの仕上げをしています…"
+
+#: shell/installer/installer.cpp
+msgid "This computer isn't on the internet. Connect it (TCP/IP control panel) and try again"
+msgstr "このコンピュータはインターネットに接続されていません。コントロールパネル「TCP/IP」で接続してから、やり直してください。"
+
+#: shell/installer/installer.cpp
+msgid "ZacOS 9 needs a disk of 16 GB or more"
+msgstr "ZacOS 9 JA には 16 GB 以上のディスクが必要です。"
+
+#: shell/installer/installer.cpp
+msgid "Debian's base system couldn't be downloaded. Check the internet connection and try again"
+msgstr "Debian の基本システムをダウンロードできませんでした。インターネットの接続を確認して、やり直してください。"
+
+#: shell/installer/installer.cpp
+msgid "Debian's list of software couldn't be downloaded. Check the internet connection and try again"
+msgstr "Debian のソフトウェアの一覧をダウンロードできませんでした。インターネットの接続を確認して、やり直してください。"
+
+#: shell/installer/installer.cpp
+msgid "The software couldn't be installed. Check the internet connection and try again"
+msgstr "ソフトウェアをインストールできませんでした。インターネットの接続を確認して、やり直してください。"
+
+#: shell/installer/installer.cpp
+msgid "ZacOS 9 couldn't be installed on the disk"
+msgstr "ディスクに ZacOS 9 JA をインストールできませんでした。"
+
+#: shell/installer/installer.cpp
+msgid "This installer disk doesn't carry the ZacOS 9 packages"
+msgstr "このインストールディスクには ZacOS 9 JA のパッケージが入っていません。"

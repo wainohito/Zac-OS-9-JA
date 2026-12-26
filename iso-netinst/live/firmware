@@ -1,0 +1,25 @@
+# Firmware for real computers: in the live system, for its screen and network,
+# and from the medium's /firmware onto the new system. Not the rest of what
+# Debian's image carries (servers' network cards, TV tuners, or packages that
+# download theirs).
+bluez-firmware
+firmware-amd-graphics
+firmware-ath9k-htc
+firmware-atheros
+firmware-bnx2
+firmware-bnx2x
+firmware-brcm80211
+firmware-carl9170
+firmware-cirrus
+firmware-intel-graphics
+firmware-intel-misc
+firmware-intel-sound
+firmware-iwlwifi
+firmware-libertas
+firmware-linux-free
+firmware-mediatek
+firmware-misc-nonfree
+firmware-nvidia-graphics
+firmware-realtek
+firmware-sof-signed
+firmware-zd1211

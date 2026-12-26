@@ -132,6 +132,26 @@ chosen. Until it's known, a partition can only grow. Partitions in use, the
 EFI System and BIOS boot partitions, and formats Linux can't resize (Haiku's
 BFS, APFS, HFS+) don't move.
 
+## From the network (ZacOS 9 JA)
+
+ZacOS 9 JA's install ISO (`scripts/build-netinst-ja.sh`) is Debian's netinst
+image with a small live system added. That live system has `/etc/zacos9-netinst`
+(from `iso-netinst/live/`), which changes three things:
+
+- Welcome also asks for the keyboard (JIS or U.S.), and its Continue goes on
+  only once a Debian mirror answers (`zacos9-netinst --check`).
+- `zacos9-install` asks the same again, and that the disk has 16 GB, before it
+  changes anything. Its step 3 is then `zacos9-netinst --install` instead of a
+  copy of the live system: Debian's base system with debootstrap, then the
+  packages in `iso-netinst/live/packages` with what they recommend, ZacOS 9 JA
+  itself from the medium's `/zacos9`, firmware from its `/firmware` (not in a
+  virtual machine). The result matches what Debian's installer makes of
+  `iso-netinst/zacos9-ja.preseed`: change both together.
+- Progress inside step 3 comes as `progress 3 PERCENT LABEL`.
+
+The log is `/var/log/zacos9-ja-install.log` on the new disk. After a failure
+the installer offers Try Again, which goes back to the disks.
+
 ## Tests
 
 | Test | What |
@@ -139,6 +159,7 @@ BFS, APFS, HFS+) don't move.
 | `disksetup-plan` | The model: free space (MBR extended partitions too), refusals, drag limits, `moveBoundary()`, `besidePlan()` on BIOS/UEFI, GPT/MBR, free space and shrinking, `besideSteps()`. |
 | `disksetup-partition-map` | Disk Setup against a stand-in UDisks (`tests/disksetup/fake_udisks.py`): drag Windows smaller, +, a name, Apply; the UDisks calls. |
 | `installer-beside` | The installer against stand-ins for UDisks, lsblk and `zacos9-install`: choose the disk, drag the line, Install; the `--beside` arguments. |
+| `netinst-check`, `installer-netinst` | From the network: mirrors tried in order, nothing done without one, the keyboard passed on, Try Again. |
 | `release-disk` | `zacos9-release-disk`, `--keep` included, against stand-in tools. |
 | `grub-haiku` | `boot/31_zacos9_haiku` against stand-in tools, its output checked by `grub-script-check`: BIOS and UEFI entries, and nothing but entries on stdout. |
 

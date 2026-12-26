@@ -21,6 +21,7 @@ usr/libexec/zacos9/zacos9-appstyle
 usr/libexec/zacos9/zacos9-boot-handoff
 usr/libexec/zacos9/zacos9-bootlogo
 usr/libexec/zacos9/zacos9-install
+usr/libexec/zacos9/zacos9-netinst
 usr/libexec/zacos9/zacos9-parade
 usr/libexec/zacos9/zacos9-release-disk
 usr/libexec/zacos9/zacos9-rotate-boot

@@ -16,6 +16,7 @@ int main(int argc, char *argv[]) {
 	}
 	QApplication app(argc, argv);
 	zacos9_i18n_init();
+	zacos9_i18n_labels(1); /* zacos9-install's own words, as they are drawn */
 	QApplication::setApplicationName(tr9("Installer"));
 	QGuiApplication::setDesktopFileName("zacos9-installer");
 

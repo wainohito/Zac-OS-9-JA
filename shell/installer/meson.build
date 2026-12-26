@@ -12,3 +12,7 @@ test('installer-beside', find_program('python3'),
   args: [files('../../tests/installer/test_beside.py'), compositor_exe.full_path(), installer_exe, vptr_exe],
   depends: compositor_exe,
   timeout: 90)
+test('installer-netinst', find_program('python3'),
+  args: [files('../../tests/installer/test_netinst_window.py'), compositor_exe.full_path(), installer_exe, vptr_exe],
+  depends: compositor_exe,
+  timeout: 90)

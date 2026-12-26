@@ -120,6 +120,7 @@
 {prefix}/libexec/zacos9/zacos9-memory-helper
 {prefix}/libexec/zacos9/zacos9-memory-reserve
 {prefix}/libexec/zacos9/zacos9-modules-helper
+{prefix}/libexec/zacos9/zacos9-netinst
 {prefix}/libexec/zacos9/zacos9-nouveau-legacy
 {prefix}/libexec/zacos9/zacos9-parade
 {prefix}/libexec/zacos9/zacos9-quiet-services

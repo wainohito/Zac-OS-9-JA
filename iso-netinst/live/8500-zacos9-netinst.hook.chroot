@@ -1,0 +1,48 @@
+#!/bin/sh
+# ZacOS 9 JA's network install ISO: its live system, in Japanese and with the
+# Broadcom Wi-Fi driver, without what only a full system needs.
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+# Japanese, as the zacos9 package sets it up on a system that already is.
+echo "ja_JP.UTF-8 UTF-8" >/etc/locale.gen
+echo "en_US.UTF-8 UTF-8" >>/etc/locale.gen
+locale-gen
+printf 'LANG=ja_JP.UTF-8\nLANGUAGE=ja_JP\n' >/etc/default/locale
+dpkg-reconfigure zacos9
+
+# Broadcom's wl driver, for the Macs and PCs whose Wi-Fi needs it: built here,
+# then only the module is kept, not the compiler and headers it took.
+kernel=$(ls /lib/modules | sort -V | tail -n 1)
+packages() { dpkg-query -W -f='${db:Status-Status} ${binary:Package}\n' | sed -n 's/^installed //p' | sort; }
+mkdir -p /root/wl
+packages >/root/wl/before
+apt-get install -y --no-install-recommends "linux-headers-$kernel" broadcom-sta-dkms
+module=$(find "/lib/modules/$kernel" -name 'wl.ko*' | head -n 1)
+[ -n "$module" ] || { echo "the Broadcom Wi-Fi driver was not built" >&2; exit 1; }
+cp "$module" /root/wl/
+cp /etc/modprobe.d/broadcom-sta*.conf /root/wl/ 2>/dev/null || true
+packages >/root/wl/after
+# Exactly what that added, by name: autoremove leaves the compiler.
+# shellcheck disable=SC2046 # package names
+apt-get purge -y $(comm -13 /root/wl/before /root/wl/after)
+mkdir -p "/lib/modules/$kernel/updates"
+mv /root/wl/wl.ko* "/lib/modules/$kernel/updates/"
+if ls /root/wl/*.conf >/dev/null 2>&1; then mv /root/wl/*.conf /etc/modprobe.d/; fi
+packages | cmp /root/wl/before - || { echo "more or less was removed than the driver needed" >&2; exit 1; }
+rm -rf /root/wl
+depmod "$kernel"
+modinfo -k "$kernel" wl >/dev/null
+# No news and no updates over the installer: they are for an installed system.
+rm -f /etc/xdg/autostart/zacos9-whatsnew.desktop
+ln -sf /dev/null /etc/systemd/user/zacos9-update-check.timer
+rm -f /etc/systemd/user/*.wants/zacos9-update-check.timer
+
+# No screen saver and no sleep: nobody touches the mouse while it installs.
+mkdir -p /etc/skel/.config/zacos9
+printf 'screensaver-after=0\ndisplay-sleep=0\nsystem-sleep=0\n' >/etc/skel/.config/zacos9/desktop.conf
+
+# Nothing reads these from the medium.
+rm -rf /usr/share/doc/* /usr/share/man/* /usr/share/info/* /usr/share/lintian \
+	/var/cache/apt/*.bin /var/cache/apt/archives/*.deb
+exit 0

@@ -1,11 +1,22 @@
 #!/bin/sh
 # Build the ZacOS 9 JA install ISO into build/iso: Debian 13's official
-# netinst image with the ZacOS 9 JA packages and the answers that make the
-# installer set up a Japanese ZacOS 9 JA system (iso-netinst/). Debian
-# itself comes from the network during installation, so the ISO stays
-# under 1 GB; there is no live session to try first.
+# netinst image with, added to it:
+#
+#   /live     a small live system that starts ZacOS 9 JA and opens its own
+#             installer (zacos9-installer, zacos9-install, zacos9-netinst).
+#             What the ISO starts by itself.
+#   /zacos9   the ZacOS 9 JA packages
+#   /preseed  answers that make Debian's installer, which is still in the
+#             boot menu (Esc at the logo), set up the same system
+#
+# Either way Debian itself comes from the network during installation, so the
+# ISO stays under 2 GB (checked at the end: GitHub takes no larger file).
 #
 #   scripts/build-netinst-ja.sh
+#
+# Asks for sudo to build the live system (live-build, in
+# ZACOS9_ISO_WORK, default /var/tmp/zacos9-ja-live: about 6 GB, and it must be
+# a Linux file system); with SUDO_ASKPASS set, sudo asks through that.
 #
 # Needs xorriso, wget and gpgv (Debian's keyring), and the ZacOS 9 JA
 # packages of this version in build/packages (scripts/build-debs.sh), with
@@ -20,9 +31,12 @@ set -eu
 self=$(realpath "$0")
 cd "$(dirname "$self")/.."
 root=$(pwd)
+sudo_() { if [ "$(id -u)" = 0 ]; then "$@"; else sudo ${SUDO_ASKPASS:+-A} "$@"; fi; }
 
-for tool in xorriso wget gpgv dpkg-scanpackages; do
-	command -v "$tool" >/dev/null || { echo "build-netinst-ja.sh: needs $tool (sudo apt install xorriso wget gpgv debian-keyring)" >&2; exit 2; }
+# debootstrap is there, outside a user's own PATH.
+PATH=$PATH:/usr/sbin:/sbin
+for tool in xorriso wget gpgv dpkg-scanpackages lb debootstrap mksquashfs; do
+	command -v "$tool" >/dev/null || { echo "build-netinst-ja.sh: needs $tool (sudo apt install xorriso wget gpgv debian-keyring live-build debootstrap squashfs-tools)" >&2; exit 2; }
 done
 keyring=/usr/share/keyrings/debian-role-keys.gpg
 [ -f "$keyring" ] || { echo "build-netinst-ja.sh: needs Debian's keyring (sudo apt install debian-keyring)" >&2; exit 2; }
@@ -54,53 +68,72 @@ if ! (cd "$cache" && grep " $name\$" SHA256SUMS | sha256sum -c --status); then
 fi
 debian=$(echo "$name" | sed 's/^debian-\([0-9.]*\)-.*/\1/')
 
+# The live system: live-build makes its root (the chroot stage only), and
+# this puts that on the image itself.
+live=${ZACOS9_ISO_WORK:-/var/tmp/zacos9-ja-live}
+sudo_ mkdir -p "$live"
+(
+	cd "$live"
+	sudo_ lb clean >/dev/null 2>&1 || true
+	sudo_ rm -rf config
+	sudo_ lb config \
+		--distribution trixie \
+		--archive-areas "main contrib non-free non-free-firmware" \
+		--apt-recommends false \
+		--firmware-chroot false \
+		--debian-installer none \
+		--memtest none
+	sudo_ mkdir -p config/packages.chroot config/includes.chroot/etc/zacos9-netinst \
+		config/hooks/normal config/package-lists
+	# The start-up screen and the live user's login, as the full live ISO's.
+	sudo_ cp -r "$root/iso/config/includes.chroot/." config/includes.chroot/
+	sudo_ cp "$root/iso/config/hooks/normal/9000-zacos9.hook.chroot" \
+		"$root/iso-netinst/live/8500-zacos9-netinst.hook.chroot" config/hooks/normal/
+	cat "$root/iso-netinst/live/packages.live" "$root/iso-netinst/live/firmware" |
+		sudo_ tee config/package-lists/zacos9.list.chroot >/dev/null
+	for f in mirrors packages firmware; do
+		sudo_ cp "$root/iso-netinst/live/$f" config/includes.chroot/etc/zacos9-netinst/
+	done
+	for d in $debs; do
+		case $d in zacos9*) sudo_ cp "$root/build/packages/$d" config/packages.chroot/ ;; esac
+	done
+	sudo_ find config/includes.chroot config/package-lists config/packages.chroot -type f -exec chmod 644 {} +
+	sudo_ chmod 755 config/includes.chroot/usr/lib/live/config/2000-zacos9-greetd config/hooks/normal/*.hook.chroot
+	sudo_ lb bootstrap
+	sudo_ lb chroot
+)
+
 # The files to change, from the image.
-work=$(mktemp -d)
+# Not in /tmp, which is memory: the live system is about 1 GB.
+work=$(mktemp -d "$root/build/netinst-work.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 xorriso -osirrox on -indev "$cache/$name" \
-	-extract /boot/grub/grub.cfg "$work/grub.cfg" \
-	-extract /isolinux/menu.cfg "$work/menu.cfg" \
-	-extract /isolinux/gtk.cfg "$work/gtk.cfg" \
+	-extract /boot/grub/grub.cfg "$work/debian.cfg" \
 	-extract /md5sum.txt "$work/md5sum.txt" >/dev/null 2>&1
 chmod u+w "$work"/*
 
-# Boot menus: ZacOS 9 JA first, and the default; Debian's own entries stay
-# below it. GRUB (UEFI) and isolinux (BIOS) each get a graphical and a text
-# entry.
-args="locale=ja_JP.UTF-8 preseed/file=/cdrom/preseed/zacos9-ja.cfg"
-python3 -I - "$work" "$args" "$version" <<'PY'
-import sys
-work, args, version = sys.argv[1:4]
-title = "Install ZacOS 9 JA %s" % version
-g = open(work + "/grub.cfg", encoding="utf-8").read()
-entries = (
-    "menuentry --hotkey=z '%s' {\n"
-    "    set background_color=black\n"
-    "    linux    /install.amd/vmlinuz vga=788 %s --- quiet\n"
-    "    initrd   /install.amd/gtk/initrd.gz\n"
-    "}\n"
-    "menuentry '%s (text mode)' {\n"
-    "    set background_color=black\n"
-    "    linux    /install.amd/vmlinuz vga=788 %s --- quiet\n"
-    "    initrd   /install.amd/initrd.gz\n"
-    "}\n") % (title, args, title, args)
-anchor = "menuentry --hotkey=g 'Graphical install'"
-assert g.count(anchor) == 1, "Debian's grub.cfg changed"
-open(work + "/grub.cfg", "w", encoding="utf-8").write(g.replace(anchor, entries + anchor))
-open(work + "/zacos9.cfg", "w", encoding="utf-8").write(
-    "default zacos9gui\n"
-    "label zacos9gui\n\tmenu label ^Z %s\n\tmenu default\n\tkernel /install.amd/vmlinuz\n"
-    "\tappend vga=788 initrd=/install.amd/gtk/initrd.gz %s --- quiet\n"
-    "label zacos9txt\n\tmenu label %s (text mode)\n\tkernel /install.amd/vmlinuz\n"
-    "\tappend vga=788 initrd=/install.amd/initrd.gz %s --- quiet\n" % (title, args, title, args))
-k = open(work + "/gtk.cfg", encoding="utf-8").read()
-assert "menu default" in k and "default installgui" in k, "Debian's gtk.cfg changed"
-k = k.replace("default installgui\n", "").replace("\tmenu default\n", "")
-open(work + "/gtk.cfg", "w", encoding="utf-8").write(k)
-m = open(work + "/menu.cfg", encoding="utf-8").read()
-assert m.count("include gtk.cfg") == 1, "Debian's menu.cfg changed"
-open(work + "/menu.cfg", "w", encoding="utf-8").write(m.replace("include gtk.cfg", "include zacos9.cfg\ninclude gtk.cfg"))
-PY
+# The live system's files. /boot is on the image beside it, not in it.
+mkdir "$work/live"
+sudo_ cp -L "$live/chroot/vmlinuz" "$work/live/vmlinuz"
+sudo_ cp -L "$live/chroot/initrd.img" "$work/live/initrd.img"
+sudo_ mksquashfs "$live/chroot" "$work/live/filesystem.squashfs" -noappend -no-progress -quiet \
+	-comp xz -Xbcj x86 -b 1M -wildcards -e 'boot/*' 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
+sudo_ chown -R "$(id -u):$(id -g)" "$work/live"
+chmod 644 "$work"/live/*
+
+# Boot menus. The ISO starts the live system after showing the logo for 3
+# seconds, as the full live ISO does; Esc then shows the menu, with Debian's
+# installer (ZacOS 9 JA's answers in it) and Debian's own menu, unchanged.
+# GRUB is for UEFI, isolinux for BIOS.
+di_args="locale=ja_JP.UTF-8 preseed/file=/cdrom/preseed/zacos9-ja.cfg"
+live_args="$(cat iso/kernel-params) locales=ja_JP.UTF-8 keyboard-layouts=jp timezone=Asia/Tokyo"
+fill() { sed -e "s|@VERSION@|$version|g" -e "s|@LIVE@|$live_args|g" -e "s|@DI@|$di_args|g" "$1"; }
+{ sed 's|unicode\.pf2|font.pf2|' iso/config/bootloaders/grub-pc/config.cfg; fill iso-netinst/live/grub.cfg; } >"$work/grub.cfg"
+grep -q 'font\.pf2' "$work/grub.cfg"
+fill iso-netinst/live/isolinux.cfg >"$work/isolinux.cfg"
+cp iso/config/bootloaders/grub-pc/theme.cfg "$work/theme.cfg"
+cp iso/config/bootloaders/grub-pc/zacos9-boot.png "$work/zacos9-boot.png"
+cp iso/config/bootloaders/isolinux/splash.png "$work/zacos9.png"
 
 # What the installer reads, and the packages.
 mkdir -p "$work/zacos9" "$work/preseed"
@@ -117,8 +150,11 @@ cp iso-netinst/zacos9-ja-late.sh "$work/preseed/zacos9-ja-late.sh"
 python3 -I - "$work" $debs <<'PY'
 import sys, hashlib, os
 work, debs = sys.argv[1], sys.argv[2:]
-files = {"./boot/grub/grub.cfg": "grub.cfg", "./isolinux/menu.cfg": "menu.cfg",
-         "./isolinux/gtk.cfg": "gtk.cfg", "./isolinux/zacos9.cfg": "zacos9.cfg",
+files = {"./boot/grub/grub.cfg": "grub.cfg", "./boot/grub/debian.cfg": "debian.cfg",
+         "./boot/grub/theme.cfg": "theme.cfg", "./boot/grub/zacos9-boot.png": "zacos9-boot.png",
+         "./isolinux/isolinux.cfg": "isolinux.cfg", "./isolinux/zacos9.png": "zacos9.png",
+         "./live/vmlinuz": "live/vmlinuz", "./live/initrd.img": "live/initrd.img",
+         "./live/filesystem.squashfs": "live/filesystem.squashfs",
          "./preseed/zacos9-ja.cfg": "preseed/zacos9-ja.cfg",
          "./preseed/zacos9-ja-late.sh": "preseed/zacos9-ja-late.sh",
          "./preseed/zacos9-ja-base.sh": "preseed/zacos9-ja-base.sh",
@@ -137,13 +173,18 @@ rm -f "$out"
 xorriso -indev "$cache/$name" -outdev "$out" \
 	-volid "ZacOS 9 JA $(echo "$version" | tr -d +)" \
 	-map "$work/grub.cfg" /boot/grub/grub.cfg \
-	-map "$work/menu.cfg" /isolinux/menu.cfg \
-	-map "$work/gtk.cfg" /isolinux/gtk.cfg \
-	-map "$work/zacos9.cfg" /isolinux/zacos9.cfg \
+	-map "$work/debian.cfg" /boot/grub/debian.cfg \
+	-map "$work/theme.cfg" /boot/grub/theme.cfg \
+	-map "$work/zacos9-boot.png" /boot/grub/zacos9-boot.png \
+	-map "$work/isolinux.cfg" /isolinux/isolinux.cfg \
+	-map "$work/zacos9.png" /isolinux/zacos9.png \
+	-map "$work/live" /live \
 	-map "$work/md5sum.txt" /md5sum.txt \
 	-map "$work/zacos9" /zacos9 \
 	-map "$work/preseed" /preseed \
 	-boot_image any replay >/dev/null 2>"$work/xorriso.log" || { cat "$work/xorriso.log" >&2; exit 1; }
+[ "$(stat -c %s "$out")" -le 2000000000 ] ||
+	{ echo "build-netinst-ja.sh: $out is over 2 GB, the most it may be" >&2; ls -l "$out" >&2; exit 1; }
 (cd build/iso && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
 echo "ZacOS 9 JA $version on Debian $debian netinst:"
 ls -l "$out"

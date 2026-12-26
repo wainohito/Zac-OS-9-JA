@@ -1,0 +1,257 @@
+#!/bin/sh
+# zacos9-netinst: put a new ZacOS 9 JA system on an empty, mounted disk from
+# the network (ZacOS 9 JA). zacos9-install runs it in place of copying the
+# live system, when it was started from the network install ISO
+# (scripts/build-netinst-ja.sh): that ISO's live system is only big enough to
+# show the installer, so Debian comes from a Debian mirror, and ZacOS 9 JA
+# itself from the install medium. The result is what Debian's own installer
+# makes of iso-netinst/zacos9-ja.preseed, the ISO's other way to install.
+#
+#   zacos9-netinst --check
+#       prints the Debian mirror to use; fails if none answers. Nothing is
+#       changed, so zacos9-install asks before it touches a disk.
+#   zacos9-netinst --install TARGET MIRROR LOCALE KEYBOARD
+#       TARGET is where the new disk is mounted; KEYBOARD an XKB layout.
+#       Progress, on stdout:  progress 3 PERCENT LABEL
+#       (within zacos9-install's step 3), and  error MESSAGE.
+#
+# CONF (/etc/zacos9-netinst, in the live system) has the lists:
+#   mirrors    Debian mirrors, one per line, tried in order
+#   packages   what is installed, one per line
+#   firmware   firmware packages taken from the medium (not in a virtual
+#              machine)
+set -eu
+
+CONF=${ZACOS9_NETINST_DIR:-/etc/zacos9-netinst}
+SUITE=trixie
+COMPONENTS="main contrib non-free non-free-firmware"
+
+fail() { echo "error $*"; exit 1; }
+list() { sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "$CONF/$1"; }
+
+if [ "${1:-}" = --check ]; then
+	for mirror in $(list mirrors); do
+		if wget -q -T 10 -t 2 -O /dev/null "$mirror/dists/$SUITE/InRelease" 2>/dev/null; then
+			echo "$mirror"
+			exit 0
+		fi
+	done
+	exit 1
+fi
+
+[ "${1:-}" = --install ] && [ "$#" = 5 ] || fail "usage: zacos9-netinst --install TARGET MIRROR LOCALE KEYBOARD"
+target=$2 mirror=$3 locale=$4 keyboard=$5
+mountpoint -q "$target" || fail "Nothing is mounted at $target"
+
+medium=
+for dir in /run/live/medium /lib/live/mount/medium /cdrom; do
+	[ -d "$dir/zacos9" ] && { medium=$dir; break; }
+done
+[ -n "$medium" ] || fail "This installer disk doesn't carry the ZacOS 9 packages"
+
+# stdout is the installer's; the tools' own words go to stderr, and all of
+# them to a log that stays on the new disk.
+log=$target/var/log/zacos9-ja-install.log
+mkdir -p "$target/var/log"
+note() { echo "ZacOS 9 JA: $* ($(date))" >>"$log"; }
+progress() { echo "progress 3 $1 $2"; }
+
+unmount_all() {
+	for m in dev/pts dev proc sys/firmware/efi/efivars sys; do
+		umount "$target/$m" 2>/dev/null || true
+	done
+	rm -f "$target/usr/sbin/policy-rc.d"
+}
+trap unmount_all EXIT
+in_target() {
+	chroot "$target" env DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 \
+		PATH=/usr/sbin:/usr/bin:/sbin:/bin "$@"
+}
+
+# ---------- Debian's base system: 0-20 ----------
+label="Getting Debian's base system..."
+progress 0 "$label"
+note "debootstrap from $mirror"
+status=$target/.zacos9-status
+echo 1 >"$status"
+# A line for each package retrieved, unpacked and configured, some 700 of
+# them: near enough for a progress bar.
+{ debootstrap --components="$(echo "$COMPONENTS" | tr ' ' ,)" "$SUITE" "$target" "$mirror" 2>&1 &&
+	echo 0 >"$status"; } | {
+	n=0 shown=0
+	while IFS= read -r line; do
+		printf '%s\n' "$line" >>"$log"
+		n=$((n + 1))
+		percent=$((n * 20 / 700))
+		[ "$percent" -le 19 ] || percent=19
+		if [ "$percent" != "$shown" ]; then
+			shown=$percent
+			progress "$percent" "$label"
+		fi
+	done
+}
+[ "$(cat "$status")" = 0 ] ||
+	fail "Debian's base system couldn't be downloaded. Check the internet connection and try again"
+rm -f "$status"
+
+# ---------- what the packages' own setup reads ----------
+progress 20 "Preparing..."
+mount --bind /dev "$target/dev"
+mount --bind /dev/pts "$target/dev/pts"
+mount -t proc proc "$target/proc"
+mount --bind /sys "$target/sys"
+mount --bind /sys/firmware/efi/efivars "$target/sys/firmware/efi/efivars" 2>/dev/null || true
+# No service starts in there while it is being installed.
+printf '#!/bin/sh\nexit 101\n' >"$target/usr/sbin/policy-rc.d"
+chmod 755 "$target/usr/sbin/policy-rc.d"
+cat /etc/resolv.conf >"$target/etc/resolv.conf" 2>/dev/null || true
+
+# The language first: the zacos9 package sets up Japanese for a system whose
+# LANG is Japanese when it is configured.
+printf 'LANG=%s\nLANGUAGE=%s\n' "$locale" "${locale%%.*}" >"$target/etc/default/locale"
+printf '%s UTF-8\n' "$locale" >"$target/etc/locale.gen"
+[ "$locale" = en_US.UTF-8 ] || echo "en_US.UTF-8 UTF-8" >>"$target/etc/locale.gen"
+cat >"$target/etc/default/keyboard" <<KEYBOARD
+XKBMODEL="pc105"
+XKBLAYOUT="$keyboard"
+XKBVARIANT=""
+XKBOPTIONS=""
+BACKSPACE="guess"
+KEYBOARD
+if [ -e /etc/localtime ]; then
+	cp -P /etc/localtime "$target/etc/localtime"
+	[ ! -f /etc/timezone ] || cp /etc/timezone "$target/etc/timezone"
+fi
+# The start-up screen, as the live system has it.
+for f in etc/plymouth/plymouthd.conf etc/initramfs-tools/conf.d/splash \
+	etc/systemd/system/zacos9-console-colors.service; do
+	[ -f "/$f" ] || continue
+	mkdir -p "$target/${f%/*}"
+	cp "/$f" "$target/$f"
+done
+# Wi-Fi networks joined in the live system.
+if [ -d /etc/NetworkManager/system-connections ]; then
+	mkdir -p "$target/etc/NetworkManager"
+	cp -a /etc/NetworkManager/system-connections "$target/etc/NetworkManager/"
+fi
+
+cat >"$target/etc/apt/sources.list" <<SOURCES
+deb $mirror $SUITE $COMPONENTS
+deb http://security.debian.org/debian-security $SUITE-security $COMPONENTS
+deb $mirror $SUITE-updates $COMPONENTS
+SOURCES
+# The medium's small repository of ZacOS 9 JA packages, for this install
+# only: updates come from Software Update.
+repo=var/lib/zacos9-ja
+mkdir -p "$target/$repo"
+cp "$medium"/zacos9/* "$target/$repo/"
+echo "deb [trusted=yes] file:/$repo ./" >"$target/etc/apt/sources.list.d/zacos9-ja-install.list"
+
+in_target apt-get -q -o Acquire::Retries=5 update >>"$log" 2>&1 ||
+	fail "Debian's list of software couldn't be downloaded. Check the internet connection and try again"
+
+# ---------- the packages: 22-100 ----------
+packages=$(list packages)
+# Debian's "standard" command-line tools (tasksel's task of that name).
+packages="$packages $(in_target apt-cache dumpavail 2>/dev/null |
+	awk '/^Package: /{ p = $2 } /^Priority: standard$/{ print p }' | sort -u)"
+case $locale in ja_*) packages="$packages task-japanese" ;; esac
+case $(uname -m):$(grep -m1 '^vendor_id' /proc/cpuinfo) in
+x86_64:*GenuineIntel*) microcode=intel-microcode ;;
+x86_64:*AuthenticAMD*) microcode=amd64-microcode ;;
+*) microcode= ;;
+esac
+# Firmware is on the medium. A virtual machine's devices need none.
+if ! systemd-detect-virt --quiet --vm; then
+	mkdir -p "$target/$repo/firmware"
+	for name in $(list firmware) $microcode; do
+		for f in "$medium/firmware/${name}"_*.deb; do
+			[ -f "$f" ] || continue
+			cp -L "$f" "$target/$repo/firmware/"
+			packages="$packages /$repo/firmware/${f##*/}"
+		done
+	done
+fi
+
+# The Broadcom Wi-Fi chips only broadcom-sta's wl driver supports (the same
+# list as iso-netinst/zacos9-ja-late.sh, which says which they are).
+broadcom=
+for dev in /sys/bus/pci/devices/*; do
+	[ "$(cat "$dev/vendor" 2>/dev/null)" = 0x14e4 ] || continue
+	case "$(cat "$dev/device" 2>/dev/null)" in
+	0x4311|0x4312|0x4313|0x4315|0x4328|0x4329|0x432a|0x432b|0x432c|0x432d|0x4331|0x4353|0x4357|0x4358|0x4359|0x4365|0x43a0|0x43b1)
+		broadcom=yes ;;
+	esac
+done
+
+# apt-get with its own progress (APT::Status-Fd): downloading takes the
+# range FROM..MIDDLE, installing MIDDLE..TO.
+apt_install() {
+	from=$1 middle=$2 to=$3
+	shift 3
+	echo 1 >"$status"
+	{ {
+		in_target apt-get -y -q -o APT::Status-Fd=3 -o Acquire::Retries=5 \
+			-o Dpkg::Use-Pty=0 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+			install "$@" 3>&1 >>"$log" 2>&1 </dev/null && echo 0 >"$status"
+	} || true; } | {
+		shown=
+		while IFS=: read -r kind _ percent _; do
+			percent=${percent%%.*}
+			case $percent in '' | *[!0-9]*) continue ;; esac
+			case $kind in
+			dlstatus)
+				now=$((from + percent * (middle - from) / 100))
+				label="Downloading software..."
+				;;
+			pmstatus)
+				now=$((middle + percent * (to - middle) / 100))
+				label="Installing software..."
+				;;
+			*) continue ;;
+			esac
+			if [ "$now $label" != "$shown" ]; then
+				shown="$now $label"
+				progress "$now" "$label"
+			fi
+		done
+	}
+	result=$(cat "$status")
+	rm -f "$status"
+	return "$result"
+}
+
+note "installing the software"
+progress 22 "Downloading software..."
+# shellcheck disable=SC2086 # a list of package names
+if ! apt_install 22 60 98 $packages; then
+	# A download that broke off, mostly: what arrived is kept, so once more.
+	note "the installation stopped; trying again"
+	in_target dpkg --configure -a >>"$log" 2>&1 || true
+	# shellcheck disable=SC2086
+	apt_install 22 60 98 $packages ||
+		fail "The software couldn't be installed. Check the internet connection and try again"
+fi
+in_target dpkg-query -W -f='${Status}' zacos9 2>/dev/null | grep -q "ok installed" ||
+	fail "ZacOS 9 couldn't be installed on the disk"
+if [ -n "$broadcom" ]; then
+	note "Broadcom Wi-Fi found; installing broadcom-sta-dkms"
+	apt_install 98 98 99 linux-headers-amd64 broadcom-sta-dkms ||
+		note "broadcom-sta-dkms could not be installed"
+fi
+
+# ---------- the end, as iso-netinst/zacos9-ja-late.sh does it ----------
+progress 99 "Finishing the software..."
+in_target /usr/libexec/zacos9/zacos9-quiet-services --installing >>"$log" 2>&1 ||
+	note "the unused services could not be turned off"
+if [ -f "$target/etc/systemd/system/zacos9-console-colors.service" ]; then
+	in_target systemctl enable zacos9-console-colors.service >>"$log" 2>&1 || true
+fi
+mkdir -p "$target/var/lib/zacos9"
+touch "$target/var/lib/zacos9/offer-tamper"
+rm -f "$target/etc/apt/sources.list.d/zacos9-ja-install.list"
+rm -rf "${target:?}/$repo"
+in_target apt-get clean >>"$log" 2>&1 || true
+in_target apt-get -q update >>"$log" 2>&1 || true
+note "done"
+progress 100 "Finishing the software..."

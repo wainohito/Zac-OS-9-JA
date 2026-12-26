@@ -1,12 +1,16 @@
 #include "installer.h"
+#include "i18n.h"
 #include "process.h"
 #include "power.h"
+
+#include <libintl.h>
 
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusMetaType>
 #include <QElapsedTimer>
+#include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
@@ -36,6 +40,8 @@ static constexpr uint32_t FACE = GRAY(0xD); /* standard Platinum panel face */
 static constexpr int LINE_H = 14;           /* body text line height */
 /* Select: the disks, then the map of the chosen one, its words beside it. */
 static constexpr int MAP_TOP = 172, MAP_W = 190, RX = MARGIN + MAP_W + 16;
+/* Welcome, installing from the network: the keyboard's choices. */
+static constexpr int KEYBOARD_TOP = 268;
 
 /* A button wide enough for its label in the current language; longer
  * translations must not be cut off. */
@@ -73,6 +79,7 @@ static void startHelper(QProcess *p, const QStringList &args) {
 /* ---- construction -------------------------------------------------------- */
 
 InstallerWindow::InstallerWindow(const QString &locale) {
+	m_netInstall = QFileInfo::exists(qEnvironmentVariable("ZACOS9_NETINST_DIR", "/etc/zacos9-netinst"));
 	setWindowTitle(tr9("ZacOS 9 Installer"));
 	setFixedSize(W, H);
 	if (locale.isEmpty()) {
@@ -83,10 +90,27 @@ InstallerWindow::InstallerWindow(const QString &locale) {
 	}
 }
 
+/* The locales ZacOS 9 itself is translated into (ZacOS 9 JA): English, and
+ * one for each catalog installed - its own region (fr_CA), else the
+ * language's usual one. Debian's whole list has over 300, nearly all of
+ * which would show an English desktop. */
+static QStringList translatedLocales() {
+	QStringList out = { "en_US" };
+	const char *dir = bindtextdomain("zacos9", nullptr);
+	const QString root = QString::fromLocal8Bit(dir ? dir : "/usr/share/locale");
+	for (const QString &name : QDir(root).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+		if (QFileInfo::exists(root + "/" + name + "/LC_MESSAGES/zacos9.mo")) {
+			out << (name.contains('_') ? name : QLocale(name).name());
+		}
+	}
+	return out;
+}
+
 void InstallerWindow::showLanguage() {
 	m_screen = Screen::Language;
 	m_localeCodes.clear();
 	QStringList names;
+	const QStringList translated = translatedLocales();
 	QFile supported("/usr/share/i18n/SUPPORTED");
 	if (supported.open(QIODevice::ReadOnly)) {
 		for (const QByteArray &line : supported.readAll().split('\n')) {
@@ -95,6 +119,9 @@ void InstallerWindow::showLanguage() {
 				continue;
 			}
 			const QString code = QString::fromLatin1(f[0]);
+			if (!translated.contains(code.section('.', 0, 0))) {
+				continue;
+			}
 			const QLocale l(code.section('.', 0, 0));
 			if (l.language() == QLocale::C) {
 				continue;
@@ -118,12 +145,6 @@ void InstallerWindow::showLanguage() {
 		sorted << names[i];
 	}
 	m_localeCodes = codes;
-	m_languageList.frame = QRect(MARGIN, 64, W - 2 * MARGIN, 10 * PL_LIST_ROW_H + 2);
-	std::vector<int> flags;
-	for (const QString &code : m_localeCodes) {
-		flags.push_back(pl_flag_for_locale(code.toUtf8().constData()));
-	}
-	m_languageList.setItems(sorted, {}, -1, flags);
 	/* The current system language, else English: a first screen that is
 	 * readable to whoever downloaded the image. */
 	QString current = qEnvironmentVariable("LANG");
@@ -148,12 +169,20 @@ void InstallerWindow::showLanguage() {
 			row = i;
 		}
 	}
-	if (row < 0) {
-		row = 0;
+	/* ZacOS 9 JA: that one first, chosen; the rest by name below it. */
+	if (row > 0) {
+		m_localeCodes.move(row, 0);
+		sorted.move(row, 0);
 	}
-	m_languageList.select(row, false);
-	m_languageList.ensureVisible(row);
-	m_locale = m_localeCodes.value(row);
+	m_languageList.frame = QRect(MARGIN, 64, W - 2 * MARGIN, 10 * PL_LIST_ROW_H + 2);
+	std::vector<int> flags;
+	for (const QString &code : m_localeCodes) {
+		flags.push_back(pl_flag_for_locale(code.toUtf8().constData()));
+	}
+	m_languageList.setItems(sorted, {}, -1, flags);
+	m_languageList.select(0, false);
+	m_languageList.ensureVisible(0);
+	m_locale = m_localeCodes.value(0);
 	m_languageList.picked = [this](int) {
 		m_languageError.clear();
 		update();
@@ -201,16 +230,89 @@ void InstallerWindow::chooseLanguage() {
 	qApp->quit();
 }
 
+/* The keyboard this system uses now: the Keyboard control panel's first
+ * layout, else Debian's (compositor/src/kblayout.c reads them so too). */
+static QString currentKeyboard() {
+	char list[512];
+	if (pl_setting("keyboard-layouts", list, sizeof(list)) && *list) {
+		return QString::fromUtf8(list).section(',', 0, 0);
+	}
+	QFile f(qEnvironmentVariable("ZACOS9_KEYBOARD_DEFAULTS", "/etc/default/keyboard"));
+	if (f.open(QIODevice::ReadOnly)) {
+		for (const QByteArray &line : f.readAll().split('\n')) {
+			if (line.startsWith("XKBLAYOUT=")) {
+				return QString::fromLatin1(line.mid(10)).remove('"').trimmed().section(',', 0, 0);
+			}
+		}
+	}
+	return QStringLiteral("us");
+}
+
 void InstallerWindow::showWelcome() {
 	m_screen = Screen::Welcome;
+	if (m_netInstall && m_keyboardCodes.isEmpty()) {
+		m_keyboardCodes = QStringList{ "jp", "us" };
+		m_keyboard.add(tr9("Japanese (JIS)"), QPoint(MARGIN + 12, KEYBOARD_TOP + 10));
+		m_keyboard.add(tr9("U.S."), QPoint(MARGIN + 12, KEYBOARD_TOP + 30));
+		m_keyboard.selected = currentKeyboard().startsWith("us") ? 1 : 0;
+		/* At once, so the disk's name is typed with it; zacos9-install gives
+		 * it to the new system. */
+		m_keyboard.changed = [this](int i) {
+			pl_setting_set("keyboard-layouts", m_keyboardCodes[i].toUtf8().constData());
+		};
+	}
+	const int tcpipW = buttonWidth(tr9("TCP/IP\u2026"));
+	m_tcpip = PanelButton(tr9("TCP/IP\u2026"), QRect(MARGIN, BTN_Y, tcpipW, BTN_H));
 	const int continueW = buttonWidth(tr9("Continue"));
 	m_continue = PanelButton(tr9("Continue"),
 		QRect(BTN_R - continueW, BTN_Y, continueW, BTN_H), true);
 	update();
 }
 
+/* Welcome's Continue: straight on, or, installing from the network, only
+ * once a Debian mirror answers (zacos9-netinst --check). */
+void InstallerWindow::leaveWelcome() {
+	if (!m_netInstall) {
+		showSelect();
+		return;
+	}
+	if (m_netCheck) {
+		return;
+	}
+	m_netError.clear();
+	m_continue.enabled = false;
+	m_netCheck = new QProcess(this);
+	const auto finish = [this](bool online) {
+		m_netCheck->deleteLater();
+		m_netCheck = nullptr;
+		m_continue.enabled = true;
+		if (m_screen != Screen::Welcome) {
+			return;
+		}
+		if (online) {
+			showSelect();
+			return;
+		}
+		m_netError = tr9("This computer isn't on the internet. Connect a network cable, or join a Wi-Fi network "
+			"in TCP/IP, then click Continue again.");
+		update();
+	};
+	connect(m_netCheck, &QProcess::finished, this, [finish](int code, QProcess::ExitStatus how) {
+		finish(how == QProcess::NormalExit && code == 0);
+	});
+	connect(m_netCheck, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError e) {
+		if (e == QProcess::FailedToStart) {
+			finish(false);
+		}
+	});
+	m_netCheck->start(qEnvironmentVariable("ZACOS9_NETINST_HELPER", "/usr/libexec/zacos9/zacos9-netinst"),
+		{ "--check" });
+	update();
+}
+
 void InstallerWindow::showSelect() {
 	m_screen = Screen::Select;
+	m_selectShown.start();
 	/* Frame first: setItems() sizes each row's text to the frame width. */
 	m_diskList.frame = QRect(MARGIN, 52, W - 2 * MARGIN, 5 * PL_LIST_ROW_H + 2);
 	m_uefi = QFileInfo::exists(qEnvironmentVariable("ZACOS9_FIRMWARE_EFI", "/sys/firmware/efi"));
@@ -505,7 +607,10 @@ void InstallerWindow::showInstalling(const QStringList &args, bool updating) {
 	m_updating = updating;
 	m_progress = 0.0;
 	m_step = 0;
+	m_percent = -1;
 	m_failed = false;
+	const int againW = buttonWidth(tr9("Try Again"));
+	m_again = PanelButton(tr9("Try Again"), QRect(BTN_R - againW, BTN_Y, againW, BTN_H), true);
 	m_status = tr9("Preparing...");
 	update();
 
@@ -529,14 +634,23 @@ void InstallerWindow::showInstalling(const QStringList &args, bool updating) {
 				const int sp = line.indexOf(' ', 5);
 				m_step = line.mid(5, sp > 5 ? sp - 5 : -1).toInt();
 				m_status = sp > 0 ? line.mid(sp + 1) : QString();
-				m_progress = std::max(0.0, (m_step - 1) / 6.0);
+				m_percent = -1;
+				/* From the network nearly all of the time goes in step 3. */
+				static constexpr double NET[] = { 0, 0, 0.01, 0.02, 0.93, 0.96, 0.99 };
+				m_progress = m_netInstall && !m_updating && m_step >= 0 && m_step <= 6
+					? NET[m_step] : std::max(0.0, (m_step - 1) / 6.0);
+			} else if (line.startsWith("progress 3 ")) {
+				/* "progress 3 PERCENT Label...", from zacos9-netinst */
+				m_percent = std::clamp(line.section(' ', 2, 2).toInt(), 0, 100);
+				m_status = line.section(' ', 3);
+				m_progress = 0.02 + 0.91 * m_percent / 100.0;
 			} else if (line == "done") {
 				m_progress = 1.0;
 				update();
 				showDone();
 				return;
 			} else if (line.startsWith("error ")) {
-				m_status = tr9("Error: %1").arg(line.mid(6));
+				m_status = tr9("Error: %1").arg(QString::fromUtf8(zacos9_label(line.mid(6).toUtf8().constData())));
 				m_failed = true;
 				m_lastOutput.clear();
 			} else if (!line.isEmpty()) {
@@ -558,8 +672,12 @@ void InstallerWindow::showInstalling(const QStringList &args, bool updating) {
 				update();
 			}
 		});
-	startHelper(m_installProcess, m_locale.isEmpty() ? args :
-		QStringList{ "--locale", m_locale } + args);
+	QStringList all = args;
+	if (m_netInstall && !updating) {
+		all = QStringList{ "--keyboard", m_keyboardCodes.value(m_keyboard.selected, "jp") } + all;
+	}
+	startHelper(m_installProcess, m_locale.isEmpty() ? all :
+		QStringList{ "--locale", m_locale } + all);
 }
 
 void InstallerWindow::showDone() {
@@ -630,7 +748,9 @@ void InstallerWindow::enumerateDisks() {
 		}
 		const bool part = type == "part" && kv.value("FSTYPE") == "ext4";
 		if (name.isEmpty() || (type != "disk" && !part) ||
-				(!live.isEmpty() && (name == live || kv.value("PKNAME") == live))) continue;
+				(!live.isEmpty() && (name == live || kv.value("PKNAME") == live)) ||
+				/* Floppy drives and compressed memory, which are "disks" too. */
+				name.startsWith("fd") || name.startsWith("zram")) continue;
 		DiskEntry d;
 		d.device = "/dev/" + name;
 		d.size   = kv.value("SIZE");
@@ -730,6 +850,19 @@ void InstallerWindow::paintWelcome(pl_canvas *c) {
 			"(Windows, say). Either way, back up any files you want to keep first."),
 		MARGIN, 148, W - 2 * MARGIN);
 
+	if (m_netInstall) {
+		panelText(c, tr9("Keyboard:"), MARGIN, KEYBOARD_TOP);
+		m_keyboard.paint(c);
+		if (m_netCheck) {
+			panelText(c, tr9("Checking the internet connection\u2026"), MARGIN, KEYBOARD_TOP + 70);
+		} else if (!m_netError.isEmpty()) {
+			bodyText(c, m_netError, MARGIN, KEYBOARD_TOP + 70, W - 2 * MARGIN);
+		} else {
+			bodyText(c, tr9("ZacOS 9 is downloaded from the internet while it installs (about 1 GB), "
+				"so keep this computer connected."), MARGIN, KEYBOARD_TOP + 70, W - 2 * MARGIN);
+		}
+		m_tcpip.paint(c);
+	}
 	m_continue.paint(c);
 }
 
@@ -795,10 +928,20 @@ void InstallerWindow::paintInstalling(pl_canvas *c) {
 
 	paintLogo(c, W / 2, 118, 48);
 
+	if (m_failed) {
+		/* Whole, over the lines it needs; the bar has nothing more to say. */
+		bodyText(c, m_status, MARGIN, 162, W - 2 * MARGIN);
+		m_again.paint(c);
+		return;
+	}
 	panelText(c, m_status, MARGIN, 162);
 
 	pl_progress_paint(c, MARGIN, 182, W - 2 * MARGIN, m_progress,
 		pl_accent_current());
+	if (m_netInstall && !m_updating) {
+		bodyText(c, tr9("This takes a while: over 1,000 packages are downloaded and installed. "
+			"How long depends on the internet connection."), MARGIN, 224, W - 2 * MARGIN);
+	}
 }
 
 void InstallerWindow::paintDone(pl_canvas *c) {
@@ -853,7 +996,17 @@ void InstallerWindow::mousePressEvent(QMouseEvent *e) {
 		break;
 	case Screen::Welcome:
 		m_continue.press(pos);
+		if (m_netInstall) {
+			m_keyboard.press(pos);
+			m_tcpip.press(pos);
+		}
 		update();
+		break;
+	case Screen::Installing:
+		if (m_failed) {
+			m_again.press(pos);
+			update();
+		}
 		break;
 	case Screen::Select:
 		if (m_map.press(pos)) {
@@ -915,15 +1068,30 @@ void InstallerWindow::mouseReleaseEvent(QMouseEvent *e) {
 		}
 		break;
 	case Screen::Welcome:
-		if (m_continue.release(pos)) {
+		if (m_continue.release(pos) && m_continue.enabled) {
+			leaveWelcome();
+		}
+		if (m_netInstall) {
+			m_keyboard.release(pos);
+			if (m_tcpip.release(pos)) {
+				QProcess::startDetached("zacos9-tcpip", {});
+			}
+			update();
+		}
+		break;
+	case Screen::Installing:
+		if (m_failed && m_again.release(pos)) {
 			showSelect();
 		}
+		update();
 		break;
 	case Screen::Select:
 		if (const DiskEntry *d = selectedDisk()) {
 			const bool has = !d->zacosPart.isEmpty();
 			const bool erase = has && m_erase.release(pos);
-			if (m_install.release(pos) && m_install.enabled) {
+			/* Install is where Continue was: a double click there must not go
+			 * on to erase a disk nobody has read the name of yet. */
+			if (m_install.release(pos) && m_install.enabled && m_selectShown.elapsed() > 1000) {
 				if (has) {
 					showInstalling({ "--update", d->zacosPart }, true);
 				} else if (beside()) {
@@ -966,6 +1134,11 @@ void InstallerWindow::keyPressEvent(QKeyEvent *e) {
 		return;
 	}
 	if (m_screen == Screen::Welcome && (e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)) {
+		leaveWelcome();
+		return;
+	}
+	if (m_screen == Screen::Installing && m_failed &&
+			(e->key() == Qt::Key_Return || e->key() == Qt::Key_Enter)) {
 		showSelect();
 		return;
 	}

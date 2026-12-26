@@ -1,0 +1,34 @@
+# What zacos9-netinst installs on the new system, with what these recommend,
+# on top of Debian's base system and its "standard" tools: the same as
+# Debian's installer makes of zacos9-ja.preseed (pkgsel/include).
+linux-image-amd64
+initramfs-tools
+sudo
+locales
+console-setup
+keyboard-configuration
+network-manager
+wpasupplicant
+systemd-timesyncd
+ca-certificates
+
+# The boot loader, for UEFI (Secure Boot too) and BIOS.
+grub2-common
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+grub-pc-bin
+efibootmgr
+
+# ZacOS 9 JA, from the medium.
+zacos9
+zacos9-session
+zacos9-greeter
+whitegate
+olaireky
+
+# Two web browsers, in Japanese.
+firefox-esr
+firefox-esr-l10n-ja
+chromium
+chromium-l10n

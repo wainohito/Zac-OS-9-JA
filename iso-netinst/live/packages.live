@@ -1,0 +1,40 @@
+# The network install ISO's live system: just enough to start ZacOS 9 JA and
+# show its installer. What the installed system gets is in "packages".
+zacos9
+zacos9-session
+zacos9-greeter
+
+# Login: greetd logs the live user straight in.
+greetd
+seatd
+dbus-user-session
+sudo
+user-setup
+polkitd
+pkexec
+
+# Screen and keyboard
+libgl1-mesa-dri
+qt6-wayland
+plymouth
+locales
+console-setup
+keyboard-configuration
+
+# The network, Wi-Fi too; the clock right, or Debian's signatures look
+# out of date after a battery has run flat.
+network-manager
+wpasupplicant
+wireless-regdb
+ca-certificates
+wget
+systemd-timesyncd
+
+# zacos9-install and zacos9-netinst
+debootstrap
+debian-archive-keyring
+parted
+gdisk
+e2fsprogs
+dosfstools
+ntfs-3g

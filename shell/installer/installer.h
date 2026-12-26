@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QString>
 #include <QStringList>
@@ -63,10 +64,22 @@ private:
 	QString m_locale; /* e.g. it_IT.UTF-8, for the installed system */
 	QString m_languageError;
 
+	/* ZacOS 9 JA: started from the network install ISO, whose live system
+	 * only shows the installer (zacos9-netinst). Welcome then asks for the
+	 * keyboard and checks the internet connection before going on. */
+	bool m_netInstall = false;
+	PanelRadios m_keyboard;
+	QStringList m_keyboardCodes;
+	QProcess *m_netCheck = nullptr;
+	QString m_netError;
+	PanelButton m_tcpip;    /* TCP/IP…, when there is no connection */
+	int m_percent = -1;     /* step 3's own progress, or -1 */
+
 	/* Welcome screen */
 	PanelButton m_continue;
 
 	/* Select screen */
+	QElapsedTimer m_selectShown;
 	std::vector<DiskEntry> m_disks;
 	PanelList m_diskList;
 	PanelRadios m_where;      /* the whole disk, or next to what's on it */
@@ -96,6 +109,8 @@ private:
 	bool m_updating = false;
 	bool m_failed = false; /* updating an installed system, not installing */
 
+	PanelButton m_again; /* Try Again, after a failure */
+
 	/* Done screen */
 	PanelButton m_restart;
 
@@ -103,6 +118,7 @@ private:
 	void chooseLanguage();
 	void showWelcome();
 	void showSelect();
+	void leaveWelcome();
 	void showInstalling(const QStringList &args, bool updating);
 	void updateSelectButtons();
 	void readDrives();

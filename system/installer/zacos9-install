@@ -8,6 +8,12 @@
 #   zacos9-install --min-size PARTITION
 #   zacos9-install [--locale LOCALE] --update PARTITION
 #
+# --keyboard LAYOUT, after --locale: the installed system's keyboard (an XKB
+# layout such as jp). Only used when installing from the network.
+#
+# Started from ZacOS 9 JA's network install ISO (/etc/zacos9-netinst is there),
+# the new system isn't a copy of the live one: zacos9-netinst downloads it.
+#
 # LOCALE (e.g. it_IT.UTF-8) is the installed system's language: it is
 # written to /etc/default/locale and /etc/locale.conf and generated in
 # /etc/locale.gen. Without it the live system's language is kept.
@@ -43,6 +49,7 @@
 #
 # Must run as root (via pkexec). Progress is reported on stdout as:
 #   step N LABEL    — starting step N (of 6)
+#   progress 3 PERCENT LABEL — how far step 3 is, from the network only
 #   done            — installation complete
 #   error MESSAGE   — fatal error
 #
@@ -65,6 +72,20 @@ if [ "${1:-}" = --locale ]; then
 		{ echo "error No such language: \"$locale\"."; exit 1; }
 	shift 2
 fi
+
+keyboard=jp
+if [ "${1:-}" = --keyboard ]; then
+	[ "$#" -ge 3 ] || { echo 'error usage: zacos9-install --keyboard LAYOUT ...'; exit 1; }
+	keyboard=$2
+	case $keyboard in
+	*[!a-z0-9_-]* | '') echo "error No such keyboard: \"$keyboard\"."; exit 1 ;;
+	esac
+	shift 2
+fi
+
+# ZacOS 9 JA: from the network, or by copying the live system.
+netinst=$(dirname "$0")/zacos9-netinst
+if [ -d "${ZACOS9_NETINST_DIR:-/etc/zacos9-netinst}" ]; then from_network=true; else from_network=false; fi
 
 # Whole disks first, then partitions (sdaN, sdaNN, nvme0n1pN, mmcblk0pN).
 # No comments inside the pattern list: a "\" continuation would swallow them.
@@ -245,7 +266,8 @@ if [ "${1:-}" = --update ]; then
 	[ -n "$installed" ] || fail "There is no ZacOS 9 on that disk to update"
 	debs=
 	for dir in /run/live/medium/zacos9 /lib/live/mount/medium/zacos9 /cdrom/zacos9; do
-		for f in "$dir"/zacos9_*.deb "$dir"/zacos9-emulators_*.deb "$dir"/balena-etcher_*.deb; do
+		for f in "$dir"/zacos9_*.deb "$dir"/zacos9-session_*.deb "$dir"/zacos9-greeter_*.deb \
+			"$dir"/zacos9-emulators_*.deb "$dir"/balena-etcher_*.deb; do
 			[ -f "$f" ] && debs="$debs $f"
 		done
 		[ -n "$debs" ] && break
@@ -360,6 +382,16 @@ umount -R "$TARGET" 2>/dev/null || true
 rmdir "$TARGET" 2>/dev/null || true
 mkdir -p "$TARGET"
 [ -z "$(ls -A "$TARGET")" ] || fail "$TARGET isn't empty; restart and try again"
+
+# From the network: is it there, and is there room? Before anything changes.
+if $from_network; then
+	mirror=$("$netinst" --check) ||
+		fail "This computer isn't on the internet. Connect it (TCP/IP control panel) and try again"
+	if ! $beside; then
+		bytes=$(lsblk -bdn -o SIZE "$device" 2>/dev/null | head -1 | tr -d ' ')
+		[ "${bytes:-0}" -ge 16000000000 ] || fail "ZacOS 9 needs a disk of 16 GB or more"
+	fi
+fi
 
 # How this computer starts up decides the boot loader.
 if [ -d /sys/firmware/efi ]; then uefi=true; else uefi=false; fi
@@ -614,6 +646,10 @@ if [ -n "$efi_part" ]; then
 	mount "$efi_part" "$TARGET/boot/efi"
 fi
 
+if $from_network; then
+	"$netinst" --install "$TARGET" "$mirror" "${locale:-ja_JP.UTF-8}" "$keyboard" ||
+		{ reported=1; exit 1; }
+else
 # If we are running from a live session the entire live root is at /;
 # rsync it to the target, skipping live-only and virtual paths.
 rsync -aX \
@@ -628,6 +664,7 @@ rsync -aX \
 	--exclude=/cdrom \
 	--exclude=/swapfile \
 	/ "$TARGET/" 2>/dev/null || true
+fi
 mkdir -p "$TARGET/proc" "$TARGET/sys" "$TARGET/dev" "$TARGET/run" \
          "$TARGET/tmp" "$TARGET/media" "$TARGET/mnt"
 
@@ -673,7 +710,7 @@ fi
 # GRUB's settings (normally from the grub-pc/grub-efi-amd64 packages): no
 # menu, and this boot's quiet white-console arguments minus the live ones.
 kargs=$(tr ' ' '\n' < /proc/cmdline | grep -vE \
-	'^(BOOT_IMAGE=|initrd=|boot=|components$|hostname=|username=|user-default-groups=|console=|findiso=|live-media)' |
+	'^(BOOT_IMAGE=|initrd=|boot=|components$|hostname=|username=|user-default-groups=|console=|findiso=|live-media|live-config|locales=|keyboard-layouts=|timezone=|noautologin$|nopersistence$)' |
 	tr '\n' ' ' | sed 's/ *$//')
 # GRUB's start-up picture: the logo on white, from the moment GRUB starts, in
 # the middle of the screen as the boot splash will then keep it. GRUB can only
