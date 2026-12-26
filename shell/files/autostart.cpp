@@ -146,6 +146,8 @@ QString disabledReason(const QString &path, const KeyFile &file, const QStringLi
 
 AutostartContext autostartDefaultContext() {
 	AutostartContext c;
+	c.settingUp = QFileInfo(QStringLiteral("/run/live")).isDir() ||
+		QFileInfo::exists(QStringLiteral("/var/lib/zacos9/setup-pending"));
 	c.userDir = QStandardPaths::writableLocation(QStandardPaths::ConfigLocation) + "/autostart";
 	QString xdg = qEnvironmentVariable("XDG_CONFIG_DIRS");
 	if (xdg.isEmpty()) {
@@ -425,8 +427,11 @@ bool autostartRunSession(const AutostartContext &context, QString *error) {
 		return true;
 	}
 	QStringList errors;
+	const bool settingUp = context.settingUp;
 	for (const AutostartEntry &entry : autostartEntries(context)) {
-		if (!entry.enabled) {
+		static const QStringList notices = { "zacos9-whatsnew.desktop", "zacos9-tamper-offer.desktop",
+			"whitegate-firstrun.desktop" };
+		if (!entry.enabled || (settingUp && notices.contains(entry.id))) {
 			continue;
 		}
 		GDesktopAppInfo *app = g_desktop_app_info_new_from_filename(

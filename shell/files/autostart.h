@@ -27,6 +27,10 @@ struct AutostartContext {
 	QStringList systemDirs;
 	QStringList desktops; /* XDG_CURRENT_DESKTOP components */
 	QString locale;       /* e.g. "fr_FR.UTF-8"; empty = process locale */
+	/* The installer (a live medium) or the Setup Assistant is open: news,
+	 * offers and first-run windows would cover it, and nobody has an account
+	 * yet to answer for. They come at that account's own first login. */
+	bool settingUp = false;
 };
 
 AutostartContext autostartDefaultContext();

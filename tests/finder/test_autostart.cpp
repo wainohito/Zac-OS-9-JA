@@ -208,5 +208,34 @@ int main(int argc, char **argv) {
 	check(launched.open(QIODevice::ReadOnly) &&
 		launched.readAll() == "argument with spaces\n", "session startup entries are not launched twice");
 
+	/* While the installer or the Setup Assistant is open, only the notices wait. */
+	const auto started = [&](bool settingUp, const char *session) {
+		QFile::remove(marker);
+		for (const QString id : { "zacos9-whatsnew", "zacos9-tamper-offer", "whitegate-firstrun", "zz-other" }) {
+			write(launchSystem, id + ".desktop", "[Desktop Entry]\nType=Application\nName=" + id +
+				"\nExec=\"" + bin + "\" " + id + "\n");
+		}
+		qputenv("XDG_SESSION_ID", session);
+		launchContext.settingUp = settingUp;
+		autostartRunSession(launchContext, &error);
+		QStringList got;
+		timer.restart();
+		while (got.size() < (settingUp ? 2 : 5) && timer.elapsed() < 3000) {
+			QThread::msleep(20);
+			QFile f(marker);
+			got = f.open(QIODevice::ReadOnly) ?
+				QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts) : QStringList();
+		}
+		QThread::msleep(300); /* one too many would come now */
+		QFile f(marker);
+		got = f.open(QIODevice::ReadOnly) ?
+			QString::fromUtf8(f.readAll()).split('\n', Qt::SkipEmptyParts) : QStringList();
+		got.sort();
+		return got;
+	};
+	check(started(true, "setting-up") == QStringList({ "argument with spaces", "zz-other" }),
+		"news and offers don't open over the installer or the Setup Assistant");
+	check(started(false, "set-up").size() == 5, "they open at a login after that");
+
 	return failures ? 1 : 0;
 }
