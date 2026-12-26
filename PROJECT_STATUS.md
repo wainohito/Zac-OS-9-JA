@@ -1,6 +1,6 @@
 # Project status
 
-Updated: 2026-12-15. Latest release: **1.18.69+ja2**
+Updated: 2026-12-27. Latest release: **1.18.79+ja1**
 ([releases](https://github.com/chromasystemprofessional/Zac-OS-9/releases),
 [ISO](https://sourceforge.net/projects/zac-os-9/files/)).
 
@@ -31,6 +31,9 @@ This page is what's true now and what's next. What changed and when is in
   debug-symbol packages; the `zacos9-emulators` package and its GPL source
   tarball are reproducible too. CI checks both weekly and on release tags
   ([Security hardening](docs/security.md)).
+- **BinHex archives expand in place**: double-clicking a `.hqx` file decodes
+  the Mac file named in its header, validates its CRCs and RLE stream, and
+  preserves its resource fork and Finder info in a hidden AppleDouble sidecar.
 - **Removable media is built**: data and audio CDs/DVDs, blank discs, PC and
   USB floppy drives, Iomega Zip/Jaz, generic and Mac disk images,
   single-data-track CUE/BIN images, one eject path, and VLC AutoPlay
@@ -209,6 +212,11 @@ collection offers to open it under the Media preference; Type 1 fonts
 become PFB and TrueType/OpenType resources become TTF/OTF. See
 [Font Case](docs/font-case.md).
 
+**Fonts**: Cloecoal Regular and Italic, an original Charcoal/Chicago-inspired
+UI typeface by Lucas Guimarães (G3Pix), are installed with the session and
+offered in Appearance ▸ Fonts and the Fonts folder; see
+[ZacOS 9 fonts](docs/reference/zacos9-fonts.md).
+
 **Themes**: the Appearance panel's Themes tab has **New Theme…** and **Edit
 Theme…**, and the built-in **Silver Coat Dark** alongside Silver Coat. The
 Theme Editor writes a user bundle and preset with window, menu, accent and
@@ -221,7 +229,11 @@ title-bar tile, button, frame edge, pop-up tab and menu skin as inherited,
 Platinum or a user image, with undo and redo. Editing an imported Mac OS 9
 theme makes a linked copy (`inherits=`) that reuses its artwork, so imports
 are never rewritten. Imported themes, presets and user themes share the same
-gallery ([Themes](docs/themes.md#theme-editor)). The Theme Installer also
+gallery ([Themes](docs/themes.md#theme-editor)). Imported Appearance themes'
+document and movable-modal frames and title bars are drawn from the theme's
+own `layo` layout (`chrome/layouts.txt`): exact frame margins and overhangs,
+transparent gaps, title-variable placards, tiled patterns and the layout's
+button/grow-box rectangles and hit-testing. The Theme Installer also
 copies the System Folder's sound sets into Sound Sets, resource forks
 included, and turns a Kaleidoscope scheme's own WindowShade sounds into a
 selectable set, so both appear in the Sound Sets list. Scheme title bars

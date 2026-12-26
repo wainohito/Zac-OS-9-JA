@@ -103,19 +103,24 @@ As in Mac OS 9, a disk's desktop icon shows the desktop pattern through
 alternate pixels while its folder window is open, and comes back whole when
 the window closes.
 
-Archives — `.zip`, `.7z`, `.sit` and the tar and compressed formats — show
-a zipped-page icon rather than a blank document, so they can be told apart
-at a glance.
+Archives — `.zip`, `.7z`, `.sit`, `.sea`, `.hqx` and the tar and compressed
+formats — show a zipped-page icon rather than a blank document, so they can be
+told apart at a glance.
 
-Double-click `.zip`, `.7z`, `.sit`, or supported tar archives to extract them beside the
-archive. A single top-level item keeps its name; multiple items go into a folder
-named after the archive. Existing items are never overwritten, and the archive
-is kept. 7z support uses `python3-libarchive-c`; StuffIt (`.sit`) support uses
-`unar` and `lsar` (installed with ZacOS 9) and preserves resource forks as hidden
-`._` AppleDouble sidecars without recursively expanding nested archives.
+Double-click `.zip`, `.7z`, `.sit`, `.sea`, `.hqx`, or supported tar archives
+to extract them beside the archive. A single top-level item keeps its name;
+multiple items go into a folder named after the archive. Existing items are
+never overwritten, and the archive is kept. Archives opened from a read-only
+disk such as a mounted CD or disk image expand onto the Desktop instead. 7z
+support uses `python3-libarchive-c`; StuffIt (`.sit`) and Mac self-extracting
+archives (`.sea`, including DiskDoubler) use `unar` and `lsar` (installed with
+ZacOS 9) and preserve resource forks as hidden `._` AppleDouble sidecars
+without recursively expanding nested archives. BinHex (`.hqx`) decodes to the
+Mac file named in its header, checks its CRCs, and keeps its resource fork and
+Finder info in a hidden AppleDouble sidecar.
 Classic Mac folder and file icons carried in those forks (a folder's `Icon\r`)
 appear in the Finder after extraction.
-Unsafe StuffIt paths, links, and special entries are rejected before extraction.
+Unsafe Mac archive paths, links, and special entries are rejected before extraction.
 Password-protected archives are reported as unsupported rather than prompting.
 
 ### USB disk initialization and erasing
@@ -235,10 +240,12 @@ The preview and every monitor use the same tiled image.
 Supported inputs include PNG, JPEG, BMP, GIF and TIFF; raw `.ppat`/`.pat`;
 classic Mac resource-fork files containing `ppat`, `PAT `, `PAT#`, `ppt#` or
 `PICT` resources; MacBinary `.bin`; BinHex `.hqx`; and AppleDouble `._` sidecars
-(keep the sidecar beside its original file). Standalone PICT pictures are also
-supported through ImageMagick. BinHex checksums and resource offsets are
-validated; unsupported packed pattern layouts or PICT drawing operations
-produce an import error rather than an incorrect pattern.
+(keep the sidecar beside its original file). Standalone PICT pictures are
+decoded natively by Picture Viewer, Finder previews and the Standard File
+preview; the wallpaper and pattern importer also accepts them. BinHex
+checksums and resource offsets are validated; unsupported packed pattern
+layouts or PICT drawing operations produce an import error rather than an
+incorrect pattern.
 
 Original files are not modified. Import errors appear in the Desktop tab
 (hover for full details) and session log. A removed selected tile falls back
@@ -260,11 +267,13 @@ are left behind. The sheet shows **Move scheduled**, **on ZacData** or
 scheduled.
 
 The data disk must use a Linux file system (ext4, btrfs, XFS or F2FS) and
-be mounted at start-up from `/etc/fstab`. If it is missing at start-up,
-the person's login is refused with a message rather than
-starting an empty home folder. See [Home folder on another
-disk](home-disk.md) for detaching, deleting an account, the helper's
-commands and what happens if the copy fails.
+be mounted at start-up from `/etc/fstab`. The home's own bind mount asks
+for `exec` and `suid`, so programs and file capabilities in the home work
+even if the data disk is mounted `noexec` or `nosuid` for its other
+folders. If the disk is missing at start-up, the person's login is refused
+with a message rather than starting an empty home folder. See [Home folder
+on another disk](home-disk.md) for detaching, deleting an account, the
+helper's commands and what happens if the copy fails.
 
 ## Desktop wallpaper
 

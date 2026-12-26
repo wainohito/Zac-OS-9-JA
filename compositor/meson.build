@@ -62,6 +62,7 @@ protocol_headers += custom_target('gtk_shell_c',
 # Pure frame-drawing code, shared with the unit tests.
 decor_lib = static_library('platinum-decor',
   'src/decor.c',
+  'src/window_layout.c',
   dependencies: [platinum_dep],
 )
 decor_dep = declare_dependency(
@@ -103,6 +104,7 @@ compositor_exe = executable('zacos9-wm',
   'src/startup.c',
   'src/prefs.c',
   'src/primarygpu.c',
+  'src/linearalloc.c',
   'src/logfilter.c',
   'src/idle.c',
   'src/lock.c',
@@ -151,6 +153,14 @@ test('decor-chrome',
   ),
   # Its title is measured in the bitmap letters (ui-text=bitmap).
   env: ['ZACOS9_UI_TEXT=bitmap'],
+)
+
+test('window-layout',
+  executable('test-window-layout',
+    '../tests/compositor/test_window_layout.c',
+    dependencies: [decor_dep],
+    build_by_default: false,
+  ),
 )
 
 test('function-keys',
@@ -202,6 +212,16 @@ test('primary-gpu',
   executable('test-primarygpu',
     '../tests/compositor/test_primarygpu.c', 'src/primarygpu.c',
     include_directories: include_directories('src'),
+    build_by_default: false,
+  ),
+)
+# The Vulkan multi-GPU fallback forces primary output buffers to LINEAR so the
+# other card's Vulkan renderer can sample them.
+test('linear-alloc',
+  executable('test-linearalloc',
+    '../tests/compositor/test_linearalloc.c', 'src/linearalloc.c',
+    include_directories: include_directories('src'),
+    dependencies: [wlroots, libdrm],
     build_by_default: false,
   ),
 )

@@ -33,6 +33,7 @@
 #include "vfs.h"
 #include "settings.h"
 #include "cueimage.h"
+#include "localvolumes.h"
 #include "tr.h"
 
 static constexpr int LABEL_MAX_INK = 400;   /* a whole name on one line (list view) */
@@ -181,6 +182,10 @@ static const Text &wrapped(const Item &item, Item::WrappedLabel &cache, int ink,
 	return *cache.text;
 }
 
+void Item::setIconLabelCell(int cellW) {
+	iconLabelInk = std::max(8, cellW - 2 * LABEL_PAD_X);
+}
+
 const Text &Item::labelText() {
 	return wrapped(*this, label, labelWrapInk(), true);
 }
@@ -208,6 +213,14 @@ const Text &Item::fullLabelText() {
 
 Text Item::renderName(int maxWidth) const {
 	return renderString(visibleName(), maxWidth);
+}
+
+bool Item::nameTruncated(int maxWidth) const {
+	Text whole = renderName(100000);
+	Text shown = renderName(maxWidth);
+	const QString full = whole.t && whole.t->utf8 ? QString::fromUtf8(whole.t->utf8) : QString();
+	const QString text = shown.t && shown.t->utf8 ? QString::fromUtf8(shown.t->utf8) : QString();
+	return !full.isEmpty() && text != full;
 }
 
 Text Item::renderString(const QString &s, int maxWidth) const {
@@ -254,8 +267,9 @@ const QString &Item::kindName() {
 		} else if (kind == PL_ICON_ROM_GAMEBOY) {
 			kindText = tr9("Game Boy game");
 		} else {
-			static QMimeDatabase db;
-			kindText = db.mimeTypeForFile(path).comment();
+			const QString mime = fileMimeType(path);
+			const QMimeType type = QMimeDatabase().mimeTypeForName(mime);
+			kindText = type.comment().isEmpty() ? mime : type.comment();
 		}
 	}
 	return kindText;
@@ -287,6 +301,10 @@ QString displayName(const QString &path) {
 	}
 	if (QDir(path) == QDir(trashFilesPath())) {
 		return "Trash";
+	}
+	const QString volume = localVolumeLabelForPath(path);
+	if (!volume.isEmpty()) {
+		return volume;
 	}
 	return QFileInfo(path).fileName();
 }
@@ -1206,7 +1224,7 @@ bool isArchiveMime(const QString &mime) {
 		"application/x-7z-compressed", "application/vnd.rar",
 		"application/x-rar-compressed", "application/x-tar",
 		"application/gzip", "application/x-gzip", "application/x-bzip2",
-		"application/x-xz", "application/x-stuffit", "application/x-sit",
+		"application/x-xz", "application/x-stuffit", "application/x-sit", "application/mac-binhex40",
 		"application/x-sitx", "application/x-compress", "application/x-lzip",
 		"application/zstd", "application/x-lz4", "application/x-zstd",
 	};

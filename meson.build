@@ -1,5 +1,5 @@
 project('zacos9', 'c',
-  version: '1.18.69+ja2',
+  version: '1.18.79+ja1',
   license: 'GPL-3.0-or-later',
   meson_version: '>=1.0.0',
   default_options: ['c_std=c11', 'cpp_std=c++17', 'warning_level=2', 'werror=false'],
@@ -107,6 +107,10 @@ test('claris-emailer-fork', find_program('python3'),
 test('classic-apps', find_program('python3'),
   args: [files('tests/tools/test_classic_apps.py'),
     meson.project_source_root()])
+
+# Workspace desktop entries declare all document types they can open.
+test('workspace-mimes', find_program('python3'),
+  args: [files('tests/tools/test_workspace_mimes.py'), meson.project_source_root()])
 
 # The AppleWorks LibreOffice interface settings merge without losing others.
 test('configure-profile', find_program('python3'),

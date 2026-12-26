@@ -146,7 +146,8 @@ Mac OS 9 のアピアランス・テーマや Kaleidoscope のスキームを、
 
 - **Sniffer**：大きさと位置を覚えている空間的なウインドウ、システムフォルダと
   アプリケーションのある Zacintosh HD、ラベル、情報を見る、検索、スプリングフォルダ。
-  `.zip`、`.7z`、StuffIt の `.sit` はダブルクリックで開けます。
+  `.zip`、`.7z`、StuffIt の `.sit`、自己解凍形式の `.sea`、BinHex の `.hqx` は
+  ダブルクリックで開けます。
 - **クラシック Mac のソフトウェア**：**Old Dog** が SheepShaver エミュレータで
   クラシック Mac OS を起動します。ROM と Mac OS のインストールディスクはご自身で
   用意してください。エミュレータは上流の ISO と `zacos9-emulators` パッケージに

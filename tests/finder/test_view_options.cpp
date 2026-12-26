@@ -52,6 +52,12 @@ static void drag(QWidget *w, QPoint from, QPoint to) {
 	mouse(w, QEvent::MouseButtonRelease, to);
 }
 
+static void hover(QWidget *w, QPoint p) {
+	QMouseEvent e(QEvent::MouseMove, p, w->mapToGlobal(p),
+		Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+	QApplication::sendEvent(w, &e);
+}
+
 static void write(const QString &path, int bytes) {
 	QFile f(path);
 	f.open(QIODevice::WriteOnly);
@@ -330,7 +336,7 @@ int main(int argc, char **argv) {
 	 * (ZacOS 9 JA; upstream keeps them on one line). */
 	const QString names = home.path() + "/Names";
 	QDir().mkpath(names);
-	const QString spaced = "Quarterly Report Final Version 2026.pdf";
+	const QString spaced = "Quarterly Report Final Version 2026.zq";
 	const QString unbroken = "averyveryverylongfilenamewithoutanyspaces.txt";
 	for (const QString &n : { QString("short"), spaced, unbroken, QString("zed") }) {
 		write(names + "/" + n, 1);
@@ -341,6 +347,10 @@ int main(int argc, char **argv) {
 	ViewOptions large = w->viewOptions();
 	large.icons = {};
 	w->setViewOptions(large);
+	const auto shownText = [](Item *item) {
+		return item && item->labelText().t && item->labelText().t->utf8
+			? QString::fromUtf8(item->labelText().t->utf8) : QString();
+	};
 	const auto inkPixels = [](const plat_text *t) {
 		int n = 0;
 		for (int i = 0; t && i < t->stride * t->height; i++) {
@@ -355,6 +365,25 @@ int main(int argc, char **argv) {
 				inkPixels(item->labelText().t) == inkPixels(whole.t),
 			"\"" + n + "\" wraps onto lines within the cell, every letter drawn");
 	}
+	check(!shownText(named(w, spaced)).contains(QStringLiteral("…")),
+		"a wrapped name is not shortened");
+	bool labelsApart = true;
+	for (auto &a : w->m_items) {
+		for (auto &b : w->m_items) {
+			if (a != b && w->itemRect(*a).intersects(w->itemRect(*b))) {
+				labelsApart = false;
+			}
+		}
+	}
+	check(labelsApart, "long icon labels stay inside their cells without overlapping");
+	const auto iconCentre = [&](Item *item) {
+		return w->toWindow(QPoint(item->pos.x() + PL_ICON_LARGE / 2,
+			item->pos.y() + PL_ICON_LARGE / 2));
+	};
+	hover(w, iconCentre(named(w, spaced)));
+	check(w->toolTip().isEmpty(), "a wrapped icon name is whole and needs no tooltip");
+	hover(w, iconCentre(named(w, "short")));
+	check(w->toolTip().isEmpty(), "a short icon name needs no tooltip");
 	check(named(w, "short")->label.lines == 1 &&
 			named(w, "short")->labelBoxHeight(named(w, "short")->label, 13) == 13,
 		"a short name keeps its one-line box");
@@ -388,6 +417,31 @@ int main(int argc, char **argv) {
 	check(sideApart && named(w, unbroken)->sideLabel.lines > 1,
 		"small icons' names wrap beside them, without overlapping");
 	check(!w->grab().isNull(), "wrapped names draw");
+	w->setViewMode(FolderWindow::ViewMode::Buttons);
+	for (const QString &n : { spaced, unbroken }) {
+		Item *item = named(w, n);
+		check(item && item->label.lines > 1 &&
+				item->labelText().inkWidth() <= w->buttonCell().width() - 4 &&
+				!shownText(item).contains(QStringLiteral("…")),
+			"button view wraps a long name within its button cell");
+	}
+	check(!w->grab().isNull(), "wrapped button names draw");
+	hover(w, w->toWindow(w->buttonRect(named(w, spaced)).center()));
+	check(w->toolTip().isEmpty(), "a wrapped button name needs no tooltip");
+	w->setViewMode(FolderWindow::ViewMode::List);
+	int spacedRow = -1;
+	for (size_t r = 0; r < w->m_rows.size(); ++r) {
+		if (w->m_rows[r].item == named(w, spaced)) {
+			spacedRow = static_cast<int>(r);
+		}
+	}
+	check(spacedRow >= 0, "the long name has a list row");
+	if (spacedRow >= 0) {
+		const FolderWindow::ListMetrics m = w->metrics();
+		hover(w, w->toWindow(QPoint(m.nameX + 4, spacedRow * m.rowH + m.rowH / 2)));
+		check(w->toolTip() == spaced,
+			"hovering a shortened list name shows the complete name");
+	}
 
 	w->close();
 	settle();

@@ -1,3 +1,191 @@
+zacos9 (1.18.79+ja1) trixie; urgency=medium
+
+  * 本家の ZacOS 9 1.18.79 を取り込む（1.18.70〜1.18.79）：PICT 形式の画像、
+    自己解凍形式の .sea と BinHex の .hqx の展開、Mac のディスクの名前の表示、
+    取り込んだテーマのウインドウの枠とメニューの描画、フォント Cloecoal、
+    HyperCard の XCMD、2 つの GPU があるコンピュータの画面、保存ダイアログの
+    修正など。Fcitx のキーの押しっぱなしの修正（1.18.69+ja2）は本家にも
+    入った。アイコンの長い名前は、これまでどおり折り返して全部を表示する。
+  * インストール用の ISO を、本家の ISO と同じ Mac 風のインストーラで
+    インストールできるようにする。ISO は小さなライブシステムで起動し、
+    インストーラを開く。ディスクを選ぶと、Debian をネットワークから、
+    ZacOS 9 JA を ISO から入れる（zacos9-netinst）。ディスクを変える前に
+    インターネットへの接続を確かめる。キーボード（JIS・US）を選べる。
+    アカウントは、再起動したあとの設定アシスタントで作る。Debian の
+    インストーラでのインストールも、起動メニュー（ロゴのときに Esc）に残す。
+  * インストーラ：進み具合の表示を訳し、失敗したときに「やり直す」で
+    ディスクの選択に戻れるようにする。ISO からのアップデートで、
+    zacos9-session と zacos9-greeter も入れる。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 27 Dec 2026 01:30:00 +0900
+
+zacos9 (1.18.79) trixie; urgency=medium
+
+  * ZacOS 9 1.18.79 fixes SheepShaver on Linux x86_64 and updates the
+    bundled
+    Classic emulators.
+    
+    With the PowerPC JIT enabled, SheepShaver no longer crashes during Mac
+    OS 8.1
+    boot on modern Intel and AMD x86_64 processors with illegal-instruction
+    cascades, FPU register corruption or segmentation faults. The bundled
+    build
+    uses portable x86_64 flags so one binary runs across Intel and AMD
+    machines.
+    
+    SheepShaver also keeps the Mac's low memory and Kernel Data in its own
+    BSS
+    segment, so it can boot with `vm.mmap_min_addr` restrictions and without
+    `CAP_SYS_RAWIO`, and it runs natively on Wayland instead of forcing
+    XWayland.
+    
+    The fixes are in the bundled `zacos9-emulators` package and in
+    `emulation/build-emulators.sh` for standalone builds; Basilisk II is
+    unchanged.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Sun, 20 Dec 2026 22:15:54 -0500
+
+zacos9 (1.18.78) trixie; urgency=medium
+
+  * ZacOS 9 1.18.78 adds native Macintosh PICT pictures, names Mac disk
+    images by their volumes, and updates HyperCard and workspace file
+    handling.
+    
+    Picture Viewer and the Sniffer now read Macintosh PICT files natively:
+    PICT version 1 and 2 pictures, indexed and direct-colour bitmaps,
+    PackBits and component-packed rows, file headers and resource-fork
+    PICTs. PICT files have Finder previews, open from the Sniffer and
+    Standard File previews, and can be dropped into Stash, Jigsaw and
+    custom icons.
+    
+    Mounted Mac disk images show their volume labels on the Desktop and as
+    Sniffer window titles, with classic HFS MacRoman names decoded properly
+    (including the ™ character). HFS volumes also mount with the MacRoman
+    codepage so filenames with Macintosh characters remain visible.
+    
+    The HyperCard XCMD helper now receives the handler's `it` value and the
+    stack's real card size, fixing People at Leisure's BarButton and
+    ColorizeHC's full-width overlays on 640x480 stacks such as National
+    Parks of America.
+    
+    The AppleWorks, Illustrator 9 and Photoshop 6 workspace installers
+    declare their document types, so File Translator and Open With can
+    offer those workspaces for office and graphics documents.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Fri, 18 Dec 2026 22:05:58 -0500
+
+zacos9 (1.18.77) trixie; urgency=medium
+
+  * ZacOS 9 1.18.77 updates HyperCard stacks, classic archives, and Network
+    Browser connections.
+    
+    ZacCard stacks can now run their real 68k XCMD and XFCN code in a
+    sandboxed
+    helper, covering the Mac Toolbox, QuickDraw/Color QuickDraw, dialogs,
+    lists,
+    events, resources, QuickTime movies and PCM audio. It also loads
+    resource forks
+    from a mounted HFS disk or CD image by reading the backing image
+    directly, so
+    classic HyperCard stacks and QuickTime media work from read-only discs.
+    
+    The Sniffer now expands Mac self-extracting `.sea` archives (StuffIt and
+    DiskDoubler), preserves their resource forks, and places extracted
+    items on
+    the Desktop when the archive is on a read-only disk.
+    
+    The Network Browser now connects to computers whose AFP service is
+    announced
+    over IPv6 only by using their bracketed IPv6 address (with the
+    interface for a
+    link-local address), instead of an IPv6-only `.local` host name that
+    the usual
+    resolver setup cannot look up.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Thu, 17 Dec 2026 23:18:13 -0500
+
+zacos9 (1.18.76) trixie; urgency=medium
+
+  * The Standard File Save dialog keeps Save available when the filename
+    field loses focus or a folder is entered, shows Open only for a
+    selected folder, and saves the named file with Enter from an empty file
+    list. Programs using the ZacOS file chooser portal, including
+    LibreOffice and Claws Mail, can save documents again.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Wed, 16 Dec 2026 19:05:31 -0500
+
+zacos9 (1.18.75) trixie; urgency=medium
+
+  * Imported Appearance themes now draw document and movable-modal frames
+    and title bars from their own layo layouts, including theme margins and
+    overhangs, transparent gaps, tiled patterns, title-variable placards
+    and the layout's buttons and grow box (Gizmo gets its wavy vine edge,
+    16 px title row/comb overhang, planter caps and blue corner resizer).
+    Adds the Cloecoal Regular and Italic UI typeface by Lucas Guimarães
+    (G3Pix) to Appearance > Fonts and the Fonts folder, with Portuguese
+    accents. Input methods now send a key's release to wherever its press
+    went and deactivate with a done, fixing stuck Fcitx 5 key repeat. Local
+    live installs reinstall the session, greeter and app packages together,
+    and the fractional-scale test no longer races the compositor's status
+    file.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Tue, 15 Dec 2026 14:19:48 -0500
+
+zacos9 (1.18.74) trixie; urgency=medium
+
+  * When GL cannot copy frames between an Intel and an NVIDIA card, zacos9-wm
+    now falls back to wlroots' Vulkan renderer with linear primary buffers,
+    which both Vulkan drivers can share, so both screens come up. If Vulkan
+    cannot start, the pixman fallback keeps the primary card's screens on.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 14 Dec 2026 18:08:08 -0500
+
+zacos9 (1.18.73) trixie; urgency=medium
+
+  * When GL cannot copy frames between an Intel and an NVIDIA card, zacos9-wm
+    falls back to the firmware's card order, then to wlroots' pixman software
+    renderer over DRM dumb buffers when a screen still fails its first frame.
+    Both monitors come up; normal GPU-accelerated sessions never take the
+    slower path.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 14 Dec 2026 16:59:04 -0500
+
+zacos9 (1.18.72) trixie; urgency=medium
+
+  * When render-gpu=largest or discrete picks a card whose buffers the other
+    card cannot import, every screen fails its first frame and the session
+    comes up with no outputs. zacos9-wm now restarts once in the firmware's
+    card order for that start, leaving the chosen setting and any
+    WLR_DRM_DEVICES set by the Mac graphics switch or the person alone.
+  * zacos9-gpu-report names each card's driver, PCI ids and boot-VGA flag,
+    each connector's status, enabled/DPMS state and modes, and the
+    compositor's own output layout.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 14 Dec 2026 15:23:57 -0500
+
+zacos9 (1.18.71) trixie; urgency=medium
+
+  * A home folder moved to a data disk keeps the normal home's exec and suid
+    permissions, so a standalone SheepShaver keeps cap_sys_rawio and Old Dog
+    starts again even when the data disk is mounted noexec or nosuid; an
+    existing moved home is repaired before the login window.
+  * Shortened icon names on the desktop, in folder and button views, and in
+    list view reveal the complete name while the pointer rests on them; a
+    name that isn't shortened shows no tooltip.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 14 Dec 2026 14:19:26 -0500
+
+zacos9 (1.18.70) trixie; urgency=medium
+
+  * Long icon names stay on one line and are shortened in the middle with an
+    ellipsis to fit their grid cell, so they no longer overlap their
+    neighbours; the rename box, Get Info and list view keep the full name.
+    Imported themes draw pull-down menus from the face their layout names
+    instead of a tiled menu-bar pattern, and gradient push buttons render
+    from the theme's own frame art.
+
+ -- adamjlawson-ctrl <adamjlawson@gmail.com>  Mon, 14 Dec 2026 11:53:40 -0500
+
 zacos9 (1.18.69+ja2) trixie; urgency=medium
 
   * 日本語入力（Fcitx 5）で、キーが押されたままの扱いになり、同じキーが
@@ -138,6 +326,7 @@ zacos9 (1.18.46+ja1) trixie; urgency=medium
     リリースと書く。
 
  -- wainohito <340108597+wainohito@users.noreply.github.com>  Sun, 06 Dec 2026 16:54:11 +0900
+
 zacos9 (1.18.69) trixie; urgency=medium
 
   * Editing a theme that carries a large imported font set no longer stops

@@ -4,6 +4,7 @@
 #include <gio/gio.h>
 
 #include "fileassoc.h"
+#include "pictimage.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -248,7 +249,20 @@ QString fileMimeType(const QString &path) {
 	if (!info.exists() || info.isDir()) {
 		return QString();
 	}
-	return mimeDb().mimeTypeForFile(info).name();
+	const QString mime = mimeDb().mimeTypeForFile(info).name();
+	/* Classic Mac self-extracting archives: DiskDoubler (.sea, APPL/DSEA)
+	 * and StuffIt .sea files have no shared-mime-info glob. */
+	if (mime == QLatin1String("application/octet-stream")
+			&& info.suffix().compare(QLatin1String("sea"), Qt::CaseInsensitive) == 0) {
+		return QStringLiteral("application/x-stuffit");
+	}
+	/* Macintosh PICT content wins over an ambiguous suffix (.PIC is also
+	 * used by Radiance HDR) and over an octet-stream or extensionless Mac
+	 * file. A .finf sidecar's 'PICT' type is recognized too. */
+	if (mime != QLatin1String("image/x-pict") && isPictFile(info.absoluteFilePath())) {
+		return QStringLiteral("image/x-pict");
+	}
+	return mime;
 }
 
 QString hiddenExtension(const QString &fileName) {

@@ -79,6 +79,15 @@ bool localVolumeEject(const LocalVolume &volume) {
 	return true;
 }
 bool localVolumePathShown(const QString &) { return false; }
+QString localVolumeLabelForPath(const QString &path) {
+	for (const LocalVolume &volume : fixtureVolumes) {
+		if (!volume.name.isEmpty() && volume.path.startsWith('/') &&
+				QDir::cleanPath(volume.path) == QDir::cleanPath(path)) {
+			return volume.name;
+		}
+	}
+	return {};
+}
 
 static void check(bool ok, const char *message) {
 	QTextStream(stdout) << (ok ? "ok    " : "FAIL  ") << message << "\n";
@@ -244,6 +253,7 @@ int main(int argc, char **argv) {
 		/* Archives are packages of files, not blank documents. */
 		const std::vector<uint32_t> *zip = documentIcon("application/zip", PL_ICON_LARGE);
 		const std::vector<uint32_t> *sit = documentIcon("application/x-stuffit", PL_ICON_LARGE);
+		const std::vector<uint32_t> *hqx = documentIcon("application/mac-binhex40", PL_ICON_LARGE);
 		Pixels page(PL_ICON_LARGE, PL_ICON_LARGE);
 		pl_icon_paint(&page.c, 0, 0, PL_ICON_DOCUMENT, PL_ICON_LARGE, false);
 		bool differs = false;
@@ -255,8 +265,9 @@ int main(int argc, char **argv) {
 				}
 			}
 		}
-		check(zip && sit && zip->size() == PL_ICON_LARGE * PL_ICON_LARGE && zip == sit &&
-				differs, "archives get their own zipped-page icon");
+		check(zip && sit && hqx && zip->size() == PL_ICON_LARGE * PL_ICON_LARGE &&
+				zip == sit && zip == hqx && differs,
+				"archives get their own zipped-page icon");
 	}
 	{
 		/* Mac OS 9 marks an open item's icon with black dots on alternate
@@ -499,6 +510,13 @@ int main(int argc, char **argv) {
 	usbVolume.device = "/dev/sdz1";
 	fixtureVolumes.push_back(std::move(usbVolume));
 	desktop.refreshLocalVolumes();
+	check(displayName(usbPath) == "USB Disk", "a mounted volume is named by its label");
+	FolderWindow *volumeWindow = FolderWindow::open(usbPath);
+	check(volumeWindow && volumeWindow->windowTitle() == "USB Disk",
+		"a Sniffer window for a mounted volume is titled with its label");
+	if (volumeWindow) {
+		volumeWindow->close();
+	}
 	desktop.selectByName(QString());
 	desktop.m_localVolumes.back()->selected = true;
 	QLocalSocket usbStateClient;
