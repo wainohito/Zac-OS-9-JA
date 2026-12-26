@@ -25,7 +25,7 @@ namespace {
  * Japanese and Arabic (as the Fonts folder lists them: fontMacFamilies). */
 const char *const SHIPPED[] = { "Nimbus Sans", "Nimbus Roman", "Nimbus Mono PS", "P052", "C059",
 	"Standard Symbols PS", "Z003", "Linux Libertine O", "DejaVu Sans", "DejaVu Sans Mono",
-	"Liberation Sans", "Liberation Serif", "Liberation Mono", "Comic Neue", "ZacOS 9 System",
+	"Liberation Sans", "Liberation Serif", "Liberation Mono", "Comic Neue", "EB Garamond", "ZacOS 9 System",
 	"ZacOS 9 Views", "Cloecoal", "Noto Sans CJK JP", "Noto Serif CJK JP", "Noto Sans Mono CJK JP", "VL Gothic", "Noto Sans Arabic" };
 
 QString systemRoot() {

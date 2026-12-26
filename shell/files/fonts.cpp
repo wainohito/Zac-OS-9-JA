@@ -131,6 +131,7 @@ const QStringList &fontMacFamilies() {
 		"Liberation Serif",    /* Times New Roman */
 		"Liberation Mono",     /* Courier New */
 		"Comic Neue",          /* Comic Sans MS */
+		"EB Garamond",         /* Apple Garamond */
 		"ZacOS 9 System",      /* ZacOS 9's own, as TrueType (tools/fonts/build_ttf.py) */
 		"ZacOS 9 Views",
 		"Cloecoal",            /* Charcoal/Chicago-inspired UI face, contributed */
