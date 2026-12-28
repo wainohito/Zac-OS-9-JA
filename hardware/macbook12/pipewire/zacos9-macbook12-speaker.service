@@ -1,0 +1,15 @@
+# The speakers of the 12-inch MacBooks: the equalizer (2015), and left and
+# right on all four of them. Not there on other computers.
+[Unit]
+Description=Sound of the 12-inch MacBook's speakers
+ConditionPathExists=/run/zacos9-macbook12/speaker.conf
+After=pipewire.service wireplumber.service
+BindsTo=pipewire.service
+
+[Service]
+ExecStart=/usr/bin/pipewire -c /run/zacos9-macbook12/speaker.conf
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=pipewire.service

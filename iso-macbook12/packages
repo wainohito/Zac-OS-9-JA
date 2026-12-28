@@ -1,0 +1,53 @@
+# The live USB for the 12-inch MacBooks: what the network install ISO puts on
+# a disk (iso-netinst/live/packages), with what these recommend.
+! Packages Priority standard
+task-japanese
+zacos9
+zacos9-session
+zacos9-greeter
+zacos9-macbook12
+whitegate
+olaireky
+firefox-esr
+firefox-esr-l10n-ja
+chromium
+chromium-l10n
+greetd
+seatd
+dbus-user-session
+sudo
+user-setup
+polkitd
+pkexec
+libgl1-mesa-dri
+qt6-wayland
+plymouth
+locales
+console-setup
+keyboard-configuration
+network-manager
+wpasupplicant
+wireless-regdb
+systemd-timesyncd
+ca-certificates
+foot
+
+# This computer's firmware only
+firmware-brcm80211
+firmware-intel-graphics
+intel-microcode
+
+# zacos9-install, and the installed system's boot loader
+parted
+gdisk
+rsync
+e2fsprogs
+dosfstools
+ntfs-3g
+os-prober
+grub2-common
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+grub-pc-bin
+efibootmgr

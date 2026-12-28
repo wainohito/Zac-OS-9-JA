@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=MacBook 12 Check
+Name[ja]=MacBook 12 の動作確認
+Comment=Which parts of this 12-inch MacBook work
+Comment[ja]=この MacBook 12 インチの各部が動いているかを調べます
+Exec=foot --hold macbook12-check
+Icon=utilities-system-monitor
+Categories=System;
+OnlyShowIn=ZacOS9;

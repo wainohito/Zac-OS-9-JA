@@ -1,0 +1,20 @@
+#!/bin/sh
+# The MacBook 12 live system: Japanese, and nothing heavy or in the way while
+# it runs from the USB memory. zacos9-install copies this system to the disk,
+# so what is for the live one only asks for boot=live.
+set -e
+printf 'ja_JP.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\n' >/etc/locale.gen
+locale-gen
+printf 'LANG=ja_JP.UTF-8\nLANGUAGE=ja_JP\n' >/etc/default/locale
+dpkg-reconfigure -f noninteractive zacos9
+for u in whitegated.service apt-daily.timer apt-daily-upgrade.timer man-db.timer; do
+	mkdir -p "/etc/systemd/system/$u.d"
+	printf '[Unit]\nConditionKernelCommandLine=!boot=live\n' >"/etc/systemd/system/$u.d/zz-zacos9-live.conf"
+done
+mkdir -p /etc/systemd/user/zacos9-update-check.timer.d
+printf '[Unit]\nConditionKernelCommandLine=!boot=live\n' >/etc/systemd/user/zacos9-update-check.timer.d/zz-zacos9-live.conf
+# As the other ISO: the first login asks about tamper detection.
+mkdir -p /var/lib/zacos9 && touch /var/lib/zacos9/offer-tamper
+/usr/libexec/zacos9/zacos9-quiet-services --installing || true
+rm -rf /usr/share/lintian /var/cache/apt/*.bin /var/cache/apt/archives/*.deb
+exit 0

@@ -1,0 +1,17 @@
+#!/bin/sh
+# The live user's desktop: no screen saver and no sleep by itself (the
+# installer runs for minutes; Sleep in the Special menu still works), and
+# without WhiteGate's introduction (it is off in the live system).
+. /usr/lib/live/config.sh
+component_was_executed zacos9-macbook12 && exit 0
+echo -n " zacos9-macbook12"
+home=/home/${LIVE_USERNAME:-user}
+if [ -d "$home" ]; then
+	mkdir -p "$home/.config/zacos9" "$home/.config/autostart"
+	printf 'screensaver-after=0\ndisplay-sleep=0\nsystem-sleep=0\n' >"$home/.config/zacos9/desktop.conf"
+	for a in whitegate-agent whitegate-firstrun zacos9-tamper-offer; do
+		printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$a" >"$home/.config/autostart/$a.desktop"
+	done
+	chown -R --reference="$home" "$home/.config"
+fi
+mkdir -p /var/lib/live/config && touch /var/lib/live/config/zacos9-macbook12

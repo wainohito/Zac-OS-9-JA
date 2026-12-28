@@ -1,0 +1,4 @@
+# zacos9-macbook12: PipeWire's profiles for the 12-inch MacBooks' built-in
+# audio (on the MacBook8,1 HDMI is a card of its own, left as it is)
+SUBSYSTEM=="sound", KERNEL=="card*", ATTRS{vendor}=="0x8086", ATTRS{device}=="0x9ca0", ATTR{[dmi/id]product_name}=="MacBook8,1", ENV{ACP_PROFILE_SET}="macbook81.conf"
+SUBSYSTEM=="sound", KERNEL=="card*", SUBSYSTEMS=="pci", ATTRS{vendor}=="0x8086", ATTR{[dmi/id]product_name}=="MacBook9,1|MacBook10,1", ENV{ACP_PROFILE_SET}="macbook-a1534.conf"

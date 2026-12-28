@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+	rm -rf /lib/modules/*/updates/macbook12
+	for k in /lib/modules/*; do depmod -a "${k##*/}" || true; done
+	[ -e /boot/grub/grub.cfg ] && update-grub >/dev/null 2>&1 || true
+fi

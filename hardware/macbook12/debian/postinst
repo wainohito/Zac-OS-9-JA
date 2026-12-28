@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+	[ -e /lib/modules/@KERNEL@/modules.builtin ] && depmod -a @KERNEL@ || true
+	dkms remove -m apple-bt-serdev -v @BT@ --all >/dev/null 2>&1 || true
+	dkms add -m apple-bt-serdev -v @BT@
+	for k in /lib/modules/*; do
+		k=${k##*/}
+		[ -e "/lib/modules/$k/build" ] || continue
+		dkms install -m apple-bt-serdev -v @BT@ -k "$k" || true
+		# the audio drivers for a kernel other than the package's
+		/etc/kernel/postinst.d/zacos9-macbook12 "$k" || true
+	done
+	systemctl enable zacos9-macbook12.service >/dev/null 2>&1 || true
+	systemctl --global enable zacos9-macbook12-speaker.service >/dev/null 2>&1 || true
+	[ -e /boot/grub/grub.cfg ] && update-grub >/dev/null 2>&1 || true
+fi
