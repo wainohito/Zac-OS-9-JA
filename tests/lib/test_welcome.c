@@ -44,14 +44,12 @@ int main(void) {
 	bool art = true;
 	for (int s = 1; s <= PL_WELCOME_MAX_SCALE; s++) {
 		art &= pl_boot_art(PL_ART_HAPPY_ZAC, s) && pl_boot_art(PL_ART_LOGO, s) &&
-			pl_boot_art(PL_ART_WORDMARK, s);
+			pl_boot_art(PL_ART_WORDMARK, s) && pl_boot_art(PL_ART_STATUS, s);
 	}
-	check(art, "the three pictures load at every scale");
+	check(art, "the four pictures load at every scale");
 	check(!pl_boot_art(PL_ART_LOGO, 0) && !pl_boot_art(PL_ART_LOGO, PL_WELCOME_MAX_SCALE + 1),
 		"there are no pictures outside those scales");
 
-	struct plat_text *status = text_render_font(PL_STARTUP_STATUS, 1000, PL_FONT_SYSTEM);
-	check(status && status->ink_r >= status->ink_l, "the status line renders");
 	for (int s = 1; s <= 3; s++) {
 		const int W = (PL_STARTUP_BOX_W + 4) * s, H = (PL_STARTUP_BOX_H + 4) * s;
 		uint32_t *px = malloc(sizeof(uint32_t) * W * H);
@@ -60,7 +58,7 @@ int main(void) {
 		}
 		struct pl_canvas c = { .px = px, .stride = W, .width = W, .height = H };
 		const int bx = 2 * s, by = 2 * s;
-		pl_startup_box_paint(&c, bx, by, s, status);
+		pl_startup_box_paint(&c, bx, by, s);
 		const int x1 = bx + PL_STARTUP_BOX_W * s - 1, y1 = by + PL_STARTUP_BOX_H * s - 1;
 		const int wx = bx + PL_STARTUP_WHITE_X * s, wy = by + PL_STARTUP_WHITE_Y * s;
 		const int wx1 = wx + PL_STARTUP_WHITE_W * s - 1, wy1 = wy + PL_STARTUP_WHITE_H * s - 1;
@@ -104,7 +102,7 @@ int main(void) {
 		int st_l = W, st_r = -1, st_t = H, st_b = -1;
 		for (int py = by + 185 * s; py < by + 206 * s; py++) {
 			for (int qx = bx + 20 * s; qx < x1 - 20 * s; qx++) {
-				if (px[py * W + qx] == C_BLACK) {
+				if ((px[py * W + qx] & 0xFF) < 0x80) { /* smooth: its darker half */
 					st_l = qx < st_l ? qx : st_l;
 					st_r = qx > st_r ? qx : st_r;
 					st_t = py < st_t ? py : st_t;
@@ -138,7 +136,6 @@ int main(void) {
 		}
 		free(px);
 	}
-	text_destroy(status);
 	if (fails) {
 		printf("%d failed\n", fails);
 		return 1;

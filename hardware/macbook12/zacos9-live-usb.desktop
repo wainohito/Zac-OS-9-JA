@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ZacOS 9 JA Live USB
+Comment=Check this 12-inch MacBook, play a sound, install
+Comment[ja]=MacBook 12 インチの動作確認、音の確認、インストール
+Exec=zacos9-live-usb
+Icon=drive-removable-media-usb
+NoDisplay=true
+OnlyShowIn=ZacOS9;

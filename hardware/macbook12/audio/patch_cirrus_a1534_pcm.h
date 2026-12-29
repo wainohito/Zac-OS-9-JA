@@ -308,7 +308,11 @@ static int cs_4208_playback_pcm_open(struct hda_pcm_stream *hinfo,
 		runtime->hw.rates = SNDRV_PCM_RATE_44100 | SNDRV_PCM_RATE_48000;
 		runtime->hw.rate_min = 44100;
 		runtime->hw.rate_max = 48000;
-		runtime->hw.channels_max = 2;
+		/* Four channels stay allowed, though the headphones play two:
+		 * PipeWire opens every profile once when it finds the card, and
+		 * with the headphones in at that moment it would drop the
+		 * speakers' for good. */
+		runtime->hw.channels_max = 4;
 		runtime->hw.formats = SNDRV_PCM_FMTBIT_S16_LE | SNDRV_PCM_FMTBIT_S32_LE;
 	} else {
 		hinfo->nid = 0x04;

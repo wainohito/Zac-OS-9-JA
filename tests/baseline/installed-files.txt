@@ -51,6 +51,7 @@
 {prefix}/bin/zacos9-photobooth
 {prefix}/bin/zacos9-picture
 {prefix}/bin/zacos9-plotter
+{prefix}/bin/zacos9-media-key
 {prefix}/bin/zacos9-polkit-agent
 {prefix}/bin/zacos9-printerpicker
 {prefix}/bin/zacos9-printqueue
@@ -313,6 +314,12 @@
 {prefix}/share/zacos9/boot/zacos-logo-4x.png
 {prefix}/share/zacos9/boot/zacos-logo-5x.png
 {prefix}/share/zacos9/boot/zacos-logo-6x.png
+{prefix}/share/zacos9/boot/zacos-status-1x.png
+{prefix}/share/zacos9/boot/zacos-status-2x.png
+{prefix}/share/zacos9/boot/zacos-status-3x.png
+{prefix}/share/zacos9/boot/zacos-status-4x.png
+{prefix}/share/zacos9/boot/zacos-status-5x.png
+{prefix}/share/zacos9/boot/zacos-status-6x.png
 {prefix}/share/zacos9/boot/zacos-wordmark-1x.png
 {prefix}/share/zacos9/boot/zacos-wordmark-2x.png
 {prefix}/share/zacos9/boot/zacos-wordmark-3x.png
@@ -458,6 +465,7 @@
 {prefix}/share/zacos9/whatsnew/1.18.69+ja1.txt
 {prefix}/share/zacos9/whatsnew/1.18.69+ja2.txt
 {prefix}/share/zacos9/whatsnew/1.18.79+ja1.txt
+{prefix}/share/zacos9/whatsnew/1.18.79+ja2.txt
 {prefix}/share/zacos9/whatsnew/1.18.46.txt
 {prefix}/share/zacos9/whatsnew/1.18.47.txt
 {prefix}/share/zacos9/whatsnew/1.18.48.txt

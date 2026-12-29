@@ -84,7 +84,8 @@ do_squash() {
 do_iso() {
 	say ISO
 	i=$work/iso t=$work/efi
-	sudo_ mkdir -p "$i/boot/grub" "$t" build/iso
+	mkdir -p build/iso
+	sudo_ mkdir -p "$i/boot/grub" "$t"
 	sudo_ cp -L "$work/chroot/vmlinuz" "$i/live/vmlinuz"
 	sudo_ cp -L "$work/chroot/initrd.img" "$i/live/initrd.img"
 	sudo_ chown -R "$(id -u):$(id -g)" "$i/boot" "$t"

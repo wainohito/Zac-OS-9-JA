@@ -19,6 +19,11 @@ install_data('zacos9-shutdown-items', install_dir: get_option('bindir'),
   install_mode: 'rwxr-xr-x')
 install_data('zacos9-web-sharing', install_dir: get_option('bindir'),
   install_mode: 'rwxr-xr-x')
+# The brightness, volume and playing keys (the compositor runs it).
+install_data('zacos9-media-key', install_dir: get_option('bindir'),
+  install_mode: 'rwxr-xr-x')
+test('media-key', find_program('sh'),
+  args: [files('../tests/session/test_media_key.sh'), files('zacos9-media-key')])
 # Starts Fcitx 5 only in a Japanese session (the login item's command).
 install_data('zacos9-fcitx-autostart', install_dir: get_option('bindir'),
   install_mode: 'rwxr-xr-x')

@@ -40,6 +40,7 @@ done
 put 644 $h/pipewire/macbook81.conf $acp/profile-sets/macbook81.conf
 put 644 $h/pipewire/macbook-a1534.conf $acp/profile-sets/macbook-a1534.conf
 put 644 $h/pipewire/macbook12-speaker.conf $acp/paths/macbook12-speaker.conf
+put 644 $h/pipewire/macbook12-headphones.conf $acp/paths/macbook12-headphones.conf
 put 644 $h/pipewire/macbook12-a1534-mic.conf $acp/paths/macbook12-a1534-mic.conf
 put 644 $h/pipewire/51-zacos9-macbook12.conf usr/share/wireplumber/wireplumber.conf.d/51-zacos9-macbook12.conf
 put 644 $h/pipewire/zacos9-macbook12-speaker.service usr/lib/systemd/user/zacos9-macbook12-speaker.service
@@ -51,6 +52,14 @@ put 755 $h/initramfs-hook usr/share/initramfs-tools/hooks/zacos9-macbook12
 put 755 $h/kernel-hook etc/kernel/postinst.d/zacos9-macbook12
 put 755 $h/kernel-hook etc/kernel/header_postinst.d/zacos9-macbook12
 put 755 $h/macbook12-check usr/bin/macbook12-check
+# The live USB's window (shell/liveusb), built with the desktop's own parts.
+b=${MB12_BUILD:-$PWD/build/meson-macbook12}
+[ -e "$b/build.ninja" ] || meson setup "$b" --prefix=/usr --buildtype=release >"$work/meson.log" 2>&1 ||
+	{ tail -n 20 "$work/meson.log"; exit 1; }
+ninja -C "$b" shell/liveusb/zacos9-live-usb >"$work/liveusb.log" 2>&1 || { tail -n 20 "$work/liveusb.log"; exit 1; }
+put 755 "$b/shell/liveusb/zacos9-live-usb" usr/bin/zacos9-live-usb
+strip "$p/usr/bin/zacos9-live-usb"
+put 644 $h/zacos9-live-usb.desktop usr/share/applications/zacos9-live-usb.desktop
 put 644 $h/zacos9-macbook12-check.desktop usr/share/applications/zacos9-macbook12-check.desktop
 put 644 $h/README.md usr/share/doc/zacos9-macbook12/README.md
 put 644 $h/grub.cfg etc/default/grub.d/zacos9-macbook12.cfg
@@ -70,7 +79,7 @@ Version: $version
 Architecture: amd64
 Maintainer: $(sed -n 's/^Maintainer: //p' debian/control)
 Installed-Size: $(du -sk --exclude=DEBIAN "$p" | cut -f1)
-Depends: zacos9-session, pipewire-audio, wireplumber, bluez, polkitd, firmware-brcm80211, alsa-utils, pciutils, usbutils, linux-headers-amd64, dkms, gcc, make, curl, python3, xz-utils, ca-certificates, initramfs-tools
+Depends: zacos9, zacos9-session, pulseaudio-utils, pipewire-bin, pipewire-audio, wireplumber, bluez, polkitd, firmware-brcm80211, alsa-utils, pciutils, usbutils, linux-headers-amd64, dkms, gcc, make, curl, python3, xz-utils, ca-certificates, initramfs-tools
 Conflicts: nextspace-j-macbook12, nextspace-j-apple-bt-dkms
 Section: x11
 Priority: optional

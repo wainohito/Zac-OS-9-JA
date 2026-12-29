@@ -13,7 +13,8 @@ foreach n : ['1', '2', '3', '4', '5', '6']
   happy_zac += boot_art_dir / ('happy-zac-' + n + 'x.png')
   boot_art += [boot_art_dir / ('happy-zac-' + n + 'x.png'),
     boot_art_dir / ('zacos-logo-' + n + 'x.png'),
-    boot_art_dir / ('zacos-wordmark-' + n + 'x.png')]
+    boot_art_dir / ('zacos-wordmark-' + n + 'x.png'),
+    boot_art_dir / ('zacos-status-' + n + 'x.png')]
 endforeach
 install_data('plymouth/zacos9.plymouth', 'plymouth/zacos9.script',
   'plymouth/progress-box.png', 'plymouth/progress-fill.png', happy_zac,

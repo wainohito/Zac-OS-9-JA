@@ -50,6 +50,7 @@ usr/bin/zacos9-pedigree
 usr/bin/zacos9-photobooth
 usr/bin/zacos9-picture
 usr/bin/zacos9-plotter
+usr/bin/zacos9-media-key
 usr/bin/zacos9-polkit-agent
 usr/bin/zacos9-printerpicker
 usr/bin/zacos9-printqueue
@@ -239,6 +240,12 @@ usr/share/zacos9/boot/zacos-logo-3x.png
 usr/share/zacos9/boot/zacos-logo-4x.png
 usr/share/zacos9/boot/zacos-logo-5x.png
 usr/share/zacos9/boot/zacos-logo-6x.png
+usr/share/zacos9/boot/zacos-status-1x.png
+usr/share/zacos9/boot/zacos-status-2x.png
+usr/share/zacos9/boot/zacos-status-3x.png
+usr/share/zacos9/boot/zacos-status-4x.png
+usr/share/zacos9/boot/zacos-status-5x.png
+usr/share/zacos9/boot/zacos-status-6x.png
 usr/share/zacos9/boot/zacos-wordmark-1x.png
 usr/share/zacos9/boot/zacos-wordmark-2x.png
 usr/share/zacos9/boot/zacos-wordmark-3x.png

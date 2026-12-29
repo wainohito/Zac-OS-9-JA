@@ -1,0 +1,88 @@
+#!/bin/sh
+# zacos9-media-key ACTION: what the keyboard's own keys for brightness, sound
+# and playing do. The compositor runs it (compositor/src/input.c).
+#
+#   brightness-up brightness-down   the built-in screen
+#   keyboard-up keyboard-down       the light behind the keys
+#   volume-up volume-down mute      the sound output in use
+#   play next previous              the player that is playing, else the first
+#
+# Sixteen steps from dark to bright and from silent to loud, as on a Mac. The
+# screen never goes fully dark. ZACOS9_SYSFS, ZACOS9_BUSCTL and ZACOS9_PACTL
+# are for tests.
+sysfs=${ZACOS9_SYSFS:-/sys}
+busctl=${ZACOS9_BUSCTL:-busctl}
+pactl=${ZACOS9_PACTL:-pactl}
+
+# light CLASS DEVICE UP|DOWN LOWEST, through logind: no root needed.
+light() {
+	dir=$sysfs/class/$1/$2
+	max=$(cat "$dir/max_brightness" 2>/dev/null) now=$(cat "$dir/brightness" 2>/dev/null)
+	[ "${max:-0}" -gt 0 ] && [ -n "$now" ] || return 0
+	step=$(((max + 8) / 16))
+	[ "$step" -ge 1 ] || step=1
+	if [ "$3" = up ]; then now=$((now + step)); else now=$((now - step)); fi
+	[ "$now" -le "$max" ] || now=$max
+	[ "$now" -ge "$4" ] || now=$4
+	"$busctl" call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+		org.freedesktop.login1.Session SetBrightness ssu "$1" "$2" "$now" >/dev/null
+}
+
+screen() {
+	# The graphics driver's own control before the firmware's.
+	for kind in raw platform firmware; do
+		for d in "$sysfs"/class/backlight/*; do
+			[ "$(cat "$d/type" 2>/dev/null)" = "$kind" ] || continue
+			light backlight "${d##*/}" "$1" 1
+			return
+		done
+	done
+}
+
+keys() {
+	for d in "$sysfs"/class/leds/*kbd_backlight*; do
+		[ -e "$d/brightness" ] || continue
+		light leds "${d##*/}" "$1" 0
+		return
+	done
+}
+
+volume() {
+	now=$(LC_ALL=C "$pactl" get-sink-volume @DEFAULT_SINK@ 2>/dev/null |
+		sed -n 's/^Volume:[^/]*\/ *\([0-9]*\)%.*/\1/p')
+	[ -n "$now" ] || return 0
+	if [ "$1" = up ]; then new=$((now + 6)); else new=$((now - 6)); fi
+	[ "$new" -ge 0 ] || new=0
+	# Louder than 100% stays the Sound panel's to choose.
+	[ "$new" -le 100 ] || { [ "$now" -gt 100 ] && new=$now || new=100; }
+	"$pactl" set-sink-volume @DEFAULT_SINK@ "$new%"
+	[ "$1" = down ] || "$pactl" set-sink-mute @DEFAULT_SINK@ 0
+}
+
+player() {
+	first=
+	for p in $("$busctl" --user --no-legend --acquired list 2>/dev/null |
+		awk '$1 ~ /^org\.mpris\.MediaPlayer2\./ { print $1 }'); do
+		first=${first:-$p}
+		case $("$busctl" --user get-property "$p" /org/mpris/MediaPlayer2 \
+			org.mpris.MediaPlayer2.Player PlaybackStatus 2>/dev/null) in
+		*Playing*) first=$p; break ;;
+		esac
+	done
+	[ -z "$first" ] || "$busctl" --user call "$first" /org/mpris/MediaPlayer2 \
+		org.mpris.MediaPlayer2.Player "$1" >/dev/null
+}
+
+case ${1:-} in
+brightness-up) screen up ;;
+brightness-down) screen down ;;
+keyboard-up) keys up ;;
+keyboard-down) keys down ;;
+volume-up) volume up ;;
+volume-down) volume down ;;
+mute) "$pactl" set-sink-mute @DEFAULT_SINK@ toggle ;;
+play) player PlayPause ;;
+next) player Next ;;
+previous) player Previous ;;
+*) echo "usage: zacos9-media-key ACTION" >&2; exit 64 ;;
+esac

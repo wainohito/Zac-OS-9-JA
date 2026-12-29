@@ -1,3 +1,20 @@
+zacos9 (1.18.79+ja2) trixie; urgency=medium
+
+  * キーボードの画面の明るさ、キーボードのライト、音量、消音、再生、前へ、
+    次へのキーを使えるようにする（zacos9-media-key）。これまでは、どの
+    キーも何もしなかった。画面をロックしているときも使える。
+  * 起動画面の「Starting up...」を、ビットマップの文字の拡大ではなく、
+    Cloecoal の滑らかな文字にする。2 倍表示などの画面では、起動画面を
+    画面本来の解像度で描く。
+  * ライブシステムのインストーラと、インストール後の設定アシスタントは、
+    デスクトップが表示されてから開く。
+  * 12 インチの MacBook（2015〜2017）用の zacos9-macbook12 と、Live ISO を
+    作れるようにする。
+    Live ISO では、インストーラの代わりに、各部の動作と音を確かめる画面
+    （ZacOS 9 JA Live USB）を開く。
+
+ -- wainohito <340108597+wainohito@users.noreply.github.com>  Tue, 29 Dec 2026 07:46:45 +0900
+
 zacos9 (1.18.79+ja1) trixie; urgency=medium
 
   * 本家の ZacOS 9 1.18.79 を取り込む（1.18.70〜1.18.79）：PICT 形式の画像、

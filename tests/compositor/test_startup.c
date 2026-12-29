@@ -48,6 +48,11 @@ static void write_solid_png(const char *path, int r, int g, int b) {
 	cairo_surface_destroy(surface);
 }
 
+static int done_calls;
+static void count_done(void) {
+	done_calls++;
+}
+
 static void add_output(struct plat_server *server, struct plat_output *output,
 		int width, int height, int x, int y, int scale) {
 	output->server = server;
@@ -199,15 +204,16 @@ int main(void) {
 
 	add_output(&server, &c, 1600, 1200, 1280, -100, 2);
 	dispatch_for(loop, 50);
-	centered_logo(buffer(&c, 800, 600, 1280, -100), 1);
+	centered_logo(buffer(&c, 1600, 1200, 1280, -100), 3);
 	startup_output_destroy(&b);
 	wl_list_remove(&b.link);
 	wlr_output_destroy(b.wlr_output);
 	assert(!b.startup_buffer);
 	dispatch_for(loop, 500);
 	centered_startup(buffer(&a, 1280, 800, 0, 0), 2);
-	centered_startup(buffer(&c, 800, 600, 1280, -100), 1);
-	puts("ok: hot-plug, hot-unplug and HiDPI keep each startup panel centered");
+	centered_startup(buffer(&c, 1600, 1200, 1280, -100), 3);
+	assert(c.startup_buffer->dst_width == 800 && c.startup_buffer->dst_height == 600);
+	puts("ok: hot-plug, hot-unplug and HiDPI keep each startup panel centered, in the screen's own pixels");
 
 	struct wlr_output_state resized;
 	wlr_output_state_init(&resized);
@@ -215,18 +221,23 @@ int main(void) {
 	assert(wlr_output_commit_state(c.wlr_output, &resized));
 	wlr_output_state_finish(&resized);
 	dispatch_for(loop, 50);
-	centered_startup(buffer(&c, 1024, 768, 1280, -100), 2);
+	centered_startup(buffer(&c, 2048, 1536, 1280, -100), 4);
 	wlr_scene_node_destroy(&a.startup_buffer->node);
 	assert(!a.startup_buffer);
 	dispatch_for(loop, 50);
 	centered_startup(buffer(&a, 1280, 800, 0, 0), 2);
 	puts("ok: mode changes and scene-node destruction refresh buffers safely");
 
+	startup_when_done(count_done);
+	assert(done_calls == 0);
 	startup_surface_mapped("zacos9-menubar");
 	startup_surface_mapped("zacos9-desktop");
 	dispatch_for(loop, 2100);
+	assert(done_calls == 1);
+	startup_when_done(count_done);
+	assert(done_calls == 2);
 	assert(!startup_active() && !a.startup_buffer && !c.startup_buffer);
-	puts("ok: startup completes and removes every output's overlay");
+	puts("ok: startup completes and removes every output's overlay; what waited for it runs once");
 
 	/* A custom pattern is a PNG in the cache, not a lib/patterns.c tile. */
 	write_solid_png(patternPath, 255, 0, 0);

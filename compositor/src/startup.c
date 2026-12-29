@@ -34,7 +34,6 @@
 #include "server.h"
 #include "settings.h"
 #include "startup.h"
-#include "text.h"
 #include "welcome.h"
 #include "widgets.h"
 
@@ -62,7 +61,7 @@ static struct {
 	off_t parade_size;
 	int pattern;
 	cairo_surface_t *background; /* chosen pattern/wallpaper PNG, or none */
-	struct plat_text *status;
+	void (*done)(void); /* waits for the desktop */
 } st;
 
 static long now_ms(void) {
@@ -291,18 +290,52 @@ static void draw_logo(struct wlr_scene_buffer *buffer, int w, int h) {
 	wlr_buffer_drop(&buf->base);
 }
 
-static void draw(struct wlr_scene_buffer *buffer, int w, int h, double fraction) {
+/* The desktop behind the panel, lw x lh as the Finder draws it, enlarged to
+ * the screen's own pixels. */
+static void draw_desktop(struct pl_canvas *c, int lw, int lh) {
+	struct pl_canvas d = *c;
+	uint32_t *px = NULL;
+	if (lw != c->width || lh != c->height) {
+		px = malloc(sizeof(uint32_t) * lw * lh);
+		if (px) {
+			d = (struct pl_canvas){ .px = px, .stride = lw, .width = lw, .height = lh };
+		}
+	}
+	if (st.background) {
+		draw_background(&d, d.width, d.height);
+	} else {
+		pl_pattern_fill(&d, st.pattern, 0, 0, d.width - 1, d.height - 1);
+	}
+	if (!px) {
+		return;
+	}
+	int last = -1;
+	for (int y = 0; y < c->height; y++) {
+		uint32_t *row = c->px + (size_t)y * c->stride;
+		const int from = (int)((long)y * lh / c->height);
+		if (from == last) {
+			memcpy(row, row - c->stride, sizeof(uint32_t) * c->width);
+			continue;
+		}
+		last = from;
+		for (int x = 0; x < c->width; x++) {
+			row[x] = px[(size_t)from * lw + (long)x * lw / c->width];
+		}
+	}
+	free(px);
+}
+
+/* w x h: the screen's own pixels, as the boot splash has them, so a screen
+ * at 2x shows the pictures sharp and in the same place; lw x lh: its size in
+ * the desktop. */
+static void draw(struct wlr_scene_buffer *buffer, int w, int h, int lw, int lh, double fraction) {
 	struct plat_pixbuf *buf = pixbuf_create(w, h);
 	struct pl_canvas c = { .px = buf->data, .stride = w, .width = w, .height = h };
-	if (st.background) {
-		draw_background(&c, w, h);
-	} else {
-		pl_pattern_fill(&c, st.pattern, 0, 0, w - 1, h - 1);
-	}
+	draw_desktop(&c, lw, lh);
 	int bx, by;
 	const int s = pl_welcome_scale(w, h);
 	pl_startup_box_origin(w, h, &bx, &by);
-	pl_startup_box_paint(&c, bx, by, s, st.status);
+	pl_startup_box_paint(&c, bx, by, s);
 	pl_startup_bar_paint(&c, bx, by, s, fraction);
 
 	/* Live from the boot's record, or one more at each step of the march. */
@@ -329,8 +362,12 @@ static void finish(void) {
 		cairo_surface_destroy(st.background);
 		st.background = NULL;
 	}
-	text_destroy(st.status);
 	st.active = false;
+	if (st.done) {
+		void (*done)(void) = st.done;
+		st.done = NULL;
+		done();
+	}
 }
 
 void startup_output_frame(struct plat_output *output, bool visible) {
@@ -383,11 +420,14 @@ static int tick(void *data) {
 		}
 		struct wlr_scene_buffer *buffer = output->startup_buffer;
 		wlr_scene_node_set_position(&buffer->node, box.x, box.y);
+		const float scale = output->wlr_output->scale > 0 ? output->wlr_output->scale : 1;
+		const int w = (int)(box.width * scale + 0.5f), h = (int)(box.height * scale + 0.5f);
 		if (welcome) {
-			draw(buffer, box.width, box.height, progress(t));
+			draw(buffer, w, h, box.width, box.height, progress(t));
 		} else {
-			draw_logo(buffer, box.width, box.height);
+			draw_logo(buffer, w, h);
 		}
+		wlr_scene_buffer_set_dest_size(buffer, box.width, box.height);
 		wlr_output_schedule_frame(output->wlr_output);
 	}
 	wl_event_source_timer_update(st.timer, TICK_MS);
@@ -415,7 +455,6 @@ void startup_begin(struct plat_server *server) {
 	st.pattern = chosen_pattern();
 	st.background = NULL;
 	load_startup_background();
-	st.status = text_render_font(PL_STARTUP_STATUS, 1000, PL_FONT_SYSTEM);
 	st.timer = wl_event_loop_add_timer(wl_display_get_event_loop(server->display), tick, NULL);
 	wl_event_source_timer_update(st.timer, 1);
 }
@@ -428,6 +467,14 @@ void startup_surface_mapped(const char *layer_namespace) {
 		st.menubar = true;
 	} else if (strcmp(layer_namespace, "zacos9-desktop") == 0) {
 		st.desktop = true;
+	}
+}
+
+void startup_when_done(void (*fn)(void)) {
+	if (st.active) {
+		st.done = fn;
+	} else {
+		fn();
 	}
 }
 

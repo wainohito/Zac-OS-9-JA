@@ -3,7 +3,6 @@
 
 #include "draw.h"
 #include "icons.h"
-#include "text.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -47,8 +46,10 @@ extern "C" {
 #define PL_STARTUP_WORDMARK_H 44
 #define PL_STARTUP_WORDMARK_Y 104
 /* "Starting up..." and the bar below the white box, from the panel's top-left. */
+#define PL_STARTUP_STATUS_W 120 /* the line's picture (assets/boot/make-status.py) */
+#define PL_STARTUP_STATUS_H 20
+#define PL_STARTUP_STATUS_Y 188
 #define PL_STARTUP_STATUS_BASELINE 202
-#define PL_STARTUP_STATUS "Starting up..."
 #define PL_STARTUP_BAR_X 84
 #define PL_STARTUP_BAR_Y 212
 #define PL_STARTUP_BAR_W 104
@@ -61,7 +62,7 @@ int pl_welcome_scale(int w, int h);
 /* The pictures (assets/boot), at PL_WELCOME_MAX_SCALE sizes, ARGB with
  * straight alpha; NULL if missing. Loaded once from $ZACOS9_BOOT_ART, the
  * installed /usr/share/zacos9/boot or the source tree. */
-enum pl_boot_art { PL_ART_HAPPY_ZAC, PL_ART_LOGO, PL_ART_WORDMARK };
+enum pl_boot_art { PL_ART_HAPPY_ZAC, PL_ART_LOGO, PL_ART_WORDMARK, PL_ART_STATUS };
 const uint32_t *pl_boot_art(enum pl_boot_art art, int scale);
 
 /* Happy Zac's top-left, centred on a w x h display; and Happy Zac itself on
@@ -75,8 +76,7 @@ void pl_startup_box_origin(int w, int h, int *x, int *y);
 /* The panel, white box, dog, wordmark, status line and empty bar, at
  * `scale`, its corner at (bx, by). The bar fills with
  * pl_startup_bar_paint. */
-void pl_startup_box_paint(struct pl_canvas *c, int bx, int by, int scale,
-	const struct plat_text *status);
+void pl_startup_box_paint(struct pl_canvas *c, int bx, int by, int scale);
 /* The bar's dark part, `fraction` (0 to 1) of its inside. */
 void pl_startup_bar_paint(struct pl_canvas *c, int bx, int by, int scale,
 	double fraction);

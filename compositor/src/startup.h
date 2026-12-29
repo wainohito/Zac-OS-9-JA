@@ -11,6 +11,8 @@ void startup_begin(struct plat_server *server);
 /* A layer surface mapped; the menu bar and desktop end the startup. */
 void startup_surface_mapped(const char *layer_namespace);
 bool startup_active(void);
+/* Calls fn once the desktop is there: now, if no startup screen is up. */
+void startup_when_done(void (*fn)(void));
 /* Only this output's startup artwork is visible during its frame commit. */
 void startup_output_frame(struct plat_output *output, bool visible);
 void startup_output_destroy(struct plat_output *output);

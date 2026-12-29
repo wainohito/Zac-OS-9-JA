@@ -120,6 +120,7 @@ install_data(
   'whatsnew/1.18.69+ja1.txt',
   'whatsnew/1.18.69+ja2.txt',
   'whatsnew/1.18.79+ja1.txt',
+  'whatsnew/1.18.79+ja2.txt',
   'whatsnew/1.18.46.txt',
   'whatsnew/1.18.47.txt',
   'whatsnew/1.18.48.txt',

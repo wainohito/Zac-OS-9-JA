@@ -212,6 +212,36 @@ static bool handle_vt_switch(struct plat_server *server, xkb_keysym_t sym) {
 	return true;
 }
 
+/* The keyboard's own keys for brightness, sound and playing, which work the
+ * same whatever is in front (session/zacos9-media-key does it). With ⌘,
+ * Option or Control held they go to the program. */
+static bool handle_media_key(uint32_t mods, xkb_keysym_t sym) {
+	static const struct { xkb_keysym_t sym; const char *action; } keys[] = {
+		{ XKB_KEY_XF86MonBrightnessUp, "brightness-up" },
+		{ XKB_KEY_XF86MonBrightnessDown, "brightness-down" },
+		{ XKB_KEY_XF86KbdBrightnessUp, "keyboard-up" },
+		{ XKB_KEY_XF86KbdBrightnessDown, "keyboard-down" },
+		{ XKB_KEY_XF86AudioRaiseVolume, "volume-up" },
+		{ XKB_KEY_XF86AudioLowerVolume, "volume-down" },
+		{ XKB_KEY_XF86AudioMute, "mute" },
+		{ XKB_KEY_XF86AudioPlay, "play" },
+		{ XKB_KEY_XF86AudioNext, "next" },
+		{ XKB_KEY_XF86AudioPrev, "previous" },
+	};
+	if (mods & (WLR_MODIFIER_LOGO | WLR_MODIFIER_ALT | WLR_MODIFIER_CTRL)) {
+		return false;
+	}
+	for (size_t i = 0; i < sizeof(keys) / sizeof(keys[0]); i++) {
+		if (keys[i].sym == sym) {
+			char command[64];
+			snprintf(command, sizeof(command), "exec zacos9-media-key %s", keys[i].action);
+			spawn(command);
+			return true;
+		}
+	}
+	return false;
+}
+
 /* ⌘Q, ⌘H and ⌘M: quit, hide and collapse the program in front. The
  * Sniffer keeps those keys for its own File menu (⌘H Search Internet,
  * ⌘M Make Alias) and cannot be quit, as the Mac's Finder couldn't. */
@@ -254,7 +284,7 @@ static bool handle_keybinding(struct plat_server *server, uint32_t mods,
 		wl_display_terminate(server->display);
 		return true;
 	}
-	if (handle_vt_switch(server, sym)) {
+	if (handle_vt_switch(server, sym) || handle_media_key(mods, sym)) {
 		return true;
 	}
 	/* ⌘-Tab and ⇧⌘-Tab switch programs (Mac OS 9: alphabetically). */
@@ -337,9 +367,10 @@ void input_deliver_key(struct plat_keyboard *kb, uint32_t evdev_keycode,
 		for (int i = 0; i < nsyms && !handled && server->seat->drag && !lock_active(server); i++) {
 			handled = syms[i] == XKB_KEY_space && platinum_shell_drag_spring(server->seat->drag);
 		}
-		/* Locked, no shortcuts but for a text console. */
+		/* Locked, no shortcuts but for a text console, brightness and sound. */
 		for (int i = 0; i < nsyms && !handled; i++) {
-			handled = lock_active(server) ? handle_vt_switch(server, syms[i]) :
+			handled = lock_active(server) ?
+				handle_vt_switch(server, syms[i]) || handle_media_key(mods, syms[i]) :
 				handle_keybinding(server, mods, syms[i]);
 		}
 	}

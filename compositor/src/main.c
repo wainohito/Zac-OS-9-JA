@@ -267,6 +267,21 @@ void render_pixman_restart(void) {
 	restart_self("multi-GPU frame copy failed; restarting with the pixman software renderer");
 }
 
+/* On a live medium, the installer; on a freshly installed system
+ * (zacos9-install leaves the flag), the Setup Assistant. Once the desktop is
+ * up, and not behind the login window (session/zacos9-greeter), as nobody
+ * yet. A live system to try ZacOS on says in /run/zacos9/live-first, a shell
+ * script, what to open instead (iso-macbook12). */
+static void open_first_program(void) {
+	struct stat st_live;
+	if (stat("/run/live", &st_live) == 0 && S_ISDIR(st_live.st_mode)) {
+		spawn(access("/run/zacos9/live-first", R_OK) == 0 ? "exec sh /run/zacos9/live-first" :
+			"exec zacos9-installer");
+	} else if (access("/var/lib/zacos9/setup-pending", F_OK) == 0) {
+		spawn("exec zacos9-setup");
+	}
+}
+
 int main(int argc, char *argv[]) {
 	main_argv = argv;
 	enum wlr_log_importance log_level = WLR_ERROR;
@@ -503,16 +518,8 @@ int main(int argc, char *argv[]) {
 	if (server.session || getenv("ZACOS9_INHIBIT")) {
 		spawn_component("ZACOS9_INHIBIT", "zacos9-inhibit", "");
 	}
-	/* On a live medium, open the installer automatically; on a freshly
-	 * installed system (zacos9-install leaves the flag), the Setup Assistant.
-	 * Not behind the login window (session/zacos9-greeter), as nobody yet. */
 	if (!getenv("ZACOS9_LOGIN_WINDOW")) {
-		struct stat st_live;
-		if (stat("/run/live", &st_live) == 0 && S_ISDIR(st_live.st_mode)) {
-			spawn("exec zacos9-installer");
-		} else if (access("/var/lib/zacos9/setup-pending", F_OK) == 0) {
-			spawn("exec zacos9-setup");
-		}
+		startup_when_done(open_first_program);
 	}
 	if (startup_cmd) {
 		spawn(startup_cmd);

@@ -12,6 +12,13 @@ if [ -d "$home" ]; then
 	for a in whitegate-agent whitegate-firstrun zacos9-tamper-offer; do
 		printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$a" >"$home/.config/autostart/$a.desktop"
 	done
+	# A desktop to try first: this window (shell/liveusb) opens instead of the
+	# installer (compositor/src/main.c), which it has a button for.
+	mkdir -p "$home/Desktop" /run/zacos9
+	ln -sfn /usr/share/applications/zacos9-live-usb.desktop "$home/Desktop/ZacOS 9 JA Live USB"
+	echo "exec zacos9-live-usb" >/run/zacos9/live-first
+	chown --reference="$home" "$home/Desktop"
+	chown -h --reference="$home" "$home/Desktop/ZacOS 9 JA Live USB"
 	chown -R --reference="$home" "$home/.config"
 fi
 mkdir -p /var/lib/live/config && touch /var/lib/live/config/zacos9-macbook12

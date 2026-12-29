@@ -79,6 +79,7 @@ const uint32_t *pl_boot_art(enum pl_boot_art art, int scale) {
 		[PL_ART_HAPPY_ZAC] = { "happy-zac", PL_WELCOME_ICON, PL_WELCOME_ICON },
 		[PL_ART_LOGO] = { "zacos-logo", PL_STARTUP_DOG, PL_STARTUP_DOG },
 		[PL_ART_WORDMARK] = { "zacos-wordmark", PL_STARTUP_WORDMARK_W, PL_STARTUP_WORDMARK_H },
+		[PL_ART_STATUS] = { "zacos-status", PL_STARTUP_STATUS_W, PL_STARTUP_STATUS_H },
 	};
 	static uint32_t *cache[sizeof(arts) / sizeof(arts[0])][PL_WELCOME_MAX_SCALE + 1];
 	static bool tried[sizeof(arts) / sizeof(arts[0])][PL_WELCOME_MAX_SCALE + 1];
@@ -137,27 +138,7 @@ void pl_startup_box_origin(int w, int h, int *x, int *y) {
 	*y = (h - PL_WELCOME_SCREEN_H * s) / 2 + PL_STARTUP_BOX_Y * s;
 }
 
-/* The 1-bit status line, each of its pixels a scale x scale square. */
-static void text_scaled(struct pl_canvas *c, const struct plat_text *t, int ink_x, int baseline_y,
-		int scale, uint32_t color) {
-	if (t->ink_l < 0) {
-		return;
-	}
-	for (int my = 0; my < t->height; my++) {
-		for (int mx = t->ink_l; mx <= t->ink_r; mx++) {
-			/* Half-covered or more: an outline title's soft edge would
-			 * otherwise come out as solid squares. */
-			if (t->mask[my * t->stride + mx] >= 128) {
-				const int x = ink_x + (mx - t->ink_l) * scale;
-				const int y = baseline_y + (my - t->baseline) * scale;
-				pl_fill(c, x, y, x + scale - 1, y + scale - 1, color);
-			}
-		}
-	}
-}
-
-void pl_startup_box_paint(struct pl_canvas *c, int bx, int by, int scale,
-		const struct plat_text *status) {
+void pl_startup_box_paint(struct pl_canvas *c, int bx, int by, int scale) {
 	const bool was_raw = c->raw;
 	c->raw = true; /* the startup panel is light even in a dark program theme */
 	const int s = scale;
@@ -181,10 +162,11 @@ void pl_startup_box_paint(struct pl_canvas *c, int bx, int by, int scale,
 			wy + PL_STARTUP_WORDMARK_Y * s, wordmark, PL_STARTUP_WORDMARK_W * s,
 			PL_STARTUP_WORDMARK_H * s, false);
 	}
+	const uint32_t *status = pl_boot_art(PL_ART_STATUS, s);
 	if (status) {
-		const int tw = (status->ink_r - status->ink_l + 1) * s;
-		text_scaled(c, status, bx + PL_STARTUP_BOX_W * s / 2 - tw / 2,
-			by + PL_STARTUP_STATUS_BASELINE * s, s, C_BLACK);
+		pl_image_blend(c, bx + (PL_STARTUP_BOX_W - PL_STARTUP_STATUS_W) / 2 * s,
+			by + PL_STARTUP_STATUS_Y * s, status, PL_STARTUP_STATUS_W * s,
+			PL_STARTUP_STATUS_H * s, false);
 	}
 
 	const int barx = bx + PL_STARTUP_BAR_X * s, bary = by + PL_STARTUP_BAR_Y * s;

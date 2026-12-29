@@ -72,14 +72,14 @@ int main(int argc, char **argv) {
 	struct pl_canvas c;
 	uint32_t *px;
 
-	struct plat_text *status = text_render_font(PL_STARTUP_STATUS, 1000, PL_FONT_SYSTEM);
 	for (int s = 1; s <= PL_WELCOME_MAX_SCALE; s++) {
-		if (!pl_boot_art(PL_ART_LOGO, s) || !pl_boot_art(PL_ART_WORDMARK, s)) {
+		if (!pl_boot_art(PL_ART_LOGO, s) || !pl_boot_art(PL_ART_WORDMARK, s) ||
+				!pl_boot_art(PL_ART_STATUS, s)) {
 			fprintf(stderr, "make-splash: no startup art at scale %d\n", s);
 			return 1;
 		}
 		px = canvas(&c, PL_STARTUP_BOX_W * s, PL_STARTUP_BOX_H * s, 0);
-		pl_startup_box_paint(&c, 0, 0, s, status);
+		pl_startup_box_paint(&c, 0, 0, s);
 		char name[32];
 		snprintf(name, sizeof(name), "startup-%dx.png", s);
 		save(dir, name, &c, 0, 0, PL_STARTUP_BOX_W * s, PL_STARTUP_BOX_H * s);
@@ -91,7 +91,6 @@ int main(int argc, char **argv) {
 		save(dir, name, &c, 0, 0, fw, fh);
 		free(px);
 	}
-	text_destroy(status);
 
 	int pw, ph;
 	pl_pattern_size(0, &pw, &ph);
